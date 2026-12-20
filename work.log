@@ -25,19 +25,56 @@ Phát hiện:
 - Hai cụm cho phép "công nghệ AI khác từ Big Tech..." và "công nghệ bổ trợ được BTC cho phép" thuộc bộ tiêu chí Track 1, không áp dụng cho Track 2. Đã sửa nhận định sơ bộ trước đó.
 - Mùa 2025 giới hạn 500 request/ngày cho model large. Nếu 2026 giữ mức tương tự, một lượt chạy đủ 100 nhiệm vụ agent có thể vượt quota một ngày.
 - Docker daemon chưa chạy. RAM trống thấp lúc kiểm tra (2.4/15.3 GB). `core.autocrlf=true` dễ gây lỗi CRLF trong script Docker, nên đã thêm `.gitattributes`.
-- Remote `origin` chưa có nhánh nào. Nhánh `main` cục bộ chưa có commit.
+- Remote `origin` chưa có nhánh nào. Nhánh `main` cục bộ chưa có commit. (Lỗi thời: đã commit và push ở mục sau.)
 
 Quyết định (đề xuất, chưa chốt):
 - Kiến trúc ứng viên: một vòng lặp agent tuyến tính, kèm probe môi trường xác định, checklist đầu ra, công cụ chuyên biệt, verifier xác định và budget manager (docs/ARCHITECTURE.md §3).
 - Tự viết harness mỏng. Không dùng LangGraph, OpenHands hay browser-use làm lõi.
-- Loại multi-agent và best-of-N khỏi luồng chính.
+- Loại multi-agent và best-of-N khỏi luồng chính. (Đã điều chỉnh sau phản biện: chưa loại tuyệt đối, chỉ chưa ưu tiên. Xem mục "Cập nhật sau phản biện độc lập".)
 - Chưa viết mã. Chỉ viết khi có tài nguyên của BTC.
 
 Tồn tại:
 - Toàn bộ câu hỏi trong docs/OPEN_QUESTIONS.md.
-- Chủ repo cần: bật Docker Desktop và chạy `docker info`; quyết định có tạo `.wslconfig` hay không; quyết định có cho `uv` tải Python 3.12 hay không.
-- Chưa commit. Chủ repo kiểm tra rồi tự commit.
+- Chủ repo cần: bật Docker Desktop và chạy `docker info`; quyết định có tạo `.wslconfig` hay không; quyết định có cho `uv` tải Python 3.12 hay không. (Đã quyết định ở mục sau: chưa cài Python mới, chưa chỉnh WSL. Docker vẫn chờ chủ repo bật.)
+- Chưa commit trong phiên này. Chủ repo kiểm tra trước. (Đã commit ở mục sau.)
 
 Tiếp theo:
-- Trước 22/12: chủ repo đọc tài liệu, phản biện docs/HANDOFF.md §5, chuẩn bị môi trường.
+- Trước 22/12: chủ repo đọc tài liệu, phản biện docs/HANDOFF.md §5, chuẩn bị môi trường. (Đã phản biện.)
 - 22/12: làm theo docs/HANDOFF.md §7 và docs/ROADMAP.md (mục D0).
+
+## 2026-12-20 — Commit và push tài liệu Phase 0 (trợ lý kỹ thuật, theo yêu cầu của chủ repo)
+
+Đã làm:
+- Kiểm tra lần cuối 14 file: không có secret, không có dữ liệu cá nhân không cần thiết, không có attribution của trợ lý AI. Tên công ty AI chỉ xuất hiện trong nguồn tham khảo và trích dẫn thể lệ, theo xác nhận của chủ repo là hợp lệ.
+- Commit `1ba0dfa99815407f0cdeb1aa22e805d3eee702bd` "docs: initialize competition research and preparation", tác giả theo Git identity của chủ repo, không có dòng attribution.
+- Push lên `origin/main` (repo private). Đã xác minh: SHA cục bộ, `git ls-remote` và GitHub API trùng nhau; cây file trên remote đủ 14 file.
+
+## 2026-12-20 — Cập nhật sau phản biện độc lập (trợ lý kỹ thuật)
+
+Quyết định của chủ repo (đã chốt):
+1. Trợ lý được chủ động commit và push lên repo private sau mỗi milestone, sau khi kiểm tra thay đổi và bảo mật. Dùng Git identity hiện tại. Không thêm attribution của trợ lý AI. Không force-push, không xoá nhánh, không viết lại lịch sử.
+2. Cập nhật PROJECT.md theo quyền commit/push mới; sửa thông tin lỗi thời trong HANDOFF.md, ROADMAP.md, work.log.
+3. Single-loop hybrid agent là kiến trúc ứng viên chính. Chưa loại tuyệt đối multi-agent, workflow xác định hay model routing khi chưa có benchmark.
+4. Không mặc định 60 lời gọi mỗi model. Benchmark tăng dần theo quota và năng lực model thực tế.
+5. Ngân sách 540 giây chỉ là giá trị khởi điểm.
+6. Denylist không phải biện pháp bảo mật đầy đủ. Ưu tiên giới hạn công cụ và phạm vi truy cập theo quy định BTC.
+7. Chỉ chạy full regression khi cần và đủ quota. Dùng smoke test, dev subset, holdout.
+8. Ghi rõ giới hạn chuyển giao của kết quả nghiên cứu. Không lấy benchmark trên model frontier làm bằng chứng trực tiếp cho model VNPT.
+9. Chưa cài Python mới, chưa chỉnh WSL, chưa viết harness khi thiếu tài nguyên chính thức.
+
+Đã làm:
+- PROJECT.md: §3 quyền commit/push mới và các giới hạn; thêm §3a (checklist trước khi commit, cách push, xác minh); §4 bảo mật công cụ; §6 và §8 quyết định Python/WSL, trạng thái repo; §7 regression theo tầng.
+- ARCHITECTURE.md: ghi chú ứng viên chính ở đầu file; §2.3 thêm workflow xác định theo pha làm phương án dự phòng; §3.5 ghi rõ ngân sách là giá trị khởi điểm và cách hiệu chỉnh; thêm §3.6 mô hình bảo mật công cụ (5 lớp, denylist là lớp phụ); §4 thêm điểm quyết định cho workflow, sub-agent, routing; §6 tách thành "loại hẳn" và "chưa ưu tiên, kèm điều kiện xem lại".
+- EVALUATION.md: thêm §4.1 (khi nào chạy smoke, dev, holdout, full); §6 viết lại thành benchmark theo 4 tầng, bỏ con số 55–60 lời gọi; §8 ghi quyết định WSL.
+- RESEARCH.md: thêm §7 giới hạn chuyển giao (lý do, bảng mức chuyển giao của 10 kết luận, cách dùng); sửa §0 mục 5, §2.6, §2.13, §2.16 cho khớp quyết định.
+- STRATEGY.md, OPEN_QUESTIONS.md, ROADMAP.md, HANDOFF.md, README.md: đồng bộ theo các quyết định trên. HANDOFF thêm §2a (bảng quyết định R1–R8), D11, ghi cách xử lý từng điểm yếu ở §5, cập nhật §8.
+- Commit và push theo quy trình PROJECT.md §3a.
+
+Tồn tại:
+- Các câu hỏi P0 trong docs/OPEN_QUESTIONS.md.
+- Chủ repo: bật Docker Desktop; đăng ký hoặc kiểm tra portal.
+- Điểm yếu còn mở: HANDOFF.md §5 mục 2, 4, 7, 9, 10.
+
+Tiếp theo:
+- Chờ tài nguyên chính thức của BTC. Không viết harness trước khi có tài nguyên.
+- Khi có tài nguyên: làm theo docs/HANDOFF.md §7 và docs/ROADMAP.md (mục D0).

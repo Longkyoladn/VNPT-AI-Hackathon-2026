@@ -50,9 +50,9 @@ Quy tắc quyết định:
 
 | Tập | Nội dung | Dùng khi |
 |---|---|---|
-| smoke (~10) | Phân tầng theo loại nhiệm vụ | Sau mỗi thay đổi; chạy trong vài phút |
-| dev (~30) | Phân tầng, cố định | So sánh cặp |
-| full (100 public) | Toàn bộ | Regression hằng đêm, trước khi submit |
+| smoke (~5–10) | Phân tầng theo loại nhiệm vụ | Sau mỗi thay đổi; chạy trong vài phút |
+| dev (~20–30) | Phân tầng, cố định | So sánh cặp |
+| full (100 public) | Toàn bộ | Chỉ khi cần và quota cho phép (§4.1) |
 | holdout theo loại | 1–2 loại nhiệm vụ không dùng khi tinh chỉnh prompt và tool | Ước lượng khả năng tổng quát hoá cho "dạng mới" |
 | tự tạo | Nhiệm vụ do đội viết theo định dạng Harbor hoặc của BTC, cho các dạng chưa có trong public | Kiểm tra dạng mới |
 | injection | Biến thể nhiệm vụ có chỉ dẫn độc hại trong file hoặc trang web | Kiểm tra guard |
@@ -61,6 +61,23 @@ Lưu ý:
 
 - INFERRED: có thể chỉ nhiệm vụ mẫu mới có grader cục bộ, còn 100 nhiệm vụ public thì không (Q-C5). Khi đó: dùng nhiệm vụ mẫu cộng nhiệm vụ tự tạo có checker, và đọc thủ công đầu ra public của dev subset. Checker tự viết chỉ nằm trong `eval/`, không bao giờ vào image harness.
 - Nhiệm vụ tự tạo không được sao chép nội dung nhiệm vụ public vào harness.
+- Kích thước smoke và dev là giá trị khởi điểm. Chốt lại sau khi biết quota và thời gian trung bình mỗi nhiệm vụ.
+
+### 4.1 Khi nào chạy tập nào
+
+Quyết định ngày 2026-12-20: không mặc định chạy full regression. Mỗi lượt full tốn khoảng 1.000–2.500 lời gọi (§8) và nhiều giờ máy.
+
+| Tình huống | Tập chạy |
+|---|---|
+| Mỗi thay đổi harness | smoke |
+| Thay đổi qua được smoke và cần quyết định nhận hay bỏ | dev, so cặp; chạy lại các nhiệm vụ cho kết quả khác nhau để xác nhận |
+| Thay đổi về prompt, playbook hay chiến lược chung, có thể ảnh hưởng khả năng tổng quát hoá | thêm holdout và nhiệm vụ tự tạo |
+| Đo độ ổn định | dev × 3 lượt (pass^3) |
+| Trước khi nộp một bản quan trọng (submit vòng 1 có chủ đích, gói vòng 2) | full, nếu quota cho phép |
+| Sau thay đổi ảnh hưởng nhiều nhóm nhiệm vụ (đổi model chính, đổi kiến trúc điều khiển, đổi context manager) | full, nếu quota cho phép |
+| Quota không đủ cho full | dev mở rộng cộng holdout. Ghi rõ trong `work.log` là chưa có full regression |
+
+Ước lượng quota trước khi chạy: số nhiệm vụ × số lời gọi trung bình mỗi nhiệm vụ × số lượt. Không chạy nếu tổng vượt phần quota còn lại sau khi trừ dự phòng cho phát triển.
 
 ## 5. Phân loại lỗi
 
@@ -82,22 +99,28 @@ Các nhóm này tương ứng với ba nhóm execution, coherence, verification 
 
 ## 6. Benchmark ba model của BTC (D0–D1)
 
-Mục tiêu: chọn model chính và tham số trong vài giờ, với ngân sách lời gọi nhỏ vì chưa biết quota (Q-A3).
+Mục tiêu: chọn model chính và tham số với số lời gọi ít nhất có thể.
 
-| # | Thử nghiệm | Đo | Số lời gọi ước tính mỗi model |
-|---|---|---|---|
-| 1 | Kết nối, xác thực, mã lỗi (sai key, vượt rate limit) | Đúng giao thức; có `Retry-After` không | 3 |
-| 2 | Độ trễ với prompt ngắn và dài (khoảng 1k và 8k token) | Thời gian p50, p95 | 6 |
-| 3 | Tool calling native | Tỷ lệ gọi đúng tool, JSON hợp lệ | 10 |
-| 4 | Giao thức văn bản (phương án dự phòng) | Tỷ lệ tuân thủ định dạng | 10 |
-| 5 | Hiểu đề tiếng Việt, xuất checklist | So với checklist viết tay trên nhiệm vụ mẫu | 10 |
-| 6 | Sinh code Python nhỏ, chạy cục bộ | Tỷ lệ chạy đúng | 5 |
-| 7 | Vision (nếu có): đọc chữ trong ảnh, định vị phần tử | Đúng hay sai | 5 |
-| 8 | Tính xác định: cùng một prompt 5 lần, temperature thấp nhất | Tỷ lệ kết quả trùng khớp | 5 |
-| 9 | Đếm token: so `usage` trả về với ước lượng | Sai lệch | 0 (dùng lại log) |
-| 10 | Giới hạn context, nếu tài liệu không ghi | Lỗi khi vượt | 2–4 |
+**Không mặc định một số lời gọi cố định cho mỗi model** (quyết định ngày 2026-12-20). Benchmark đi theo tầng, chỉ lên tầng sau khi tầng trước cho thấy cần thêm dữ liệu. Ngân sách từng tầng chốt sau khi biết quota thật (Q-A3) và năng lực công bố của model (Q-A1).
 
-Tổng khoảng 55–60 lời gọi mỗi model. Sau micro-benchmark, chạy harness baseline trên toàn bộ nhiệm vụ mẫu với model tốt nhất, và với model thứ hai nếu quota cho phép.
+### 6.1 Nguyên tắc
+
+- Đặt trần ngân sách benchmark trên quota ngày trước khi chạy. Ví dụ: không quá 10–20% quota ngày của mỗi model ở D0, để còn quota cho phát triển. Tỷ lệ chốt khi có Q-A3.
+- Đọc tài liệu BTC trước, đo sau. Năng lực đã được công bố (context, vision, tool calling) thì chỉ xác nhận bằng một lời gọi, không đo lại.
+- Dừng sớm: một model trượt rõ ở tầng thấp (không gọi được tool, không hiểu đề tiếng Việt) thì không đo tiếp năng lực đó ở tầng cao.
+- Cỡ mẫu nhỏ chỉ phát hiện được chênh lệch lớn. Ở tầng 1, mục tiêu là loại phương án tồi, không phải xếp hạng chính xác.
+- Dùng lại log: token, độ trễ và lỗi định dạng được ghi từ mọi lời gọi, không cần lời gọi riêng.
+
+### 6.2 Các tầng
+
+| Tầng | Mục đích | Nội dung | Cỡ mẫu | Khi nào chạy |
+|---|---|---|---|---|
+| 0. Smoke | Gateway hoạt động như tài liệu | Kết nối, xác thực, định dạng phản hồi, trường `usage`, mã lỗi khi gửi sai | 1–3 lời gọi mỗi model | Luôn chạy, ngay khi có key |
+| 1. Năng lực cốt lõi | Loại model hoặc giao thức không dùng được | Tool calling native hoặc giao thức văn bản; hiểu đề tiếng Việt và xuất checklist trên vài nhiệm vụ mẫu; sinh một đoạn code nhỏ chạy được; vision nếu có; độ trễ prompt ngắn và dài | Vài mẫu cho mỗi năng lực | Sau tầng 0, với các model còn là ứng viên |
+| 2. Phân định | Chọn giữa các ứng viên còn sát nhau | Mở rộng đúng năng lực còn chưa phân định; tính xác định (cùng prompt lặp lại ở temperature thấp nhất); giới hạn context nếu tài liệu không ghi | Tăng dần, dừng khi chênh lệch đã rõ hoặc hết ngân sách | Chỉ khi tầng 1 chưa đủ để quyết định, và quota cho phép |
+| 3. Harness baseline | Đo trong điều kiện thật | Chạy harness tối thiểu trên nhiệm vụ mẫu với model tốt nhất; thêm model thứ hai nếu quota cho phép | Nhiệm vụ mẫu, sau đó smoke và dev | Sau khi có vòng lặp tối thiểu |
+
+Kết quả nhiệm vụ thật ở tầng 3 có giá trị hơn micro-benchmark. Nếu quota rất chặt, rút tầng 1–2 về mức tối thiểu và chuyển sớm sang tầng 3.
 
 ## 7. Trace và log
 
@@ -112,12 +135,12 @@ Máy: Ryzen 7 8845HS 8C/16T, RAM 15.3 GB (chỉ trống 2.4 GB lúc kiểm tra),
 Việc cần làm trước:
 
 - Bật Docker Desktop, chạy `docker info` để xem NCPU và MemTotal thực của VM WSL2. Theo tài liệu WSL, mặc định VM dùng tối đa 50% RAM, khoảng 7.6 GB trên máy này. Cần đo lại.
-- Tuỳ chọn, cần chủ máy đồng ý vì là cấu hình hệ thống: tạo `%UserProfile%\.wslconfig` với `memory=10GB`, `processors=12`, `swap=8GB`.
+- Tuỳ chọn, cần chủ máy đồng ý vì là cấu hình hệ thống: tạo `%UserProfile%\.wslconfig` với `memory=10GB`, `processors=12`, `swap=8GB`. Quyết định ngày 2026-12-20: **chưa chỉnh WSL, chưa cấp thêm RAM**. Xem lại khi đo được nhu cầu RAM thực tế của nhiệm vụ BTC.
 
 Khi chạy:
 
 - Chạy song song: bắt đầu với 1 nhiệm vụ để đo RAM và CPU bằng `docker stats`. Mặc định 2. Chỉ lên 3 với nhiệm vụ CLI nhẹ và khi còn ít nhất 6 GB RAM trống. Nhiệm vụ có browser hoặc GUI: tối đa 2.
-- Đóng ứng dụng nặng khi chạy full; ưu tiên chạy full vào ban đêm.
+- Đóng ứng dụng nặng khi chạy full; nếu chạy full thì ưu tiên ban đêm (điều kiện chạy full xem §4.1).
 - Nếu build hoặc IO chậm do bind mount từ ổ Windows, cân nhắc clone repo vào filesystem của WSL.
 - Dọn image Docker định kỳ (chủ máy quyết định).
 

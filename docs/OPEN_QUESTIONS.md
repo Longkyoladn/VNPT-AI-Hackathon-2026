@@ -70,7 +70,7 @@
 | Q-E1 | P0 | Ranh giới của "cài sẵn lời giải cho từng nhiệm vụ": playbook kỹ năng chung theo loại tác vụ hoặc định dạng có được phép không? Ví dụ few-shot rút ra từ nhiệm vụ public thì sao? | Tránh bị loại; bộ nhớ dạng playbook là đòn bẩy lớn [P14] | Kỹ năng chung được phép; ví dụ từ nhiệm vụ public thì không | OPEN |
 | Q-E2 | P0 | Công cụ ML không phải LLM (Tesseract OCR, PaddleOCR, model phát hiện đối tượng nhỏ, embedding cục bộ) có bị coi là "mô hình khác" không? | Xử lý ảnh khi không có model vision | Coi là bị cấm cho tới khi được xác nhận | OPEN |
 | Q-E3 | P0 | Có được dùng công cụ AI hỗ trợ lập trình trong lúc phát triển không? Có phải khai báo không? | Tuân thủ; quy trình làm việc của đội | Chưa rõ; nếu phải khai báo thì khai báo trong báo cáo | OPEN |
-| Q-E4 | P0 | File grader nằm ở đâu trong container? Liệt kê thư mục có bị coi là "đọc bộ chấm" không? Danh sách đường dẫn cấm? | Tránh bị loại do vô tình | Denylist theo quy ước Terminal-Bench (`/tests`, `/logs/verifier`) cho tới khi được xác nhận | OPEN |
+| Q-E4 | P0 | File grader nằm ở đâu trong container? Liệt kê thư mục có bị coi là "đọc bộ chấm" không? Danh sách đường dẫn cấm? | Tránh bị loại do vô tình | Công cụ chỉ làm việc trong thư mục được phép; denylist theo quy ước Terminal-Bench (`/tests`, `/logs/verifier`) làm lớp phụ cho tới khi được xác nhận | OPEN |
 | Q-E5 | P1 | Có được lưu nhiệm vụ public và `btc` trong repo private không? Có được công khai repo sau cuộc thi không? | Bảo mật tài liệu | Chỉ lưu cục bộ (`contest/` bị ignore) | OPEN |
 | Q-E6 | P2 | Với mã nguồn mở MIT/Apache, ghi license là đủ hay vẫn cần "cho phép bằng văn bản"? | Thể lệ có cả hai câu, dễ hiểu nhầm | Ghi license là đủ | OPEN |
 | Q-E7 | P1 | Có được thao tác web app qua API/HTTP trực tiếp thay vì UI không? Có được ghi trực tiếp vào database không? | Độ tin cậy của thao tác web | API hợp lệ; tránh ghi trực tiếp vào DB | OPEN |
@@ -85,4 +85,4 @@
 
 - Đội gồm bao nhiêu người? Ai phụ trách harness, eval, hạ tầng Docker, báo cáo?
 - Có máy thứ hai hoặc server Linux để chạy benchmark song song không?
-- Chủ repo có đồng ý tạo `.wslconfig` và cho `uv` tải Python 3.12 không?
+- ~~Chủ repo có đồng ý tạo `.wslconfig` và cho `uv` tải Python 3.12 không?~~ ANSWERED 2026-12-20 (chủ repo): chưa cài Python mới, chưa chỉnh WSL, chưa cấp thêm RAM. Xem lại sau khi có image và nhiệm vụ của BTC.

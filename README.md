@@ -6,7 +6,7 @@ Repository làm việc cho Track 2 – The Builder của VNPT AI Hackathon 2026 
 
 ## Trạng thái
 
-Phase 0: nghiên cứu và chuẩn bị. Chưa có mã harness.
+Phase 0 (nghiên cứu và chuẩn bị) đã hoàn tất và đã được phản biện. Chưa có mã harness. Đang chờ tài nguyên chính thức của BTC.
 
 BTC chưa công bố ba model, gateway API, tool schema, CLI `btc`, Docker environment và bộ nhiệm vụ. Các tài nguyên này dự kiến có khi khai mạc ngày 22/12/2026.
 

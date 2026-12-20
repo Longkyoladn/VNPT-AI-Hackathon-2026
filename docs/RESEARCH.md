@@ -3,7 +3,7 @@
 > Mục đích: tổng hợp kiến thức có giá trị kỹ thuật để thiết kế harness ngay khi BTC công bố tài nguyên.
 > Mã tham chiếu `[Px]` (paper), `[Bx]` (bài kỹ thuật), `[Gx]` (repository), `[Tx]` (repo đội 2025), `[Sx]` (nguồn chính thức) được liệt kê trong `REFERENCES.md`.
 > Số liệu lấy từ abstract hoặc nội dung đã đọc trực tiếp. Chỗ nào chỉ có từ kết quả tìm kiếm thì ghi rõ.
-> **Giới hạn chung:** phần lớn bằng chứng đến từ model frontier, tác vụ tiếng Anh, thường là coding. Mức độ chuyển giao sang ba model VNPT AI **chưa được kiểm chứng**.
+> **Giới hạn chung:** phần lớn bằng chứng đến từ model frontier, tác vụ tiếng Anh, thường là coding. Mức độ chuyển giao sang ba model VNPT AI **chưa được kiểm chứng**. Các con số dưới đây **không phải bằng chứng trực tiếp** cho model VNPT. Chúng chỉ dùng để chọn giả thuyết và thứ tự thử nghiệm. Mức chuyển giao của từng kết luận ở §7.
 
 ## 0. Mười kết luận dùng được ngay
 
@@ -11,7 +11,7 @@
 2. **Lợi ích nằm ở cấu trúc, không ở prompt dài.** Trong ablation của [P14], chỉ thay tool, middleware hoặc bộ nhớ đều tăng điểm, còn chỉ thay system prompt lại giảm 2.3 điểm. Nên đầu tư vào công cụ và luồng điều khiển xác định trước khi viết prompt dài.
 3. **Tự sửa không có phản hồi từ bên ngoài thì không hiệu quả** [P7]. Verification phải dựa trên thực thi: chạy code, kiểm tra file, đọc lại trạng thái [B1, P8].
 4. **Thất bại phổ biến nhất là lỗi thực thi và không làm đúng đặc tả** [P13]. Agent hay dừng sau khi "đọc lại code thấy ổn" [B1]. Cần một checklist bắt buộc trước khi kết thúc.
-5. **Multi-agent tiêu tốn khoảng 15× token so với chat**, single agent khoảng 4× [B4]. Multi-agent có nhiều kiểu thất bại riêng [P9] và dễ xung đột ngữ cảnh [B6]. Không hợp với tiêu chí token và giới hạn 10 phút.
+5. **Multi-agent tiêu tốn khoảng 15× token so với chat**, single agent khoảng 4× [B4]. Multi-agent có nhiều kiểu thất bại riêng [P9] và dễ xung đột ngữ cảnh [B6]. Đây là bất lợi lớn với tiêu chí token và giới hạn 10 phút, nên không ưu tiên. Tuy vậy, chưa loại tuyệt đối khi chưa có benchmark trên nhiệm vụ thật (`ARCHITECTURE.md` §6.2).
 6. **Quản lý context đơn giản là đủ tốt.** Observation masking đạt tỷ lệ giải ngang LLM summarization với khoảng nửa chi phí [P12].
 7. **Độ ổn định được đo bằng pass^k, và tụt nhanh.** gpt-4o có pass^8 dưới 25% ở miền retail [P28]. Một agent đạt 60% ở một lượt chỉ còn 25% khi yêu cầu nhất quán qua 8 lượt [P29].
 8. **Nhiều bước hay nhiều token không làm tăng thành công.** Tương quan gần như bằng 0 hoặc âm nhẹ (r = −0.028 và −0.17) [P13]. Agent computer use dùng 2.7–4.3× số bước cần thiết [P19]. Cắt bước thừa vừa tiết kiệm token vừa giảm rủi ro hết giờ.
@@ -102,8 +102,8 @@ Mỗi mục trả lời: giải quyết vấn đề gì, hoạt động ra sao, 
   - [B4]: hệ thống research multi-agent vượt single-agent 90.2% trên bộ đánh giá nội bộ, nhưng dùng khoảng 15× token so với chat (single agent khoảng 4×). Riêng lượng token đã giải thích 80% phương sai hiệu năng. Cách làm này không hợp khi các agent phải dùng chung context.
   - [P9]: phân tích hơn 1600 trace từ 7 framework, tìm ra 14 kiểu thất bại; mức cải thiện trên benchmark thường nhỏ.
   - [B6]: phải chia sẻ đầy đủ context; mỗi hành động mang quyết định ngầm, và quyết định xung đột cho kết quả xấu. Mặc định nên dùng agent tuyến tính một luồng.
-- **Áp dụng:** single-agent. Multi-agent không phù hợp vì nhiệm vụ Track 2 diễn ra tuần tự trên một môi trường có trạng thái, giới hạn 10 phút, và token chiếm 10% điểm.
-- **Ngoại lệ có thể:** một lời gọi phụ với context sạch để tóm tắt tài liệu rất dài (PDF lớn) rồi trả về kết quả ngắn. Đây là kỹ thuật tối ưu context, không phải đa tác tử thực sự.
+- **Áp dụng:** single-agent là điểm xuất phát. Lý do: nhiệm vụ Track 2 diễn ra tuần tự trên một môi trường có trạng thái, giới hạn 10 phút, và token chiếm 10% điểm. Multi-agent chưa được ưu tiên nhưng chưa bị loại. Các bằng chứng trên đến từ bối cảnh khác (research, coding với model frontier).
+- **Trường hợp nên thử:** một lời gọi phụ hoặc sub-agent với context sạch, để xử lý tài liệu rất dài (PDF lớn) hoặc các tác vụ con độc lập, rồi trả về kết quả ngắn. Chỉ nhận khi so cặp cho thấy tăng accuracy trong giới hạn thời gian.
 
 ### 2.7 Model routing và cascade
 
@@ -191,7 +191,8 @@ Mỗi mục trả lời: giải quyết vấn đề gì, hoạt động ra sao, 
 - **Bối cảnh:** mỗi nhiệm vụ chạy trong container riêng (CONFIRMED). Cách harness kết nối với container chưa rõ (UNKNOWN). Có hai mô hình thường gặp: một runtime hoặc sandbox riêng có API, như OpenHands [P30]; hoặc chạy từng lệnh qua `docker exec`/subprocess, như mini-swe-agent [G3].
 - **Nguyên tắc cho harness:**
   - Không thay đổi giới hạn hoặc cấu hình chuẩn (ulimit, timeout, tài nguyên, cấu hình Docker). Đây là điều kiện loại.
-  - Denylist các đường dẫn có thể chứa grader hoặc test, ví dụ `/tests`, `/grader`, `/logs/verifier` (tên thật phải được xác nhận). **Không quét toàn bộ filesystem** (`find /`, `grep -r /`) để tránh vô tình "đọc bộ chấm".
+  - Ưu tiên giới hạn công cụ và phạm vi truy cập theo quy định BTC: công cụ hẹp, allowlist thư mục, quyền tối thiểu. **Không quét toàn bộ filesystem** (`find /`, `grep -r /`) để tránh vô tình "đọc bộ chấm".
+  - Denylist các đường dẫn có thể chứa grader hoặc test, ví dụ `/tests`, `/grader`, `/logs/verifier` (tên thật phải được xác nhận), chỉ là **lớp phụ**. Một shell tuỳ ý có thể vượt qua denylist theo chuỗi. Chi tiết ở `ARCHITECTURE.md` §3.6.
   - Không gọi mạng ra ngoài: chỉ gateway, dịch vụ của nhiệm vụ và pip/apt. Tắt telemetry của thư viện. Không tải tài nguyên lúc chạy.
   - Chặn lệnh phá huỷ (xoá `/app`, kill dịch vụ của nhiệm vụ) bằng guard đơn giản kèm cảnh báo.
   - Secret: API key truyền qua biến môi trường, không in ra log hay trace, không ghi vào môi trường nhiệm vụ.
@@ -215,7 +216,7 @@ Mỗi mục trả lời: giải quyết vấn đề gì, hoạt động ra sao, 
 - [P14] dựa trên ba trụ quan sát: mỗi thành phần harness là một file có thể revert; trace được chưng cất thành bằng chứng có tầng lớp; mỗi thay đổi kèm một dự đoán và được kiểm lại ở vòng sau. Ablation: chỉ thay bộ nhớ tăng 5.6 điểm, chỉ thay tool tăng 3.3, chỉ thay middleware tăng 2.2, chỉ thay system prompt giảm 2.3. Tổng các phần riêng lẻ (+11.1) lớn hơn khi gộp toàn bộ (+7.3), tức các thành phần không cộng dồn. Dự đoán nhiệm vụ sẽ được sửa đúng 33.7%, nhưng dự đoán nhiệm vụ sẽ bị hỏng chỉ đúng 11.8% ("regression blindness").
 - [P15]: tìm điểm yếu từ trace → đề xuất thay đổi tối thiểu → chỉ chấp nhận sau khi qua regression test.
 - [P31] ACE dùng "playbook" tiến hoá, tích luỹ chiến lược; tăng 10.6% trên benchmark agent.
-- **Áp dụng:** có, nhưng như **quy trình làm việc của đội** (người cùng trợ lý phân tích trace), không phải hệ thống tự chạy lúc thi. Bắt buộc regression test toàn bộ trước khi nhận thay đổi.
+- **Áp dụng:** có, nhưng như **quy trình làm việc của đội** (người cùng trợ lý phân tích trace), không phải hệ thống tự chạy lúc thi. Vì có "regression blindness", mỗi thay đổi phải qua kiểm tra hồi quy. Kiểm tra theo tầng: smoke, dev subset, holdout. Full regression chỉ chạy khi cần và quota cho phép (`EVALUATION.md` §4.1).
 - **Rủi ro thể lệ:** playbook chung theo công cụ hoặc định dạng có vẻ hợp lệ. Ghi lời giải cho từng nhiệm vụ là vi phạm "cài sẵn lời giải". Cần BTC xác nhận ranh giới (Q-E1).
 
 ## 3. Benchmark và dự án tham khảo
@@ -254,3 +255,36 @@ Những điều sau chỉ trả lời được sau ngày 22/12, bằng benchmark
 - Năng lực thực tế của ba model VNPT: tool calling, viết code, hiểu tiếng Việt, vision, kích thước context.
 - Định dạng nhiệm vụ, cách harness kết nối với container, vị trí và cách chạy grader.
 - Tỷ trọng nhiệm vụ file, web, GUI, ảnh.
+
+## 7. Giới hạn chuyển giao sang model VNPT
+
+Phần này được thêm sau phản biện ngày 2026-12-20.
+
+### 7.1 Vì sao không chuyển giao trực tiếp
+
+- **Model khác.** Hầu hết số liệu đến từ model frontier (gpt-5.x, gpt-4o, o3, các model lớn của các hãng). Năng lực của model VNPT về lập kế hoạch, viết code, tool calling và vision chưa biết. [P15] cho thấy harness hiệu quả mang tính đặc thù theo model.
+- **Ngôn ngữ khác.** Tác vụ trong các nghiên cứu chủ yếu bằng tiếng Anh. Đề Track 2 bằng tiếng Việt.
+- **Miền khác.** Nhiều kết quả đến từ coding (SWE-bench, Terminal-Bench). Track 2 có thêm web app, PDF, ảnh, GUI.
+- **Ràng buộc khác.** Track 2 giới hạn 10 phút một lượt, chấm cả token và độ ổn định, mạng bị giới hạn. Phần lớn nghiên cứu không có các ràng buộc này cùng lúc.
+- **Nguồn tự báo cáo.** Nhiều con số (ví dụ [B1], README của [G3]) do tác giả tự báo cáo, chưa được tái lập độc lập.
+
+### 7.2 Mức chuyển giao của từng kết luận ở §0
+
+| Kết luận | Phần có thể chuyển giao | Phần phải đo lại |
+|---|---|---|
+| 1. Harness tạo chênh lệch lớn | Hướng đầu tư: harness là nơi đáng làm | Mức tăng cụ thể (7–14 điểm) |
+| 2. Cấu trúc hơn prompt dài | Thứ tự ưu tiên: công cụ, middleware trước prompt | Thành phần nào tăng điểm nhiều nhất với model VNPT |
+| 3. Tự sửa cần phản hồi bên ngoài | Nguyên tắc verification dựa trên thực thi | Mức hiệu quả của verifier LLM với model VNPT |
+| 4. Lỗi thực thi và sai đặc tả là phổ biến | Cần checklist và kiểm tra trước khi kết thúc | Phân bố lỗi thật: chỉ biết sau khi có trace |
+| 5. Multi-agent tốn token | Chi phí token tăng theo số agent là tính chất cấu trúc | Mức lợi về accuracy trên nhiệm vụ Track 2 |
+| 6. Masking đủ tốt | Cơ chế giảm token | Tham số k và giới hạn ký tự, phụ thuộc kích thước context |
+| 7. pass^k tụt nhanh | Định nghĩa chỉ số, cách đo | Mức tụt thật của harness |
+| 8. Nhiều bước không tăng thành công | Hướng cắt bước thừa | Mức tương quan với model VNPT |
+| 9. Suy luận quá sâu gây hết giờ | Cần quản lý thời gian | Có reasoning mode hay không (Q-A1); mức tối ưu |
+| 10. Prompt injection | Rủi ro có thật; guard ở tầng công cụ | Tần suất injection trong nhiệm vụ BTC |
+
+### 7.3 Cách dùng trong dự án
+
+- Kết quả nghiên cứu dùng để **đặt giả thuyết và thứ tự thử nghiệm**, không dùng để chốt quyết định.
+- Mỗi quyết định kiến trúc quan trọng phải được xác nhận bằng benchmark với model VNPT và nhiệm vụ BTC (`EVALUATION.md` §3, §6).
+- Khi trích dẫn số liệu trong tài liệu hay báo cáo, ghi kèm bối cảnh (model, benchmark), không trình bày như dự báo cho dự án này.

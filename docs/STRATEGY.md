@@ -39,7 +39,7 @@ Khi mọi nhiệm vụ có cùng p, phần điểm từ hai tiêu chí đầu l�
 - Công cụ tổng quát, mô tả theo năng lực (đọc PDF, sửa bảng tính, thao tác web), không theo loại nhiệm vụ.
 - Prompt nêu nguyên tắc (đọc kỹ yêu cầu đầu ra, kiểm tra bằng thực thi), không chứa ví dụ cụ thể từ nhiệm vụ public. Nếu cần ví dụ, dùng ví dụ tự viết và đa dạng, tránh few-shot đồng dạng [B5].
 - Đánh giá trên holdout theo loại và trên nhiệm vụ tự tạo (`EVALUATION.md` §4).
-- [P14]: phần cấu trúc (tool, middleware, bộ nhớ) chuyển giao giữa các nhiệm vụ và model tốt hơn chiến lược viết bằng văn xuôi trong prompt.
+- [P14]: phần cấu trúc (tool, middleware, bộ nhớ) chuyển giao giữa các nhiệm vụ và model tốt hơn chiến lược viết bằng văn xuôi trong prompt. Kết quả này đo trên model frontier; với model VNPT phải kiểm chứng lại (`RESEARCH.md` §7).
 
 ## 3. Giảm hallucination
 
@@ -84,7 +84,7 @@ LLM dùng cho: hiểu đề, lập kế hoạch, viết code, quyết định v�
 
 ## 7. Quản lý thời gian 10 phút
 
-- Ngân sách khởi điểm ở `ARCHITECTURE.md` §3.5.
+- Ngân sách khởi điểm ở `ARCHITECTURE.md` §3.5. Đây là giá trị khởi điểm, chưa chốt; hiệu chỉnh theo độ trễ gateway và phân bố thời gian đo được.
 - Chèn thời gian còn lại vào context, vì agent ước lượng thời gian kém [B1].
 - Ghi đầu ra ngay khi có phương án khả dĩ, ghi nguyên tử, rồi mới cải thiện.
 - Đặt timeout cho từng lệnh. Lệnh dài chạy nền và kiểm tra định kỳ.
@@ -127,10 +127,10 @@ LLM dùng cho: hiểu đề, lập kế hoạch, viết code, quyết định v�
 
 | # | Rủi ro | Mức | Giảm thiểu |
 |---|---|---|---|
-| R1 | Quota hoặc rate limit không đủ cho phát triển và cho lượt chạy Private (dùng key của đội) | Cao | Hỏi Q-A3 ngay; phát triển trên subset; đo số lời gọi mỗi nhiệm vụ; runner biết quota và có resume |
-| R2 | Model yếu ở tool calling, viết code, tiếng Việt hoặc vision | Cao | Micro-benchmark ở D0; giao thức văn bản dự phòng; dồn việc sang công cụ xác định |
+| R1 | Quota hoặc rate limit không đủ cho phát triển và cho lượt chạy Private (dùng key của đội) | Cao | Hỏi Q-A3 ngay; benchmark model theo tầng (`EVALUATION.md` §6); phát triển trên smoke và dev subset; full regression chỉ khi cần (`EVALUATION.md` §4.1); đo số lời gọi mỗi nhiệm vụ; runner biết quota và có resume |
+| R2 | Model yếu ở tool calling, viết code, tiếng Việt hoặc vision | Cao | Benchmark theo tầng ở D0; giao thức văn bản dự phòng; dồn việc sang công cụ xác định; chuyển sang workflow xác định theo pha nếu cần (`ARCHITECTURE.md` §2.3) |
 | R3 | Chưa rõ cách harness kết nối task container, dẫn tới tích hợp muộn | Cao | Interface `Executor` trừu tượng; chạy end-to-end với nhiệm vụ mẫu ở D0–D1 |
-| R4 | Vô tình đọc file grader và bị loại | Hậu quả rất cao | Denylist; cấm lệnh quét filesystem; hỏi Q-E4 |
+| R4 | Vô tình đọc file grader và bị loại | Hậu quả rất cao | Giới hạn công cụ và phạm vi truy cập theo quy định BTC; cấm lệnh quét filesystem; audit trace; denylist chỉ là lớp phụ (`ARCHITECTURE.md` §3.6); hỏi Q-E4 |
 | R5 | Truy cập mạng ngoài phạm vi (tải browser, telemetry của thư viện, pip từ mirror khác) | Hậu quả rất cao | Đóng gói sẵn; audit dependency; chạy thử với mạng bị chặn |
 | R6 | Vượt 10 phút mà chưa có đầu ra | Trung bình | Budget manager; ghi đầu ra sớm; timeout lệnh |
 | R7 | Mơ hồ về thời hạn chốt bài, dẫn tới lỡ hạn nộp | Trung bình | Hỏi Q-D1; nộp v1 sớm |
