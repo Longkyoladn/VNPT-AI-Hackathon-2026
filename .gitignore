@@ -1,0 +1,43 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials*.json
+
+# Tài liệu, công cụ, nhiệm vụ của BTC: chỉ lưu cục bộ cho tới khi xác minh được quyền lưu trữ
+contest/
+
+# Kết quả chạy, trace, gói nộp bài
+runs/
+traces/
+logs/
+*.zip
+*.tar
+*.tar.gz
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Node (nếu có công cụ phụ trợ)
+node_modules/
+
+# Editor, OS, cấu hình công cụ cục bộ
+.vscode/
+.idea/
+**/settings.local.json
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,43 @@
+# work.log — Nhật ký làm việc
+#
+# Mỗi phiên một mục, mục mới nhất ở cuối file. Mẫu:
+# ## YYYY-MM-DD — <tên phiên>
+# Đã làm: ...
+# Phát hiện: ...
+# Quyết định: ... (ghi rõ là đề xuất hay đã chốt)
+# Tồn tại: ...
+# Tiếp theo: ...
+
+## 2026-12-20 — Phase 0: nghiên cứu và chuẩn bị (trợ lý kỹ thuật; phiên bị gián đoạn một lần, tiếp tục trong cùng ngày)
+
+Đã làm:
+- Kiểm tra môi trường không phá huỷ: Git, Python, uv, Node, gh, Docker, Compose, WSL, CPU/RAM/GPU/đĩa, trạng thái repo và remote. Không cài, không nâng cấp gì.
+- Tải và đọc trang thể lệ chính thức https://vnptai.io/sovereign-intelligence-now (HTML trực tiếp). Mở portal https://hackathon.vnptai.io/: chỉ có form đăng nhập.
+- Đọc thể lệ mùa 2025 tại https://vnptai.io/age-of-ainicorns và README công khai của 6 repo đội thi 2025.
+- Đọc abstract hoặc nội dung của khoảng 35 paper và bài kỹ thuật về harness, computer use, context, verification, multi-agent, prompt injection. Tra license của 19 repository qua GitHub API.
+- Tính sẵn các con số dùng cho chiến lược: sai số chuẩn theo cỡ mẫu, ngưỡng McNemar, mô hình điểm 70p+20p^3, tăng trưởng token theo số bước, thời gian chạy 100 nhiệm vụ.
+- Tạo bộ tài liệu Phase 0: README.md, PROJECT.md, .gitignore, .gitattributes, work.log, docs/*.
+
+Phát hiện:
+- Track 2 năm 2026 khác hẳn năm 2025. Năm 2025 là pipeline trả lời trắc nghiệm. Năm 2026 là agent thực thi nhiệm vụ trong Docker, chấm theo trạng thái môi trường.
+- CONFLICT: ngày chung kết Track 2 là 30/12/2026 ở tiêu đề mục chung kết, nhưng 07/01/2027 ở timeline.
+- UNKNOWN: thời hạn chốt bài vòng 2 là 30/12 hay 23:59 ngày 31/12. Ba model, gateway, quota, tool schema và `btc` đều chưa công bố.
+- Hai cụm cho phép "công nghệ AI khác từ Big Tech..." và "công nghệ bổ trợ được BTC cho phép" thuộc bộ tiêu chí Track 1, không áp dụng cho Track 2. Đã sửa nhận định sơ bộ trước đó.
+- Mùa 2025 giới hạn 500 request/ngày cho model large. Nếu 2026 giữ mức tương tự, một lượt chạy đủ 100 nhiệm vụ agent có thể vượt quota một ngày.
+- Docker daemon chưa chạy. RAM trống thấp lúc kiểm tra (2.4/15.3 GB). `core.autocrlf=true` dễ gây lỗi CRLF trong script Docker, nên đã thêm `.gitattributes`.
+- Remote `origin` chưa có nhánh nào. Nhánh `main` cục bộ chưa có commit.
+
+Quyết định (đề xuất, chưa chốt):
+- Kiến trúc ứng viên: một vòng lặp agent tuyến tính, kèm probe môi trường xác định, checklist đầu ra, công cụ chuyên biệt, verifier xác định và budget manager (docs/ARCHITECTURE.md §3).
+- Tự viết harness mỏng. Không dùng LangGraph, OpenHands hay browser-use làm lõi.
+- Loại multi-agent và best-of-N khỏi luồng chính.
+- Chưa viết mã. Chỉ viết khi có tài nguyên của BTC.
+
+Tồn tại:
+- Toàn bộ câu hỏi trong docs/OPEN_QUESTIONS.md.
+- Chủ repo cần: bật Docker Desktop và chạy `docker info`; quyết định có tạo `.wslconfig` hay không; quyết định có cho `uv` tải Python 3.12 hay không.
+- Chưa commit. Chủ repo kiểm tra rồi tự commit.
+
+Tiếp theo:
+- Trước 22/12: chủ repo đọc tài liệu, phản biện docs/HANDOFF.md §5, chuẩn bị môi trường.
+- 22/12: làm theo docs/HANDOFF.md §7 và docs/ROADMAP.md (mục D0).
