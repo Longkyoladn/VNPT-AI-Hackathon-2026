@@ -21,6 +21,7 @@ Phase 1 (nghiên cứu bộ đề) đã xong ngày 22/12/2026, đang chờ phả
 
 | File | Nội dung |
 |---|---|
+| `docs/HOC_VA_HIEU_TRACK2.md` | Giáo trình cho người mới: 15 chủ đề, 19 bài ngắn |
 | `docs/COMPETITION.md` | Cuộc thi vận hành thế nào, hợp đồng kỹ thuật, nộp bài, tính điểm |
 | `docs/DATASET_ANALYSIS.md` | Phân tích 100 nhiệm vụ, nguồn gốc dữ liệu |
 | `docs/task_catalog.csv` | Hồ sơ từng nhiệm vụ để lọc và thống kê |

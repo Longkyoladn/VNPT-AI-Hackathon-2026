@@ -158,3 +158,11 @@ Bảo mật: có api-keys.json ở gốc repo, chưa mở, chưa từng được
 - Token X1: xác nhận 11.956; chưa chắc 187.764; 302 request bị từ chối. Chưa nâng trần, chưa lấy từ X5.
 - Chưa xác minh được 429 có trừ quota không. X1 chờ quyết định. X6, X5 chưa bắt đầu.
 - Bài học cho harness: `docs/API_ANALYSIS.md` §7.
+
+## 2026-12-22 — Dừng thí nghiệm, viết giáo trình (trợ lý kỹ thuật)
+
+- Dừng mọi lời gọi API và việc triển khai theo yêu cầu. Không còn tiến trình nào chạy. Kết quả cũ giữ nguyên.
+- Viết `docs/HOC_VA_HIEU_TRACK2.md` từ tài liệu đã có: 19 bài ngắn, 25 sơ đồ. Không quét lại bộ đề hay paper.
+- Đã kiểm tra: 25 sơ đồ dựng được, liên kết nội bộ đúng, mã ví dụ chạy đúng, không có cụm 6 từ nào trùng đề thi.
+- Sửa thiếu sót: tài liệu API có nhắc cổng thông tin cuộc thi (nơi tải key); chưa biết ở đó có hiển thị quota đã dùng không.
+- Chờ chủ dự án học xong. Chưa push hai commit Phase 2 trước đó vì chưa có xác nhận về nhãn chép từ 5 trang ảnh đề.

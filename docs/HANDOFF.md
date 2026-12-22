@@ -25,6 +25,8 @@ Nghiên cứu cạnh tranh đã xong, chưa chốt kiến trúc, chưa viết ha
 
 ## 1c. Phase 2 đang tạm dừng (2026-12-22)
 
+**Mọi thí nghiệm và việc viết harness dừng theo yêu cầu của chủ dự án**, để đọc `HOC_VA_HIEU_TRACK2.md` trước khi chọn hướng. Không gọi API cho tới khi có yêu cầu mới.
+
 Đã có key và client gọi API. X1 mới có 21 lời gọi thành công (không kể 6 lần thử kết nối và 1 lần xem header), chưa đủ để so ba model. Dừng vì gateway chặn khoảng 9 request mỗi phút và chưa biết 429 có trừ quota không. Đọc `API_ANALYSIS.md` §7 và `experiments/phase2/PROTOCOL.md`.
 
 ## 2. Đọc tiếp ở đâu
