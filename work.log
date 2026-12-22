@@ -127,3 +127,5 @@ Tồn tại, cần chủ repo:
 - Câu hỏi P0 cho BTC: docs/OPEN_QUESTIONS.md §1.
 
 Tiếp theo: chờ phản biện docs/HANDOFF.md. Khi được duyệt thì làm M0, M1 trong docs/EXPERIMENT_PLAN.md §5.
+
+Đã push `db15adc9b9d3e2effffc4b317047894ce8f5d0fd` lên origin/main; SHA cục bộ và `git ls-remote` trùng nhau. Không có file nào của data/ hay contest/ trên remote.
