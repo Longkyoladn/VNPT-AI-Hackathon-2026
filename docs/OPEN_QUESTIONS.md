@@ -1,88 +1,59 @@
-# OPEN_QUESTIONS — Câu hỏi chờ BTC giải đáp
+# OPEN_QUESTIONS — Câu hỏi còn mở
 
-> Cập nhật: 2026-12-20.
-> Ưu tiên: **P0** chặn thiết kế hoặc có nguy cơ bị loại; **P1** ảnh hưởng chiến lược; **P2** nên biết.
-> Khi có câu trả lời: chuyển trạng thái sang `ANSWERED`, ghi nguồn (URL, kênh, người trả lời), ngày, và cập nhật `COMPETITION.md`.
+> Cập nhật 2026-12-22. Mã câu hỏi giữ theo bản Phase 0 (`archive/phase0/OPEN_QUESTIONS.md`); mã N là câu mới.
+> Kênh hỗ trợ kỹ thuật theo tài liệu API: vnptai@vnpt.vn, 088 956 1166.
 
-## Hỏi ngay ngày khai mạc (top 10)
+## 1. Cần hỏi BTC ngay (P0)
 
-1. Q-A3: quota và rate limit, kể cả khi BTC chạy Private.
-2. Q-B1: harness chạy ở đâu và giao tiếp với task container bằng cách nào.
-3. Q-A1: tên và năng lực của ba model (vision, tool calling, context).
-4. Q-A2: giao thức gateway.
-5. Q-D1: thời hạn chốt bài vòng 2 chính xác.
-6. Q-E4: vị trí grader và các đường dẫn bị cấm.
-7. Q-E1: ranh giới của "cài sẵn lời giải".
-8. Q-E2: công cụ ML không phải LLM (OCR) có bị coi là "mô hình khác" không.
-9. Q-C1, Q-C3: công thức accuracy và token efficiency.
-10. Q-E3: có được dùng công cụ AI hỗ trợ lập trình không, có phải khai báo không.
-
-## A. Mô hình và gateway
-
-| ID | Ưu tiên | Câu hỏi | Vì sao quan trọng | Giả định hiện tại | Trạng thái |
-|---|---|---|---|---|---|
-| Q-A1 | P0 | Tên và năng lực của ba model: kích thước context, giới hạn output, có nhận ảnh không, có tool calling native không, có JSON mode không, có reasoning mode không? | Quyết định thiết kế vòng lặp, cách xử lý ảnh và GUI | Có thể là small, large và một model đặc thù; có thể không có vision (như mùa 2025) | OPEN |
-| Q-A2 | P0 | Giao thức gateway: có tương thích OpenAI không? Endpoint, header xác thực, streaming? Có tài liệu API hoặc SDK mẫu không? | Viết model adapter | Có thể dùng header riêng (Authorization, token-id, token-key) như mùa 2025 | OPEN |
-| Q-A3 | P0 | Quota và rate limit theo phút và theo ngày cho từng model, ở vòng 1 và khi BTC chạy Private bằng key của đội? | Lịch benchmark; số bước tối đa; nguy cơ hết quota giữa lượt chạy Private | Có thể chặt như 2025 (500 request/ngày cho large) | OPEN |
-| Q-A4 | P1 | Được đặt những tham số nào: temperature, top_p, seed, max_tokens? Có bảo đảm tính xác định không? | Độ ổn định | Có temperature, không chắc có seed | OPEN |
-| Q-A5 | P1 | Token cho tiêu chí 10% được đếm thế nào: lấy từ log gateway? Có tính token ảnh không? Token được cache có tính không? Token của các model có tính như nhau không? | Chiến lược tối ưu token | Input + output từ log gateway, ba model tính như nhau | OPEN |
-| Q-A6 | P2 | Một trong ba model có phải là embedding model không? | Xác định số model sinh văn bản thực tế | Không rõ | OPEN |
-
-## B. Môi trường và tích hợp
-
-| ID | Ưu tiên | Câu hỏi | Vì sao quan trọng | Giả định hiện tại | Trạng thái |
-|---|---|---|---|---|---|
-| Q-B1 | P0 | Harness chạy trong task container hay ở container riêng? Giao tiếp với môi trường bằng gì (API của `btc`, `docker exec`, SSH, MCP...)? | Thiết kế `Executor`, thời điểm tích hợp | Container riêng, kết nối qua cơ chế của `btc` | OPEN |
-| Q-B2 | P0 | "Các công cụ được cung cấp" và tool schema là gì? Bắt buộc dùng hay chỉ tham khảo? | Tránh tự viết công cụ trùng chức năng | Có một bộ tool cơ bản | OPEN |
-| Q-B3 | P1 | Base image của task container: OS, kiến trúc CPU, phiên bản Python, công cụ cài sẵn (browser, X server, LibreOffice...)? | Chọn công cụ, phiên bản Python | Linux amd64 | OPEN |
-| Q-B4 | P1 | Nhiệm vụ GUI: display dùng gì (Xvfb, VNC)? Chụp màn hình và điều khiển bằng cách nào? | Công cụ GUI | Xvfb | OPEN |
-| Q-B5 | P1 | Tài nguyên CPU/RAM/GPU khi chấm? Giới hạn dung lượng image harness? | Kích thước image, mức song song | Không rõ | OPEN |
-| Q-B6 | P0 | Container harness được truy cập mạng tới đâu? Mirror pip/apt cụ thể là gì? Có được cài gói lúc chạy không? Có được đóng gói sẵn trình duyệt trong image không? | Tránh vi phạm quy định mạng | Đóng gói sẵn mọi thứ; không cài lúc chạy | OPEN |
-| Q-B7 | P1 | Mốc 10 phút bắt đầu từ khi nào (có tính thời gian khởi động container và harness không)? Có tín hiệu báo trước khi dừng không? | Ngân sách thời gian | Tính từ lúc harness nhận đề; không có tín hiệu báo trước | OPEN |
-| Q-B8 | P1 | `btc` chạy trên OS nào (Linux, Windows, WSL2)? Yêu cầu phần cứng? | Máy phát triển là Windows | Cần WSL2 | OPEN |
-
-## C. Chấm điểm
-
-| ID | Ưu tiên | Câu hỏi | Vì sao quan trọng | Giả định hiện tại | Trạng thái |
-|---|---|---|---|---|---|
-| Q-C1 | P0 | Accuracy chấm nhị phân hay có điểm thành phần? Lấy trung bình 3 lượt hay một lượt? | Chiến lược ghi đầu ra dở dang; mô hình điểm | Nhị phân, trung bình 3 lượt | OPEN |
-| Q-C2 | P1 | Công thức chính xác của stability? | Mô hình điểm | Tỷ lệ nhiệm vụ đạt cả 3 lượt | OPEN |
-| Q-C3 | P0 | Công thức token efficiency: so tương đối giữa các đội hay theo ngưỡng? Chỉ tính nhiệm vụ hoàn thành? | Mức đầu tư vào tối ưu token | Tương đối, chỉ tính nhiệm vụ hoàn thành | OPEN |
-| Q-C4 | P1 | Số nhiệm vụ Private? Phân bố các dạng? Tỷ lệ dạng mới? | Ưu tiên công cụ | Không rõ | OPEN |
-| Q-C5 | P1 | 100 nhiệm vụ public có kèm grader chạy cục bộ không? Leaderboard có hiển thị kết quả từng nhiệm vụ không? | Thiết kế bộ eval nội bộ | Chỉ nhiệm vụ mẫu có grader | OPEN |
-| Q-C6 | P2 | 3 lượt chạy Private có độc lập không (container mới mỗi lượt)? | Độ ổn định | Độc lập | OPEN |
-
-## D. Nộp bài và thời gian
-
-| ID | Ưu tiên | Câu hỏi | Vì sao quan trọng | Giả định hiện tại | Trạng thái |
-|---|---|---|---|---|---|
-| Q-D1 | P0 | Thời hạn chốt bài vòng 2 chính xác (ngày, giờ, múi giờ): 30/12 hay 23:59 ngày 31/12/2026? | Lỡ hạn đồng nghĩa mất cơ hội | Lấy mốc sớm hơn (30/12) | OPEN |
-| Q-D2 | P1 | Ngày chung kết là 30/12/2026 hay 07/01/2027 (CONFLICT)? Online hay trực tiếp, địa điểm ở đâu? | Lịch của đội | 07/01/2027 | OPEN |
-| Q-D3 | P0 | Vòng 1 kết thúc lúc nào, để tính hạn 24h nộp tài liệu? | Trễ là bị loại | Cuối ngày 30/12 | OPEN |
-| Q-D4 | P0 | ZIP vòng 1 gồm những gì? Instruction của báo cáo ở đâu? Vòng 1 có phải nộp Docker image và mã nguồn không? | Chuẩn bị tài liệu | Có Instruction riêng | OPEN |
-| Q-D5 | P1 | Định dạng gói vòng 2 (`docker save` dạng tar hay đẩy lên registry)? Giới hạn dung lượng? API key được cung cấp lúc chấm bằng cách nào? | Đóng gói | Tar trong ZIP, key qua biến môi trường | OPEN |
-| Q-D6 | P2 | Nếu bản nộp cuối lỗi build hoặc lỗi chạy, BTC có dùng bản trước không? | Chiến lược nộp | Không | OPEN |
-
-## E. Thể lệ
-
-| ID | Ưu tiên | Câu hỏi | Vì sao quan trọng | Giả định hiện tại | Trạng thái |
-|---|---|---|---|---|---|
-| Q-E1 | P0 | Ranh giới của "cài sẵn lời giải cho từng nhiệm vụ": playbook kỹ năng chung theo loại tác vụ hoặc định dạng có được phép không? Ví dụ few-shot rút ra từ nhiệm vụ public thì sao? | Tránh bị loại; bộ nhớ dạng playbook là đòn bẩy lớn [P14] | Kỹ năng chung được phép; ví dụ từ nhiệm vụ public thì không | OPEN |
-| Q-E2 | P0 | Công cụ ML không phải LLM (Tesseract OCR, PaddleOCR, model phát hiện đối tượng nhỏ, embedding cục bộ) có bị coi là "mô hình khác" không? | Xử lý ảnh khi không có model vision | Coi là bị cấm cho tới khi được xác nhận | OPEN |
-| Q-E3 | P0 | Có được dùng công cụ AI hỗ trợ lập trình trong lúc phát triển không? Có phải khai báo không? | Tuân thủ; quy trình làm việc của đội | Chưa rõ; nếu phải khai báo thì khai báo trong báo cáo | OPEN |
-| Q-E4 | P0 | File grader nằm ở đâu trong container? Liệt kê thư mục có bị coi là "đọc bộ chấm" không? Danh sách đường dẫn cấm? | Tránh bị loại do vô tình | Công cụ chỉ làm việc trong thư mục được phép; denylist theo quy ước Terminal-Bench (`/tests`, `/logs/verifier`) làm lớp phụ cho tới khi được xác nhận | OPEN |
-| Q-E5 | P1 | Có được lưu nhiệm vụ public và `btc` trong repo private không? Có được công khai repo sau cuộc thi không? | Bảo mật tài liệu | Chỉ lưu cục bộ (`contest/` bị ignore) | OPEN |
-| Q-E6 | P2 | Với mã nguồn mở MIT/Apache, ghi license là đủ hay vẫn cần "cho phép bằng văn bản"? | Thể lệ có cả hai câu, dễ hiểu nhầm | Ghi license là đủ | OPEN |
-| Q-E7 | P1 | Có được thao tác web app qua API/HTTP trực tiếp thay vì UI không? Có được ghi trực tiếp vào database không? | Độ tin cậy của thao tác web | API hợp lệ; tránh ghi trực tiếp vào DB | OPEN |
-
-## F. Hỗ trợ
-
-| ID | Ưu tiên | Câu hỏi | Trạng thái |
+| ID | Câu hỏi | Vì sao gấp | Giả định tạm |
 |---|---|---|---|
-| Q-F1 | P1 | Kênh hỏi đáp chính thức (Discord, Zalo, email), giờ hỗ trợ, nơi BTC công bố thay đổi thể lệ? | OPEN |
+| Q-D5, N1 | Gói vòng 2 cần Docker image dạng nào, khi harness của kit chạy trong tiến trình Harbor trên host chứ không trong container? Có mẫu Dockerfile hay entrypoint không? | Quyết định cách đóng gói; phát hiện muộn là mất bài | Image chứa Harbor, `track2` và gói harness |
+| Q-A3 | Quota và giới hạn request mỗi phút khi BTC chạy Private: dùng key của đội hay key riêng? 150 triệu token có tính cho 3 lượt Private không? | Hết quota giữa chừng là 0 điểm | Key riêng, nhưng vẫn để dành quota |
+| Q-C1 | Độ chính xác chấm nhị phân hay có điểm một phần? | Chiến lược khi sắp hết giờ | Nhị phân |
+| Q-E1 | Playbook chung (ví dụ "đọc hết quy chế trước khi duyệt") có bị coi là cài sẵn lời giải không? Ranh giới ở đâu? | Nguy cơ bị loại | Quy tắc chung được phép; tri thức riêng của họ đề thì không |
+| Q-E2 | Công cụ OCR như Tesseract cài qua apt trong container có bị coi là mô hình khác không? | Phương án dự phòng cho 40 task có ảnh | Bị cấm |
+| Q-E3 | Được dùng công cụ AI hỗ trợ lập trình khi phát triển không, có phải khai báo không? | Tuân thủ | Khai báo trong báo cáo kỹ thuật |
 
-## Câu hỏi nội bộ (không hỏi BTC)
+## 2. Cần biết sớm (P1)
 
-- Đội gồm bao nhiêu người? Ai phụ trách harness, eval, hạ tầng Docker, báo cáo?
-- Có máy thứ hai hoặc server Linux để chạy benchmark song song không?
-- ~~Chủ repo có đồng ý tạo `.wslconfig` và cho `uv` tải Python 3.12 không?~~ ANSWERED 2026-12-20 (chủ repo): chưa cài Python mới, chưa chỉnh WSL, chưa cấp thêm RAM. Xem lại sau khi có image và nhiệm vụ của BTC.
+| ID | Câu hỏi | Giả định tạm |
+|---|---|---|
+| N2 | `setup()` có giới hạn riêng 360 giây. Được dùng để cài thư viện pip trong container không? | Được cài thư viện, không được xử lý đề |
+| N3 | `action_log.jsonl` của task desktop dùng để làm gì? | Kiểm tra thao tác qua giao diện |
+| N4 | Task web có được gọi thẳng HTTP không? Lời giải mẫu làm vậy nhưng không có quy định bằng chữ | Được |
+| N5 | Task desktop có bắt buộc thao tác qua API màn hình không, nếu mạng cho phép đường khác? | Bắt buộc, không đi đường tắt |
+| N6 | Lời gọi model phụ, chạy song song trong một bước, ghi vào `trajectory.json` thế nào cho hợp lệ? | Ghi từng lời gọi kèm id |
+| N7 | Bộ nhớ và CPU của container là bao nhiêu khi BTC chấm? | Không giới hạn đặc biệt |
+| Q-C2, Q-C3 | Công thức ổn định và công thức token. Token suy luận, token ảnh, token của lời gọi lỗi có tính không? | Tính hết |
+| Q-A2b | Số request đồng thời tối đa, số ảnh tối đa mỗi request, có prompt cache không? | Đo ở E2 |
+| Q-D1, Q-D3 | Giờ đóng cổng 30/12 và giờ chốt gói vòng 2 | Lấy mốc sớm hơn |
+| Q-D2 | Chung kết 30/12/2026 hay 07/01/2027 (CONFLICT)? | 07/01/2027 |
+| Q-E5 | Được lưu kit và PDF trong repo private, hay để ở repo công khai không? | Không |
+
+## 3. Đã có câu trả lời
+
+| ID | Trả lời | Nguồn |
+|---|---|---|
+| Q-A1 | V Flash 128K, V Swift 64K, V Pro 64K; cả ba nhận ảnh và gọi tool | PDF API |
+| Q-A2 | Kiểu OpenAI Chat Completions, Bearer key | PDF API |
+| Q-A3 (một phần) | 150 triệu token mỗi key, chung ba model | Kit `README.md:38` |
+| Q-A4 | Có temperature, top_p, top_k, max_tokens; không thấy seed | PDF API |
+| Q-A6 | Không có embedding | PDF API |
+| Q-B1 | Harness chạy trên host trong Harbor, điều khiển container qua `environment` | Kit `README.md:63-79` |
+| Q-B2 | Không có tool schema; đội tự định nghĩa | Kit |
+| Q-B3 | Debian bookworm, Python 3.12.16, amd64 | Metadata image |
+| Q-B4 | X11 dùng `xdotool` trên DISPLAY :99; desktop dùng HTTP API | Đề bài |
+| Q-B6 | PyPI, Debian và host dịch vụ | `task.toml` |
+| Q-B7 | 600 giây tính cho `run()`; dựng môi trường và `setup()` có giới hạn riêng | Mã Harbor (OBSERVED) |
+| Q-B8 | Linux x86_64 hoặc Windows với WSL 3.0.5 | Kit `README.md:18` |
+| Q-C5 | 100 task public không có grader; 6 task ví dụ có | Kit `README.md:12-13` |
+| Q-D4 | `track2 submit pack` tạo `batch_<id>.zip` | Kit `README.md:105-111` |
+| Q-E4 | Grader ở container riêng, không nằm trong container của agent | `task.toml` |
+
+## 4. Việc của chủ repo
+
+1. Cho phép nâng WSL từ 2.7.13 lên 3.0.5 (kit yêu cầu) và bật Docker Desktop.
+2. Tải key ở portal, đặt vào `.env.team` trong thư mục kit. Không gửi key qua chat.
+3. Cho phép dùng tối đa 0,2 triệu token cho E2.
+4. Nhắc chủ repo `Longkyoladn/VNPT-AI-track-2`: repo đang công khai và chứa kit cùng PDF của BTC. Nên chuyển sang private cho tới khi BTC cho phép.
+5. Gửi các câu hỏi P0 ở mục 1.

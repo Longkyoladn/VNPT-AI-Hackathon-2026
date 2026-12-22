@@ -104,3 +104,26 @@ Tồn tại:
 Tiếp theo:
 - Khi có tài nguyên trong contest/: kiểm tra an toàn, lập danh mục, phân tích hợp đồng kỹ thuật. Sau đó làm docs/HANDOFF.md §7.
 - Nếu chưa có: chiều hoặc tối 22/12 kiểm tra lại [S1] (so SHA256 file text), vnptai.io/vi/sukien và tag Docker Hub. Không lặp lại các truy vấn đã ghi trong research/SOURCES.md §4.
+
+## 2026-12-22 — Phase 1: nghiên cứu bộ đề và cuộc thi (trợ lý kỹ thuật)
+
+Đã làm:
+- Dọn workspace: commit `03c8d2e` cho thay đổi D0 còn treo. Chuyển 9 tài liệu Phase 0 vào docs/archive/phase0/, research/ vào docs/archive/d0-release-check/. Hai bản text chụp trang BTC chuyển sang contest/ (bị ignore). Không xóa file nào; không có cache hay file tạm.
+- Tải kit `public-100` và PDF API v1.0 vào data/raw/ (nguồn, commit, SHA-256: docs/DATASET_ANALYSIS.md §8). Kiểm tra an toàn, giải nén vào data/extracted/kit/. 106/106 task khớp CHECKSUMS.json.
+- Đọc đề của đủ 100 task, quy chế PDF có lớp chữ, 6 grader mẫu, mã CLI của kit, các phần liên quan của Harbor v0.27.0, tài liệu API. Xem trực tiếp 9 ảnh mẫu.
+- Viết mới 8 tài liệu trong docs/ và docs/task_catalog.csv. Cập nhật README.md, PROJECT.md.
+
+Phát hiện làm đổi chiến lược:
+- 63/100 task cần đọc ảnh; 11 task có 58-133 trang scan. Cần công cụ đọc nhiều trang song song.
+- Biến thể cùng họ có luật khác nhau. Không nhớ luật theo tên họ.
+- Web làm được bằng HTTP. Không cần công cụ trình duyệt cho bộ public.
+- Harness chạy trên host trong Harbor. Quota 150 triệu token mỗi key. CLI là `track2`, không phải `btc`.
+
+Chưa làm: chưa gọi API, chưa pull image, chưa chạy container hay grader, chưa cài track2/Harbor, chưa viết harness.
+
+Tồn tại, cần chủ repo:
+- WSL 2.7.13 thấp hơn 3.0.5 mà kit yêu cầu; Docker Desktop chưa bật; chưa có key.
+- Repo nguồn chứa kit và PDF đang công khai, không có license. Chưa có quyền phân phối, nên không đưa dữ liệu gốc lên repo này.
+- Câu hỏi P0 cho BTC: docs/OPEN_QUESTIONS.md §1.
+
+Tiếp theo: chờ phản biện docs/HANDOFF.md. Khi được duyệt thì làm M0, M1 trong docs/EXPERIMENT_PLAN.md §5.

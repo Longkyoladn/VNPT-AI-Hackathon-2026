@@ -41,3 +41,6 @@ node_modules/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Du lieu goc va ban giai nen cua BTC: chua xac minh quyen phan phoi
+data/

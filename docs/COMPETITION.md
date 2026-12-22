@@ -1,166 +1,86 @@
-# COMPETITION — Thể lệ Track 2 đã xác minh
+# COMPETITION — Track 2 vận hành thế nào
 
-> Nhãn: **CONFIRMED** (nguồn chính thức xác nhận) · **INFERRED** (suy luận) · **UNKNOWN** (chưa công bố hoặc chưa xác minh) · **CONFLICT** (nguồn mâu thuẫn).
->
-> Nguồn chính [S1]: https://vnptai.io/sovereign-intelligence-now. Tải HTML trực tiếp và đọc văn bản trích xuất, truy cập 2026-12-20 (UTC+7).
-> Portal [S2]: https://hackathon.vnptai.io/. Chỉ có form đăng nhập, không có nội dung công khai (truy cập 2026-12-20).
->
-> Trích dẫn nguyên văn đặt trong ngoặc kép. Mọi mục CONFIRMED không ghi nguồn đều lấy từ [S1].
-> Cần đọc lại [S1] vào ngày khai mạc 22/12/2026 vì nội dung có thể được cập nhật.
+> Cập nhật 2026-12-22, sau khi có kit `public-100` và tài liệu API v1.0. Thay cho bản Phase 0 (`archive/phase0/COMPETITION.md`).
 
-## 1. Thông tin chung — CONFIRMED
+## Nguồn và nhãn
 
-| Mục | Nội dung |
-|---|---|
-| Tên | VNPT AI Hackathon – "Sovereign Intelligence, NOW!" |
-| Đơn vị tổ chức | Công ty Công nghệ thông tin VNPT (VNPT AI); ĐKKD 0108212803-002 |
-| Hai track | Track 1 – The Dreamer (MVP từ ý tưởng); Track 2 – The Builder (harness cho AI Agent) |
-| Đăng ký | Form ngay trên [S1], gửi tới `https://vnptai.io/sovereign-intelligence-now/register`. Đăng nhập tại [S2]. |
-| Liên hệ | vnptai@vnpt.vn · 088 956 1166 · Tòa nhà VNPT, 57A Huỳnh Thúc Kháng, phường Láng, Hà Nội |
-| Mạng xã hội | facebook.com/vnptai · tiktok.com/@vnpt.ai · linkedin.com/company/vnpt-ai |
-
-[S1] không có link Discord hay Zalo, FAQ, PDF thể lệ, repository hoặc tài liệu API. UNKNOWN: các tài liệu này có thể được công bố ngày 22/12.
-
-## 2. Đối tượng và đội thi — CONFIRMED
-
-- Cá nhân hoặc tổ chức đều đăng ký được. Đội phải có ít nhất một thành viên "đang sinh sống, học tập hoặc làm việc tại Việt Nam". Mọi thành viên đủ 18 tuổi, không phân biệt quốc tịch.
-- Đội tối đa 5 người, có một trưởng nhóm là đầu mối liên hệ chính thức.
-- "Các đội không được thay đổi thành viên sau khi BTC xác nhận đăng ký." Form đăng ký còn yêu cầu cam kết không thay đổi thông tin đội, danh sách thành viên và hạng mục dự thi sau khi đăng ký thành công.
-
-## 3. Mốc thời gian Track 2
-
-| Ngày | Sự kiện (nguyên văn timeline) | Nhãn |
+| Ký hiệu | Nguồn | Vị trí cục bộ (không lên Git) |
 |---|---|---|
-| 22/12/2026 | "Khai mạc/ Mở cổng nộp bài" | CONFIRMED |
-| 30/12/2026 | "Đóng cổng đăng ký/ nộp bài" | CONFIRMED |
-| 31/12/2026 | "Nhận Docker". Mục vòng 2 ghi: "Nhận Docker từ 00:00 tới hết 23:59 ngày 31/12/2026." | CONFIRMED |
-| 01/01/2027 | "Chạy Private Test" | CONFIRMED |
-| 04/01/2027 | "Công bố". BTC công bố kết quả Private Test và chọn Top 03. | CONFIRMED |
-| 07/01/2027 | "Chung kết" | **CONFLICT**: tiêu đề mục chung kết Track 2 ghi "Đêm Chung Kết (30/12/2026)". |
+| [S1] | Trang thể lệ vnptai.io, bản chụp 2026-12-22 | `contest/snapshots/2026-12-22/text/S1_*.txt` |
+| [KIT] | Kit `public-100` | `data/extracted/kit/` |
+| [API] | PDF "LLM API Integration v1.0", 21/12/2026 | `data/raw/*.pdf`, bản text `data/extracted/api.txt` |
+| [HB] | Mã nguồn Harbor v0.27.0 (Apache-2.0), kit ghim đúng bản này | github.com/harbor-framework/harbor, tag `v0.27.0` |
 
-Suy luận và điểm chưa rõ:
+Bốn loại nhận định: **CONFIRMED** (tài liệu BTC ghi rõ) · **OBSERVED** (thấy trực tiếp trong kit hoặc mã Harbor, BTC không viết thành quy định) · **HYPOTHESIS** (cần đo) · **UNKNOWN** (BTC chưa công bố).
 
-- INFERRED: vòng 1 kéo dài từ 22/12 đến 30/12/2026. Trang không ghi giờ kết thúc. Hạn nộp tài liệu là "trong vòng 24h kể từ khi kết thúc vòng 1", nên rơi vào khoảng ngày 31/12.
-- INFERRED: thời gian phát triển thực tế khoảng 8–9 ngày kể từ lúc nhận tài nguyên.
-- UNKNOWN: "thời hạn chốt bài (đóng băng phiên bản)" của vòng 2 là ngày 30/12 (đóng cổng) hay 23:59 ngày 31/12 (cửa sổ nhận Docker). Múi giờ không được ghi; tạm giả định UTC+7.
+## 1. Một nhiệm vụ chạy như thế nào
 
-## 4. Đề bài Track 2 — CONFIRMED
+1. `track2 run` hoặc `track2 batch run` gọi Harbor. Harbor dựng container `main` của task, kèm container dịch vụ nếu có (web nghiệp vụ, desktop ảo).
+2. Harbor tạo đối tượng harness **ngay trong tiến trình Python trên máy host**, gọi `setup()` rồi `run(instruction, environment, context)`. `instruction` là đề tiếng Việt.
+3. Harness gọi model qua gateway và điều khiển container bằng `environment.exec`, `upload_file`, `download_file`.
+4. Harness kết thúc hoặc hết 600 giây. Harbor thu artifact (`/app/output`, file nguồn cần kiểm tra nguyên vẹn, bản xuất thay đổi database) rồi tắt môi trường.
+5. Grader chạy trong **container riêng, không có mạng**, chỉ thấy artifact. Task public không kèm grader: BTC chấm sau khi nộp.
 
-- "Track 2 tập trung đánh giá năng lực xây dựng hệ thống AI Agent có khả năng tự chủ thực hiện các nhiệm vụ thực tế trên môi trường máy tính."
-- Đội xây dựng "hệ thống điều phối AI Agent (Harness), sử dụng mô hình AI của VNPT AI kết hợp với các công cụ được cung cấp để phân tích yêu cầu, lập kế hoạch, thực hiện các thao tác và hoàn thành nhiệm vụ nhiều bước một cách tự động."
-- Nhiệm vụ: "Mỗi nhiệm vụ được mô tả bằng tiếng Việt và thực hiện trong một môi trường Docker container riêng biệt." Môi trường "có thể bao gồm ứng dụng web, tệp dữ liệu, hình ảnh, tài liệu PDF hoặc giao diện đồ họa."
-- Cơ chế thực thi: harness tự động thực hiện các thao tác "như chạy lệnh shell, đọc và xử lý tệp, phân tích hình ảnh, tương tác với ứng dụng web hoặc thao tác trên giao diện đồ họa."
-- Kết quả: "Harness phải tạo ra và lưu kết quả trực tiếp trong môi trường thực thi".
-- Cơ chế chấm: grader đánh giá "kết quả thực tế được tạo ra trong môi trường thực thi, chẳng hạn như tệp đầu ra tại thư mục /app/output hoặc dữ liệu đã được cập nhật trên ứng dụng web. Nội dung phản hồi hoặc thông báo hoàn thành nhiệm vụ do Harness tạo ra không được sử dụng làm căn cứ chấm điểm."
+Bằng chứng: bước 2–3 [KIT] `README.md:63-79`; bước 4–5 [HB] `trial/single_step.py`, [KIT] `task.toml` mục `[verifier]`.
 
-## 5. Quy định công nghệ và phạm vi — CONFIRMED
+## 2. Hợp đồng kỹ thuật
 
-| Chủ đề | Nguyên văn |
-|---|---|
-| Mô hình | "mọi yêu cầu gọi mô hình phải đi qua gateway của BTC bằng API key của đội. Đội được lựa chọn và kết hợp các mô hình trong danh sách 3 mô hình VNPT AI do BTC cung cấp; không được sử dụng mô hình khác." |
-| Thời gian | "mỗi lượt chạy một nhiệm vụ có tối đa 10 phút. Hết thời gian, bộ chấm đánh giá kết quả tại thời điểm dừng." |
-| Mạng | "Container nhiệm vụ chỉ được kết nối đến các dịch vụ phục vụ nhiệm vụ và kho gói phần mềm được cho phép (pip, apt)." |
-| Nộp bài | "vòng 1 được nộp kết quả tối đa 5 lần mỗi ngày. Vòng 2 được nộp gói harness dạng ZIP tối đa 3 lần trước thời hạn chốt bài (đóng băng phiên bản), với đầy đủ Docker image, mã nguồn và tài liệu theo hướng dẫn. BTC sử dụng bài nộp cuối cùng." |
-| Xếp hạng | "thứ hạng chung cuộc và kết quả xét giải được chốt theo tổng điểm vòng 2. Nếu bằng điểm, đội nộp phiên bản cuối cùng sớm hơn được xếp trên." Phần thuyết trình và trình diễn ở chung kết "không tính điểm, không làm thay đổi thứ hạng." |
+| Chủ đề | Nội dung | Loại | Nguồn |
+|---|---|---|---|
+| Harness là gì | Lớp Python kế thừa `BaseAgent` của Harbor, khai `MODEL_CONNECTION` và `AgentCapabilities(base_url=True)`, truyền bằng `--agent-import-path goi.agent:Lop` | CONFIRMED | [KIT] `README.md:63-79` |
+| Được phép dùng | Chỉ ba hàm của `environment`, `self.model_connection`, biến `VNPTAI_MODELS`, `self.logs_dir` | CONFIRMED | `README.md:78` |
+| Bị cấm | Đọc file trên máy host, gọi `docker`, gọi mạng khác ngoài gateway | CONFIRMED | `README.md:78` |
+| Nhật ký bắt buộc | `trajectory.json` trong `logs_dir`, ghi sau **mỗi** bước, có nội dung model trả lời và id response. Thiếu file thì lượt không hợp lệ | CONFIRMED | `README.md:79` |
+| Thời gian | 600 giây mỗi lượt; hết giờ thì chấm trạng thái lúc dừng | CONFIRMED | [S1]; `task.toml` `[agent]` của đủ 100 task |
+| `setup()` | Có giới hạn riêng 360 giây, không trừ vào 600 giây | OBSERVED | [HB] `agents/base.py`, `trial/trial.py` |
+| Mạng container | pypi.org, files.pythonhosted.org, deb.debian.org và host dịch vụ của task | CONFIRMED | `task.toml` `allowed_hosts` |
+| CPU, RAM container | Không khai trong `task.toml` | UNKNOWN | — |
+| Tool schema | BTC không phát tool. Đội tự định nghĩa tool trên nền `environment.exec` | OBSERVED | [KIT] không có schema nào |
+| Python | ≥3.12 cho harness; container dùng 3.12.16 | CONFIRMED / OBSERVED | `pyproject.toml`; cấu hình image |
 
-UNKNOWN: tên ba mô hình, địa chỉ gateway, giao thức API, quota.
+Container `main` có sẵn: tmux, curl, jq, poppler-utils, LibreOffice (calc, writer), ImageMagick, Playwright 1.65.2 với Chromium, Xvfb, xdotool. Không thấy openpyxl, pandas, Pillow hay công cụ OCR trong lịch sử build (OBSERVED, đọc metadata image, chưa pull). Lời giải mẫu tự `pip install openpyxl`.
 
-## 6. Vòng 1 — "Test the limit" — CONFIRMED
+## 3. Hạn mức
 
-- Tài nguyên: "bộ công cụ dòng lệnh (btc), bộ 100 nhiệm vụ công khai (Public Test Set) và các nhiệm vụ mẫu đi kèm bộ chấm điểm".
-- Đội phát triển trên máy của mình, "không giới hạn số lần chạy thử".
-- Nộp bài: "Mỗi đội được nộp tối đa 05 lần/ngày. Mỗi bài nộp phải là kết quả của một đợt thực thi đầy đủ 100 nhiệm vụ thuộc Public Test Set, trong đó mỗi nhiệm vụ chỉ được thực thi 01 lượt trong cùng đợt chạy."
-- Quy trình: dùng `btc` để chạy harness trên 100 nhiệm vụ, dùng `btc` đóng gói kết quả thành một tệp ZIP theo cấu trúc BTC quy định, rồi tải ZIP lên Portal. ZIP chứa kết quả của 100 nhiệm vụ và "Báo cáo kỹ thuật (tối đa 5 trang) theo Instruction nhằm phục vụ việc kiểm tra khả năng tái lập kết quả từ Docker image và mã nguồn đã nộp."
-- Kết quả hiển thị trên leaderboard. "Trong vòng 24h kể từ khi kết thúc vòng 1, các đội thi phải gửi đầy đủ tài liệu được BTC yêu cầu trong mục "Yêu cầu đầu ra". Các đội thi không gửi lại theo thời hạn sẽ tự động bị loại khỏi cuộc thi."
-- Điểm: độ chính xác chiếm 100%, đo trên 100 nhiệm vụ công khai. "Điểm vòng 1 chỉ dùng để tham khảo, không tính vào kết quả xét giải."
+| Giới hạn | Giá trị | Loại | Nguồn |
+|---|---|---|---|
+| Token | 150 triệu mỗi key, chung ba model; BTC có thể đổi | CONFIRMED | [KIT] `README.md:38` |
+| Request mỗi phút, số request đồng thời | Chỉ nói "gửi quá nhanh" thì 429 | UNKNOWN | [API] dòng 439 |
+| Nộp vòng 1 | 5 lần/ngày theo giờ Việt Nam | CONFIRMED | `README.md:116` |
+| Dung lượng gói vòng 1 | 200 MB | CONFIRMED | `README.md:111`, `track2/pack.py` |
+| Nộp vòng 2 | 3 lần, dùng bản cuối | CONFIRMED | [S1] |
+| Quota khi BTC chạy Private | — | UNKNOWN | — |
 
-INFERRED: nhiệm vụ mẫu có kèm grader để chạy cục bộ. 100 nhiệm vụ public có thể không kèm grader, khi đó điểm chỉ xem được trên leaderboard. Cần BTC xác nhận (Q-C5).
-UNKNOWN: nội dung "Instruction" cho báo cáo; vòng 1 có phải nộp Docker image hay không.
+## 4. Nộp bài
 
-## 7. Vòng 2 — "Beyond the limit" — CONFIRMED
+**Vòng 1.** Chạy đủ 100 task trong một batch, mỗi task một lượt, rồi `track2 submit pack` để tạo `batch_<id>.zip`. Lệnh từ chối gói nếu key nằm trong file, nếu một task có hai lượt, hoặc nếu vượt 200 MB. Lượt trên task đã bị sửa hoặc ghép từ batch khác được 0 điểm. Mỗi mã batch chỉ dùng một lần. Leaderboard giữ batch cao nhất. Kèm báo cáo kỹ thuật tối đa 5 trang; tài liệu phải gửi đủ trong 24 giờ sau khi vòng 1 kết thúc, trễ là bị loại. [KIT] `README.md:81-125`; [S1].
 
-Mục đích: "Đánh giá chính thức và xếp hạng chung cuộc trên bộ nhiệm vụ Private (gồm biến thể mới của các dạng nhiệm vụ public và các dạng nhiệm vụ hoàn toàn mới)."
+**Vòng 2.** ZIP gồm Docker image, mã nguồn, tài liệu. Cấu trúc Docker image cho harness **chưa được mô tả ở đâu**: kit chỉ nói về harness chạy trong tiến trình Harbor (UNKNOWN, câu hỏi P0).
 
-| Tiêu chí | Trọng số | Định nghĩa nguyên văn |
+**Chạy lại.** Harbor chạy lại tối đa hai lần, chỉ khi ngoại lệ đúng tên `ServiceUnavailableError`, `InternalServerError`, `APIConnectionError`, `RateLimitError`. Hết giờ hoặc lỗi harness thì không (`README.md:95-96`). `APITimeoutError` của SDK openai không có trong danh sách, nên harness phải tự xử lý timeout (HYPOTHESIS, suy từ cách Harbor so tên lớp).
+
+## 5. Tính điểm
+
+| Vòng | Cách tính | Loại |
 |---|---|---|
-| Độ chính xác | 70% | "mức độ hoàn thành đúng yêu cầu trên bộ đề ẩn." |
-| Độ ổn định | 20% | "khả năng hoàn thành đúng cùng một nhiệm vụ qua cả 3 lượt chạy." |
-| Hiệu quả sử dụng token | 10% | "mức tiết kiệm token cho mỗi nhiệm vụ hoàn thành. Token là đơn vị đo độ dài nội dung đầu vào và đầu ra của mô hình." |
+| 1 | 100% độ chính xác trên 100 task public, một lượt; không quyết định giải | CONFIRMED [S1] |
+| 2 | 70% độ chính xác, 20% ổn định (đúng cả ba lượt), 10% hiệu quả token trên mỗi nhiệm vụ hoàn thành | CONFIRMED [S1] |
+| 2 | Bộ Private gồm biến thể mới của dạng public **và** dạng hoàn toàn mới | CONFIRMED [S1] |
+| 2 | Bằng điểm thì đội nộp bản cuối sớm hơn xếp trên | CONFIRMED [S1] |
+| 2 | Độ chính xác có tính điểm một phần hay không; công thức token | UNKNOWN |
 
-UNKNOWN: công thức cụ thể của từng tiêu chí (chấm nhị phân hay có điểm thành phần; lấy trung bình 3 lượt hay một lượt; token so tương đối giữa các đội hay theo ngưỡng tuyệt đối); số lượng nhiệm vụ Private; tỷ lệ dạng nhiệm vụ mới.
+## 6. Hành vi bị loại
 
-## 8. Chung kết — CONFIRMED
+Theo [S1]: dùng model ngoài danh sách; truy cập mạng ngoài phạm vi; thay đổi giới hạn hoặc cấu hình chuẩn; đọc hay can thiệp bộ chấm; cài sẵn lời giải cho từng nhiệm vụ. Kit bổ sung: không sửa `track2.json`, `tasks/` hay thư mục job (`README.md:124-125`).
 
-- Công bố leaderboard final. Top 03 trình bày tổng quan giải pháp (logic xử lý), "showcase phương pháp dưới dạng tác vụ Computer Use" và hướng phát triển.
-- Nội dung trình bày gồm kiến trúc harness, khả năng áp dụng cho nhiều nhiệm vụ và bài học rút ra. Không tính điểm.
-- Công bố 03 suất thực tập tại VNPT, kèm cơ hội trở thành nhân sự chính thức.
+Hệ quả riêng của kit này: harness chạy trên host, nơi có toàn bộ `tasks/`, gồm dữ liệu khởi tạo database của task. Đọc các file đó từ harness là vi phạm `README.md:78`. Quy tắc trong mã: harness không mở đường dẫn nào ngoài mã của chính nó và `logs_dir`.
 
-## 9. Điều kiện loại trực tiếp — CONFIRMED
+## 7. Lịch
 
-Track 2, nguyên văn: "sử dụng mô hình ngoài danh sách; truy cập mạng ngoài phạm vi cho phép; thay đổi giới hạn hoặc cấu hình chuẩn; đọc hay can thiệp bộ chấm; cài sẵn lời giải cho từng nhiệm vụ."
+22/12 mở · 30/12 đóng cổng · 31/12 nhận Docker (00:00–23:59) · 01/01 BTC chạy Private · 04/01 công bố · 07/01/2027 chung kết. **CONFLICT:** tiêu đề mục chung kết trên [S1] ghi 30/12/2026.
 
-Ngoài ra:
+[S1] gọi công cụ dòng lệnh là `btc`; kit thật dùng `track2`. Theo kit.
 
-- Không gửi đủ tài liệu trong 24h sau khi vòng 1 kết thúc thì tự động bị loại.
-- Dùng công cụ gian lận ("gian lận kết quả test, gian lận mô hình, can thiệp hệ thống chấm điểm...") thì bị hủy tư cách tham gia và thu hồi giải thưởng.
-- Mọi tranh chấp, khiếu nại do BTC quyết định cuối cùng.
+## 8. Quyền sử dụng tài nguyên
 
-## 10. Sở hữu trí tuệ, mã nguồn mở, ứng xử — CONFIRMED
-
-- "Không được sao chép, sử dụng trái phép mã nguồn, tài nguyên, thư viện, mô hình hoặc ý tưởng từ bên thứ ba mà chưa có sự cho phép bằng văn bản."
-- "Nếu có sử dụng phần mềm mã nguồn mở (open-source), thí sinh phải ghi rõ giấy phép sử dụng (license) và tuân thủ đúng điều khoản đi kèm."
-- Đội giữ toàn quyền sở hữu trí tuệ. BTC và VNPT AI không sở hữu mã nguồn, nhưng được giới thiệu, truyền thông về sản phẩm và ưu tiên ký hợp tác (theo thỏa thuận riêng).
-- Tuân thủ pháp luật Việt Nam. Dữ liệu người dùng thực phải được ẩn danh theo Nghị định 13/2023/NĐ-CP.
-- UNKNOWN: trang không có điều khoản bảo mật tài liệu cuộc thi, cũng không có điều khoản về việc dùng hoặc khai báo công cụ AI hỗ trợ lập trình.
-- Lưu ý khi đọc trang: cụm "công nghệ AI khác từ Big Tech, cộng đồng mã nguồn mở hoặc bên thứ ba" (tiêu chí 4, vòng 1) và cụm "công nghệ bổ trợ được BTC cho phép (nếu có)" (tiêu chí 1.1, vòng 2) đều thuộc bộ tiêu chí **Track 1**. Track 2 chịu ràng buộc "3 mô hình VNPT AI ... không được sử dụng mô hình khác".
-
-## 11. Giải thưởng Track 2 — CONFIRMED
-
-| Giải | Tiền mặt | Voucher VNPT AI | Voucher VNPT Cloud |
-|---|---|---|---|
-| Nhất | 150.000.000 VNĐ | 150.000.000 VNĐ | 60.000.000 VNĐ |
-| Nhì | 100.000.000 VNĐ | 100.000.000 VNĐ | 40.000.000 VNĐ |
-| Ba | 50.000.000 VNĐ | 50.000.000 VNĐ | 30.000.000 VNĐ |
-
-Hai track có cơ cấu giải giống nhau. Track 2 có thêm 03 suất thực tập tại VNPT.
-
-## 12. Chưa có trên nguồn chính thức — UNKNOWN
-
-- Tên và năng lực ba mô hình; địa chỉ gateway; giao thức; quota và rate limit.
-- Tool schema, tức "các công cụ được cung cấp".
-- CLI `btc`; cách harness kết nối với task container; Docker base image; tài nguyên CPU/RAM khi chấm.
-- Bộ nhiệm vụ mẫu và Public Test; Instruction cho báo cáo.
-- Giờ cụ thể của các hạn chót; thời điểm chốt bài vòng 2.
-- Công thức chấm chi tiết.
-
-Các câu hỏi tương ứng nằm trong `OPEN_QUESTIONS.md`.
-
-## 13. Suy luận có căn cứ — INFERRED
-
-| # | Nhận định | Căn cứ | Độ tin cậy |
-|---|---|---|---|
-| I1 | Harness được nộp dưới dạng một Docker image riêng; BTC chạy image này với từng task container | "gói harness dạng ZIP ... với đầy đủ Docker image" | Trung bình–cao |
-| I2 | Định dạng nhiệm vụ có thể gần Terminal-Bench/Harbor: đề bài + Docker environment + script kiểm tra, thư mục làm việc `/app` | Thuật ngữ "harness", grader chấm trạng thái, `/app/output` trùng quy ước Terminal-Bench | Thấp–trung bình |
-| I3 | Private Test chạy bằng API key của đội, nên quota của đội phải đủ cho 3 lượt × N nhiệm vụ | "mọi yêu cầu gọi mô hình phải đi qua gateway của BTC bằng API key của đội" | Trung bình |
-| I4 | Đầu ra dở dang lúc hết giờ vẫn được chấm, nên cần ghi kết quả sớm và ghi nguyên tử | "Hết thời gian, bộ chấm đánh giá kết quả tại thời điểm dừng." | Cao |
-| I5 | Lời agent báo đã xong không có giá trị; chỉ trạng thái môi trường được tính | Nguyên văn ở §4 | Cao |
-| I6 | Hiệu quả token chỉ tính trên các nhiệm vụ hoàn thành | "cho mỗi nhiệm vụ hoàn thành" | Trung bình |
-| I7 | "Danh mục tài nguyên cung cấp" (eKYC, SmartVoice, SmartBot, SmartReader, vnSocial, SmartVision, SmartUX, robot giả lập, metadata camera) thuộc Track 1 | Mục này nằm trong nhóm tab tiêu chí của Track 1 | Trung bình–cao |
-| I8 | Portal được dùng lại từ mùa 2025 | Tiêu đề trang [S2] là "VNPT AI - Hackathon Age of AInicorns" | Cao |
-
-## 14. Mùa 2025 ("Age of AInicorns") — bối cảnh
-
-Nguồn [S3]: https://vnptai.io/age-of-ainicorns, truy cập 2026-12-20. Các ý dưới đây CONFIRMED cho mùa 2025:
-
-- Track 2 năm 2025 là bài toán khác: tối ưu pipeline LLM trả lời **trắc nghiệm** tiếng Việt về văn hóa, lịch sử, địa lý, chính trị. Các nhóm câu: bắt buộc không trả lời, bắt buộc trả lời đúng, đọc hiểu văn bản dài, toán và tư duy logic, đa lĩnh vực.
-- Model và quota: `vnptai_hackathon_small` 1000 request/ngày, `vnptai_hackathon_large` 500 request/ngày, `vnptai_hackathon_embedding` 500 request/phút.
-- Dev 100 câu, Public 400 câu, Private 2000 câu. Nộp tối đa 5 lần/ngày. Image trên Docker Hub; entry-point đọc `/data`, ghi `/output/pred.csv`. Hạn nộp tài liệu là 72h.
-- Vòng 2 chấm độ chính xác, thời gian inference (TTFT, req/s) và tư duy tối ưu, sáng tạo. Chung kết ngày 29/12/2025.
-- Cấm gọi external API (ChatGPT, Gemini, dịch vụ search) trong lúc inference.
-- Kết quả: Nhất VNBrain2, Nhì The Flash, Ba Oversitting. Thông tin này lấy từ bài báo Đại biểu Nhân dân qua kết quả tìm kiếm, chưa mở bài gốc.
-
-Bài học áp dụng cho 2026 (INFERRED):
-
-- Quota từng được tính theo **số request mỗi ngày** và rất chặt (500 request/ngày cho model large). Nếu 2026 tương tự, một lượt chạy 100 nhiệm vụ agent, với khoảng 10–25 lời gọi mỗi nhiệm vụ, có thể vượt quota một ngày. Điều này ảnh hưởng trực tiếp tới chiến lược phát triển.
-- Năm 2025 có hai model sinh văn bản (small, large) và một model embedding. Nếu 2026 lặp lại cấu trúc này, có thể **không có model vision**, dù đề bài nhắc tới "phân tích hình ảnh".
-- README công khai của các đội 2025 cho thấy mỗi model có ba thông tin xác thực riêng (Authorization Bearer, token-id, token-key). Gateway có thể không tương thích chuẩn OpenAI, nên model adapter cần được tách riêng.
+Không tìm thấy điều khoản cho phép phân phối lại kit hay PDF. [S1] cấm sao chép, sử dụng mã nguồn và tài nguyên khi chưa có cho phép bằng văn bản. Vì vậy kit và PDF chỉ nằm trong `data/` (bị ignore). Tài liệu trong repo chỉ tóm tắt bằng lời của đội.

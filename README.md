@@ -2,34 +2,35 @@
 
 Repository làm việc cho Track 2 – The Builder của VNPT AI Hackathon 2026 ("Sovereign Intelligence, NOW!").
 
-Đề bài Track 2: xây dựng harness điều phối AI Agent. Harness dùng mô hình do VNPT AI cung cấp để tự động hoàn thành các nhiệm vụ nhiều bước, mô tả bằng tiếng Việt. Mỗi nhiệm vụ chạy trong một Docker container riêng. Bộ chấm đánh giá trạng thái thực tế của môi trường, ví dụ tệp trong `/app/output` hoặc dữ liệu trên web app. Câu trả lời của agent không được chấm.
+Đề bài: xây dựng harness điều phối AI Agent. Harness dùng mô hình của VNPT AI để tự hoàn thành nhiệm vụ nhiều bước viết bằng tiếng Việt, mỗi nhiệm vụ trong một môi trường Docker riêng. Bộ chấm xét trạng thái thật của môi trường, không xét lời agent nói.
 
 ## Trạng thái
 
-Phase 0 (nghiên cứu và chuẩn bị) đã hoàn tất và đã được phản biện. Chưa có mã harness. Đang chờ tài nguyên chính thức của BTC.
+Phase 1 (nghiên cứu bộ đề) đã xong ngày 22/12/2026, đang chờ phản biện. **Chưa có mã harness, chưa có kết quả đo.**
 
-BTC chưa công bố ba model, gateway API, tool schema, CLI `btc`, Docker environment và bộ nhiệm vụ. Các tài nguyên này dự kiến có khi khai mạc ngày 22/12/2026.
+- Bộ public: 100 nhiệm vụ, 37 họ. 38 nhiệm vụ chỉ có file, 39 web, 23 giao diện đồ họa. 63 nhiệm vụ cần đọc ảnh.
+- Harness là một lớp Python chạy trong Harbor 0.27.0, gọi ba model V Flash, V Swift, V Pro.
 
 ## Bắt đầu đọc từ đâu
 
-1. `PROJECT.md`: quy tắc làm việc và các ràng buộc thể lệ ảnh hưởng tới mã.
-2. `work.log`: nhật ký các phiên.
-3. `docs/HANDOFF.md`: tóm tắt để tiếp quản nhanh.
+1. `docs/HANDOFF.md`: tóm tắt, điểm yếu, câu hỏi phản biện.
+2. `PROJECT.md`: quy tắc làm việc.
+3. Phần cuối `work.log`: việc gần nhất.
 
 ## Tài liệu
 
 | File | Nội dung |
 |---|---|
-| `docs/COMPETITION.md` | Thể lệ Track 2 đã xác minh, gắn nhãn CONFIRMED/INFERRED/UNKNOWN/CONFLICT |
-| `docs/RESEARCH.md` | Agent harness, computer use, context, verification, prompt injection |
-| `docs/ARCHITECTURE.md` | So sánh kiến trúc, kiến trúc ứng viên, các điểm quyết định |
-| `docs/EVALUATION.md` | Phương pháp đo, thống kê, benchmark model, tái lập Docker |
-| `docs/STRATEGY.md` | Chiến lược theo tiêu chí 70/20/10 và các rủi ro |
-| `docs/OPEN_QUESTIONS.md` | Câu hỏi chờ BTC trả lời |
-| `docs/ROADMAP.md` | Kế hoạch theo ngày |
-| `docs/REFERENCES.md` | Nguồn, ngày truy cập, giấy phép |
-| `docs/HANDOFF.md` | Bàn giao, giả định và các điểm cần phản biện |
+| `docs/COMPETITION.md` | Cuộc thi vận hành thế nào, hợp đồng kỹ thuật, nộp bài, tính điểm |
+| `docs/DATASET_ANALYSIS.md` | Phân tích 100 nhiệm vụ, nguồn gốc dữ liệu |
+| `docs/task_catalog.csv` | Hồ sơ từng nhiệm vụ để lọc và thống kê |
+| `docs/API_ANALYSIS.md` | Gateway, ba model, lỗi, phép thử cần chạy |
+| `docs/GRADER_ANALYSIS.md` | Sáu grader mẫu kiểm tra gì |
+| `docs/ARCHITECTURE.md` | So sánh kiến trúc và đề xuất |
+| `docs/EXPERIMENT_PLAN.md` | Thí nghiệm, ngân sách token, milestone |
+| `docs/OPEN_QUESTIONS.md` | Câu hỏi cho BTC và việc của chủ repo |
+| `docs/archive/` | Tài liệu cũ |
 
-## Bảo mật
+## Dữ liệu và bảo mật
 
-Không commit API key, token hay tài liệu nội bộ của cuộc thi. Tài liệu của BTC đặt trong `contest/`. Thư mục này bị `.gitignore` loại trừ cho tới khi xác minh được quyền lưu trữ.
+Kit và tài liệu của BTC chỉ lưu cục bộ trong `data/` và `contest/`, cả hai bị `.gitignore` loại trừ vì chưa có quyền phân phối. Không commit API key. `docs/task_catalog.csv` là tài liệu phân tích, không được đưa vào gói harness.
