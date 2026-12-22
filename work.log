@@ -166,3 +166,50 @@ Bảo mật: có api-keys.json ở gốc repo, chưa mở, chưa từng được
 - Đã kiểm tra: 25 sơ đồ dựng được, liên kết nội bộ đúng, mã ví dụ chạy đúng, không có cụm 6 từ nào trùng đề thi.
 - Sửa thiếu sót: tài liệu API có nhắc cổng thông tin cuộc thi (nơi tải key); chưa biết ở đó có hiển thị quota đã dùng không.
 - Chờ chủ dự án học xong. Chưa push hai commit Phase 2 trước đó vì chưa có xác nhận về nhãn chép từ 5 trang ảnh đề.
+
+## 2026-12-23 — Harness 1.0.0: tạm dừng chờ đề xuất của nhóm (trợ lý kỹ thuật)
+
+- Đã viết harness chạy được tại `harness/` (chưa commit): một vòng lặp agent, khảo sát môi trường không dùng model, đọc trước trang scan, công cụ web và màn hình, rà soát trước khi kết thúc, một bộ giữ nhịp API chung.
+- `ex1`, 6 đề ví dụ có grader: 6/6 đạt 1.0; trung bình 147 nghìn token và 13,5 lời gọi mỗi đề. Đề d1 mất 572 giây trên 600. Đo trên bản đầu, chưa chạy lại với bản hiện tại.
+- `sm1`, 8 đề public không có grader, dừng giữa chừng theo yêu cầu. 4 đề xong, tự đối chiếu tay thấy đúng (không phải điểm chính thức): d1.cap-nhat-gia, d2.tach-thanh-dong, d3.phan-tich-nhat-ky, d4.hoa-don-viet-tay. 2 đề dở: d3.khoi-phuc-sao-luu, d4.xem-hop-dong. 2 đề chưa gọi model: d6.duyet-nghi-phep, d6.hoan-tien (RuntimeError trùng lúc dừng).
+- Token VNPT: xác nhận khoảng 1,54 triệu (ex1 và sm1 1.426.775; thử lẻ 109.863 và 4.180), trong ngân sách 25 triệu. Quota còn lại phía BTC chưa kiểm tra được. Phase 2 trước đó: 11.956 xác nhận, 187.764 chưa chắc.
+- 3 lần 429 ở `sm1` dù giữ nhịp 9 request mỗi 62 giây; chưa rõ gateway đếm thế nào. Không có bão retry. Cần hạ nhịp trước lần chạy sau.
+- Đã dừng hết tiến trình thử. 9 container của 3 đề dở chỉ stop, chưa xóa. Kết quả ở `runs/kit/jobs/`, bản chép phần dở ở `runs/sm1_stopped/`.
+- Còn dang dở: bản sửa ở `runs/stage/bengbeng/` (công cụ sửa tệp, in mã quanh dòng lỗi, ưu tiên hiện tài liệu chính, lộ cấu trúc form, giảm nhiệt độ) chưa nhập vào `harness/` và chưa chạy với model; chưa thử đề màn hình có model, đề nhiều trang scan, nhóm giữ riêng; chưa chạy 100 đề, chưa có ZIP và báo cáo kỹ thuật.
+- Chưa commit, chưa push. Chờ chỉ đạo.
+
+## 2026-12-23 — Đối chiếu repo của đồng đội (trợ lý kỹ thuật)
+
+Đã làm (chỉ đọc; không sửa harness, không gọi API, không chạy đề, không commit, không push):
+- Clone `github.com/Longkyoladn/VNPT-AI-track-2`, commit `251b90e76654a159fc0a4a0972899c118955afb1`, vào `data/reference/longkyoladn-track2/` (bị ignore). ZIP và PDF trùng mã băm với `data/raw/` nên không đưa ra thư mục làm việc.
+- So từng byte: 12 tệp kit trong commit "khung code" trùng hệt ZIP của BTC. 6 tệp `.pyc` trùng bytecode biên dịch từ mã BTC. Phần của đồng đội chỉ có `.gitignore`, `README.md` một dòng và `.gitkeep`. Chưa có mã harness nào trên repo đó.
+- Repo đó nay là private (ghi chú "đang công khai" trong OPEN_QUESTIONS §4 mục 4 đã lỗi thời).
+
+Phát hiện về harness hiện tại (đọc mã và log cũ):
+- Chờ giữ nhịp API chiếm khoảng 54% thời gian agent: `ex1` 774/1.438 giây, 4 đề xong của `sm1` 302/554 giây. Cả hai chạy 3 đề song song.
+- Harbor so đúng tên lớp lỗi khi chạy lại (`models/job/config.py:327`). `llm.py` để `APITimeoutError` nổi lên nên lượt đó không được chạy lại; khi 429 kéo dài tới hết giờ thì thành `OutOfTime` và lượt kết thúc như bình thường.
+- 3 lần 429 ở `sm1` xảy ra khi tiến trình mới gửi 8-9 request trong 60 giây. Giả thuyết: có người khác dùng chung key. Chưa kiểm chứng.
+
+Đề xuất, chờ chủ dự án thống nhất: giữ `harness/` làm lõi chung, vá hai lỗi trên, chạy lại 6 đề ví dụ, thử nhóm chưa thử, rồi nộp một batch sớm để có điểm thật.
+
+## 2026-12-23 — Harness 1.1.0: hoàn thiện và đóng băng V1 (trợ lý kỹ thuật)
+
+Theo đề bài tổng V1 của chủ dự án: tự chủ sửa, thử, đóng băng và chạy batch. Không đọc nội dung `tasks/public/` để thiết kế; không push.
+
+Đã làm:
+- Gọi model (`llm.py`): lỗi gateway nổi lên đúng loại, hết giờ thì kết thúc bình thường, retry có giới hạn, ngắt mạch, nhịp chung 8 request mỗi 62 giây (sàn 6), trần token tính cả phần chưa xác minh.
+- Vòng lặp (`agent.py`): dừng ở giây 574, giữ suy luận cũ dạng rút gọn, tool `edit`, không xác nhận kết thúc khi lệnh cùng lượt bị lỗi, thêm một lời gọi soát độc lập trước khi kết thúc.
+- Helper: giữ cookie, tải tệp lên biểu mẫu, bảng dọc; sửa tên phím trên màn hình HTTP.
+- 54 phép thử không gọi gateway thật, 5 đề tổng hợp tự viết kèm bộ chấm.
+
+Kết quả đo (OBSERVED, mỗi đề một lượt nên chưa nói được về độ ổn định):
+- `ex2`, 6 đề ví dụ, trước khi có người soát: 5 đề 1.0; d3 0.49 vì script lấy nhầm sự kiện đầu thay vì sự kiện cuối. 109 nghìn token mỗi đề (`ex1`: 147 nghìn).
+- `ex3`, chạy lại d3 và d5 có người soát: cả hai 1.0, nhưng d3 tốn 370 nghìn token.
+- `sy1` 4/5; `sy2` chạy lại đề màn hình bị sai và đề web: 2/2; `sy3` có người soát: 5/5.
+- Người soát, mức suy luận thấp, thử lại trên trạng thái cuối đã lưu: 4 trạng thái đúng thì 3 sạch, 1 bị cắt; bắt được lỗi thật của d3; 3 trạng thái cố ý làm sai thì bắt 1, sót 1, bị cắt 1. Mẫu nhỏ.
+- Sau các lượt trên còn đổi hai chỗ: lời nhắc và mức suy luận của người soát (chỉ thử riêng), câu nhắc không kiểm tra lặp. Đúng bản đóng băng mới chạy trọn hai đề ví dụ ngắn (d2, d4): cả hai 1.0.
+- 429 vẫn xảy ra khi harness gần như chưa gửi gì trong 60 giây trước; tỉ lệ không tăng theo nhịp của harness trong khoảng 0-8 request mỗi phút. Nguyên nhân UNKNOWN.
+- Token VNPT đã dùng: khoảng 5,23 triệu xác nhận và 0,44 triệu chưa xác minh, trên trần 25 triệu.
+
+Tồn tại: màn hình X11 mới thử chụp hình và gửi phím; chưa có điểm chính thức.
+Tiếp theo: batch 100 đề, đóng gói, báo cáo kỹ thuật.
