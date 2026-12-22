@@ -78,3 +78,29 @@ Tồn tại:
 Tiếp theo:
 - Chờ tài nguyên chính thức của BTC. Không viết harness trước khi có tài nguyên.
 - Khi có tài nguyên: làm theo docs/HANDOFF.md §7 và docs/ROADMAP.md (mục D0).
+
+## 2026-12-22 — D0: kiểm tra phát hành đề Track 2 (trợ lý kỹ thuật)
+
+Đã làm (10:14–10:30, UTC+7):
+- Tải lại [S1] và portal [S2]. Trích văn bản, so với docs/COMPETITION.md.
+- Kiểm tra trang tin và trang sự kiện của vnptai.io; bài PTIT TP.HCM; GitHub (5 org/user VNPT, tìm repo); Hugging Face; Docker Hub (11 namespace); PyPI; 10 truy vấn tìm kiếm tiếng Việt và tiếng Anh.
+- Đọc tĩnh các chunk JS công khai của trang login portal. Không gọi API nào.
+- Tạo research/: RELEASE_STATUS.md, SOURCES.md, official/, announcements/, instructions/, technical/. Bản HTML gốc và JS lưu ở contest/snapshots/2026-12-22/ (bị ignore), kèm SHA256SUMS.txt.
+
+Phát hiện:
+- Tình trạng: UNVERIFIED. Nguồn công khai chưa có đề, Public Test, btc hay Instruction. BTC cũng chưa xác nhận là chưa phát hành. Chưa xem được portal sau đăng nhập. Facebook và LinkedIn chặn truy cập tự động. Phiên này không có công cụ trình duyệt.
+- Docker Hub `vnptaihackathon` ("VNPT AI Hackathon", tạo 18/12/2026) có 5 image track2-{env-base, biz-app, gui-desktop, gui-service, verifier-base}:public-100, linux/amd64. Chưa nguồn chính thức nào trỏ tới. Chỉ đọc metadata; không pull, không chạy. Không đọc verifier-base, vì thể lệ cấm đọc bộ chấm.
+- Phần Track 2 của [S1] không đổi so với 20/12. CONFLICT ngày chung kết (30/12 hay 07/01) vẫn còn.
+- Tiêu đề portal đổi thành "VNPT AI - Sovereign Intelligence Now", nên suy luận I8 đã lỗi thời. Mã client của portal có upload, docker-submit, service-key, leaderboard, history; API base api.idg.vnpt.vn (INFERRED).
+- Buổi phát động tại PTIT TP.HCM diễn ra 17/12. Hạn "16/12" trong một số kết quả tìm kiếm chỉ là hạn dự buổi phát động.
+
+Quyết định: không commit và không push. Chủ repo yêu cầu không sửa hay push lên main trong giai đoạn này. Chưa sửa docs/ (đề xuất sửa ở research/RELEASE_STATUS.md §4).
+
+Tồn tại:
+- Chủ repo đăng nhập portal, xem Facebook/LinkedIn và email (research/RELEASE_STATUS.md §5).
+- Xác minh namespace Docker Hub với BTC.
+- Docker Desktop vẫn chưa được bật (chưa kiểm tra lại).
+
+Tiếp theo:
+- Khi có tài nguyên trong contest/: kiểm tra an toàn, lập danh mục, phân tích hợp đồng kỹ thuật. Sau đó làm docs/HANDOFF.md §7.
+- Nếu chưa có: chiều hoặc tối 22/12 kiểm tra lại [S1] (so SHA256 file text), vnptai.io/vi/sukien và tag Docker Hub. Không lặp lại các truy vấn đã ghi trong research/SOURCES.md §4.
