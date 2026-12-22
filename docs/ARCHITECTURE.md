@@ -1,5 +1,7 @@
 # ARCHITECTURE — Đề xuất kiến trúc harness
 
+> **Phase 1.5 sửa sáu điểm của tài liệu này.** Xem `ARCHITECTURE_CANDIDATES.md` §5 trước khi dùng §3 và §6.
+
 > Cập nhật 2026-12-22, viết lại theo bộ đề thật. Bản trước: `archive/phase0/ARCHITECTURE.md`.
 > Trạng thái: **đề xuất chờ phản biện. Chưa có mã.** Mọi hiệu quả nêu dưới đây là HYPOTHESIS cho tới khi chạy các thí nghiệm trong `EXPERIMENT_PLAN.md`.
 

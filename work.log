@@ -129,3 +129,22 @@ Tồn tại, cần chủ repo:
 Tiếp theo: chờ phản biện docs/HANDOFF.md. Khi được duyệt thì làm M0, M1 trong docs/EXPERIMENT_PLAN.md §5.
 
 Đã push `db15adc9b9d3e2effffc4b317047894ce8f5d0fd` lên origin/main; SHA cục bộ và `git ls-remote` trùng nhau. Không có file nào của data/ hay contest/ trên remote.
+
+## 2026-12-22 — Phase 1.5: nghiên cứu cạnh tranh (trợ lý kỹ thuật)
+
+Kết quả: 4 tài liệu mới trong docs/: COMPETITIVE_RESEARCH, ARCHITECTURE_CANDIDATES, EXPERIMENT_MATRIX, TOKEN_STRATEGY.
+
+Số đo mới trên kit:
+- 936 trang scan đều ở khoảng 96 DPI, cạnh dài trung vị 840 px. Phóng to không thêm chi tiết.
+- 77/100 đề nhắc tới quy chế hoặc quy định; 65 đề có PDF quy chế đi kèm.
+
+Sửa kết luận Phase 1:
+- Token mỗi đề: 380-730 nghìn với vòng lặp đơn, không phải 100 nghìn (tính toán, chưa đo). Batch public đầy đủ: 3 lần thay vì 5.
+- Đọc lại trang nghi ngờ phải khác cấu trúc; không dựa vào độ tự tin model tự khai.
+- GUI: chụp khi cần, không chụp sau mỗi thao tác.
+
+Đề xuất, chờ duyệt: bắt đầu bằng KT-A, thêm từng cơ chế khi có số đo. Chưa chốt kiến trúc.
+
+Chưa làm: chưa gọi API, chưa chạy đề, chưa viết harness, chưa đổi WSL hay Docker.
+
+Bảo mật: có api-keys.json ở gốc repo, chưa mở, chưa từng được commit; đã thêm mẫu chặn vào .gitignore.

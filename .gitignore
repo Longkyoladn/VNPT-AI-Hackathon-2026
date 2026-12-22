@@ -6,6 +6,9 @@
 *.key
 secrets/
 credentials*.json
+api-keys*.json
+*api*key*.json
+.env.team
 
 # Tài liệu, công cụ, nhiệm vụ của BTC: chỉ lưu cục bộ cho tới khi xác minh được quyền lưu trữ
 contest/

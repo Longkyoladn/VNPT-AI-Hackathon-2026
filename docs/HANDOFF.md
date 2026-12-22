@@ -19,6 +19,10 @@
 11. Baseline đầu tiên nhỏ hơn nhiều: `shell`, `view_image`, `finish`.
 12. Đang bị chặn bởi: WSL 2.7.13 (kit cần 3.0.5), Docker chưa bật, chưa có key.
 
+## 1b. Cập nhật Phase 1.5 (2026-12-22)
+
+Nghiên cứu cạnh tranh đã xong, chưa chốt kiến trúc, chưa viết harness, chưa gọi API. Đọc `ARCHITECTURE_CANDIDATES.md` §4–5 trước, rồi `EXPERIMENT_MATRIX.md` §6. Phase 1 sai ở ba chỗ đáng kể: token mỗi đề, cách đọc lại trang nghi ngờ, và chụp màn hình sau mỗi thao tác.
+
 ## 2. Đọc tiếp ở đâu
 
 | Cần | File |
@@ -31,6 +35,8 @@
 | So sánh 13 hướng, sơ đồ, baseline | `ARCHITECTURE.md` |
 | Thí nghiệm, ngân sách token, milestone | `EXPERIMENT_PLAN.md` |
 | Câu hỏi cho BTC, việc của chủ repo | `OPEN_QUESTIONS.md` |
+| Kỹ thuật agent, bằng chứng mới | `COMPETITIVE_RESEARCH.md` |
+| Ba kiến trúc, thí nghiệm, token | `ARCHITECTURE_CANDIDATES.md`, `EXPERIMENT_MATRIX.md`, `TOKEN_STRATEGY.md` |
 | Nghiên cứu nền Phase 0 | `archive/phase0/` |
 
 ## 3. Kết luận cũ còn đúng hay không
@@ -70,4 +76,4 @@
 
 ## 6. Bước tiếp theo
 
-Chờ phản biện. Khi được duyệt: M0, M1 trong `EXPERIMENT_PLAN.md` §5. Không viết harness trước đó.
+Chờ phản biện Phase 1.5. Khi được duyệt: X0.1, X1 rồi X5, X6 trong `EXPERIMENT_MATRIX.md`; sau đó M0, M1 trong `EXPERIMENT_PLAN.md` §5. Không viết harness trước đó.

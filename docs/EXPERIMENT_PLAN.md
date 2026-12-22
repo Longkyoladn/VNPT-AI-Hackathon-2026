@@ -1,5 +1,7 @@
 # EXPERIMENT_PLAN — Kế hoạch thí nghiệm và milestone
 
+> **E3–E9 và phân bổ token (§4) đã được thay** bằng `EXPERIMENT_MATRIX.md` và `TOKEN_STRATEGY.md` §6. E0–E2, tập task (§2) và milestone (§5) còn hiệu lực.
+
 > Cập nhật 2026-12-22. Chưa thí nghiệm nào được chạy. Phương pháp thống kê chi tiết: `archive/phase0/EVALUATION.md` §3.
 
 ## 1. Hạn chế phải chấp nhận

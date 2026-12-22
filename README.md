@@ -27,7 +27,11 @@ Phase 1 (nghiên cứu bộ đề) đã xong ngày 22/12/2026, đang chờ phả
 | `docs/API_ANALYSIS.md` | Gateway, ba model, lỗi, phép thử cần chạy |
 | `docs/GRADER_ANALYSIS.md` | Sáu grader mẫu kiểm tra gì |
 | `docs/ARCHITECTURE.md` | So sánh kiến trúc và đề xuất |
-| `docs/EXPERIMENT_PLAN.md` | Thí nghiệm, ngân sách token, milestone |
+| `docs/EXPERIMENT_PLAN.md` | Tập task, milestone |
+| `docs/COMPETITIVE_RESEARCH.md` | Phase 1.5: kỹ thuật agent, bằng chứng, đối chiếu thể lệ |
+| `docs/ARCHITECTURE_CANDIDATES.md` | Phase 1.5: ba kiến trúc ứng viên, chỗ phải sửa của Phase 1 |
+| `docs/EXPERIMENT_MATRIX.md` | Phase 1.5: ma trận thí nghiệm, ngưỡng giữ hoặc bỏ |
+| `docs/TOKEN_STRATEGY.md` | Phase 1.5: mô hình token, phân bổ 150 triệu |
 | `docs/OPEN_QUESTIONS.md` | Câu hỏi cho BTC và việc của chủ repo |
 | `docs/archive/` | Tài liệu cũ |
 

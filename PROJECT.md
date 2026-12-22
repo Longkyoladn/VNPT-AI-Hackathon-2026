@@ -135,5 +135,5 @@ data/raw/        ZIP và PDF gốc của BTC, không sửa — bị ignore
 data/extracted/  bản giải nén, không sửa — bị ignore
 contest/         bản chụp trang BTC — bị ignore
 runs/            kết quả benchmark và trace — bị ignore
-harness/, eval/  chưa tạo, chờ phản biện Phase 1
+harness/, eval/  chưa tạo, chờ phản biện Phase 1.5
 ```
