@@ -9,6 +9,7 @@
 |---|---|---|---|
 | Q-D5, N1 | Gói vòng 2 cần Docker image dạng nào, khi harness của kit chạy trong tiến trình Harbor trên host chứ không trong container? Có mẫu Dockerfile hay entrypoint không? | Quyết định cách đóng gói; phát hiện muộn là mất bài | Image chứa Harbor, `track2` và gói harness |
 | Q-A3 | Quota và giới hạn request mỗi phút khi BTC chạy Private: dùng key của đội hay key riêng? 150 triệu token có tính cho 3 lượt Private không? | Hết quota giữa chừng là 0 điểm | Key riêng, nhưng vẫn để dành quota |
+| N-429 | Request bị 429 có trừ vào quota token không? Giới hạn mỗi phút của key là bao nhiêu, có áp dụng khi chấm Private không? Xem quota đã dùng ở đâu? | Đo được khoảng 9 request mỗi phút cho cả key; 4 task song song chỉ còn khoảng 22 lời gọi mỗi task | Chưa giả định; X1 đang dừng vì câu này |
 | Q-C1 | Độ chính xác chấm nhị phân hay có điểm một phần? | Chiến lược khi sắp hết giờ | Nhị phân |
 | Q-E1 | Playbook chung (ví dụ "đọc hết quy chế trước khi duyệt") có bị coi là cài sẵn lời giải không? Ranh giới ở đâu? | Nguy cơ bị loại | Quy tắc chung được phép; tri thức riêng của họ đề thì không |
 | Q-E2 | Công cụ OCR như Tesseract cài qua apt trong container có bị coi là mô hình khác không? | Phương án dự phòng cho 40 task có ảnh | Bị cấm |

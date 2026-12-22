@@ -150,3 +150,11 @@ Chưa làm: chưa gọi API, chưa chạy đề, chưa viết harness, chưa đ�
 Bảo mật: có api-keys.json ở gốc repo, chưa mở, chưa từng được commit; đã thêm mẫu chặn vào .gitignore.
 
 Đã push `ca77cfa20e1e9e3b95770f53ed8aa76349c5e31e` lên origin/main; SHA cục bộ và `git ls-remote` trùng nhau.
+
+## 2026-12-22 — Phase 2: X1 tạm dừng vì rate limit (trợ lý kỹ thuật)
+
+- Gửi 6 request song song làm gateway trả 302 lần 429. Đo được khoảng 9 request mỗi phút cho cả key.
+- Theo yêu cầu: dừng, viết lại client (tuần tự, giữ nhịp, retry có nhiễu, ngắt mạch, sổ tách ba loại). 12 phép thử mock đạt; 3 request thật đạt.
+- Token X1: xác nhận 11.956; chưa chắc 187.764; 302 request bị từ chối. Chưa nâng trần, chưa lấy từ X5.
+- Chưa xác minh được 429 có trừ quota không. X1 chờ quyết định. X6, X5 chưa bắt đầu.
+- Bài học cho harness: `docs/API_ANALYSIS.md` §7.

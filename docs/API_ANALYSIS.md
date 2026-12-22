@@ -1,6 +1,6 @@
 # API_ANALYSIS — Gateway và ba model VNPT
 
-> Cập nhật 2026-12-22. **Chưa gọi API lần nào**: chưa có key và chưa được phép dùng quota. Mọi dòng CONFIRMED nghĩa là "tài liệu ghi như vậy", chưa phải "đã đo".
+> Cập nhật 2026-12-22. CONFIRMED nghĩa là "tài liệu ghi như vậy". Số đo thật từ Phase 2 mang nhãn OBSERVED, tập trung ở §7.
 > Nguồn: [API] = PDF v1.0 ngày 21/12/2026, số dòng theo `data/extracted/api.txt`. [KIT] = `data/extracted/kit/`.
 
 ## 1. Ba model
@@ -35,7 +35,8 @@ Nguồn: [API] dòng 45–68, 225–272. Ngữ cảnh gồm cả tin nhắn, ả
 | Ảnh | Base64 trong tin user hoặc tool, không đặt ở system; khoảng 1 token cho 1.024 điểm ảnh | CONFIRMED, dòng 295–305 |
 | Số ảnh, kích thước ảnh tối đa mỗi request | — | UNKNOWN |
 | Quota | 150 triệu token mỗi key, chung ba model | CONFIRMED [KIT] `README.md:38` |
-| RPM, TPM, số request đồng thời | — | UNKNOWN |
+| RPM | Khoảng 9 request mỗi phút cho cả key, chung ba model | OBSERVED, 2 lần chạm ngưỡng; xem §7 |
+| TPM, số request đồng thời | — | UNKNOWN |
 | Prompt caching, cách tính token cache | — | UNKNOWN |
 | Timeout, retry khuyến nghị | `timeout=120`, `max_retries=2`; xấu nhất khoảng 6 phút cho một lời gọi | CONFIRMED, dòng 203–205, 506–510 |
 | Độ trễ thực tế | — | UNKNOWN |
@@ -49,7 +50,7 @@ Nguồn: [API] dòng 45–68, 225–272. Ngữ cảnh gồm cả tin nhắn, ả
 | 400 | `bad_request` | Vượt ngữ cảnh | Nén lịch sử rồi gọi lại một lần |
 | 400 | `invalid_request` | Thiếu trường | Lỗi mã harness, phải sửa |
 | 403 | `IDG-00000403` | Sai đường dẫn hoặc quyền | Dừng |
-| 429 | — | Hết quota hoặc gửi quá nhanh | Chờ tăng dần, giảm song song |
+| 429 | `IDG_00000429` | Hết quota hoặc gửi quá nhanh | Giữ nhịp chung cả tiến trình, chờ có nhiễu, ngắt mạch; xem §7 |
 | 500 | `http_500`, `internal_error` | Có thể do tham số sai | Đọc message trước, thử lại một lần |
 | 503 | — | Quá tải | Chờ rồi thử lại trong ngân sách thời gian |
 
@@ -92,3 +93,52 @@ Vấn đề là lịch sử hội thoại. Giữ 30.000 token ảnh trong một 
 | P8 | Suy luận tắt, medium, xhigh trên cùng một câu hỏi quy chế | Mặc định suy luận |
 
 Ảnh thử phải do đội tự tạo, không dùng ảnh của task public, để tránh tinh chỉnh theo đề.
+
+## 7. Sự cố 429 ngày 2026-12-22 và bài học cho harness
+
+**Chuyện gì xảy ra.** Lượt chạy đầu của X1 gửi 6 request song song, retry sau 2 giây. Kết quả: 18 request thành công, 302 request bị 429 trong 28 giây.
+
+**Đo được (OBSERVED):**
+
+| Điều | Số đo | Độ chắc |
+|---|---|---|
+| Giới hạn tốc độ | 9 request được nhận, sau đó 429 cho tới đầu phút đồng hồ kế tiếp | Thấy ở 2 phút liên tiếp, cả hai đều đúng 9 |
+| Phạm vi | Chung cả key: ở phút thứ hai, 9 request gồm cả ba model | 1 phút |
+| Nội dung lỗi | `code IDG_00000429`, `Rate limit exceeded`, `PolicyViolationError`, trả về sau khoảng 0,05 giây | 302 lần |
+| Header quota, `Retry-After` | Phản hồi 200 không có. Header của phản hồi 429 chưa được lưu ở lượt đầu | Client mới có lưu |
+| `usage` | Có đủ ở mọi phản hồi 200; không có ở 429 | 28 và 302 lần |
+| Token chèn ngầm | Câu hỏi vài từ vẫn tốn 102-107 token đầu vào | 3 model |
+
+**Chưa biết (UNKNOWN):** request bị 429 có bị trừ quota hay không. Tài liệu không nói, header không cho biết. Chỉ số liệu quota phía BTC mới trả lời được.
+
+**Lỗi của phía mình:**
+
+1. Chạy song song trước khi biết giới hạn tốc độ.
+2. Retry sau 2 giây trong khi cửa sổ chặn dài tới một phút, nên retry chỉ tạo thêm 429.
+3. Không có ngắt mạch: 292 request bị chặn trong cùng một phút mà vẫn gửi tiếp.
+4. Sổ trộn ước lượng với usage thật thành một con số.
+
+**Đã sửa** trong `experiments/phase2/common/limiter.py` và `gw.py`:
+
+- Mỗi lúc một request, cách nhau 8 giây; bị 429 thì giãn gấp đôi, 10 lần thành công liền thì rút 10%, không dưới 7 giây.
+- Chờ tăng dần có nhiễu; có `Retry-After` thì theo `Retry-After`.
+- Tối đa 3 lần thử. 3 lỗi liên tiếp thì ngắt cả lượt chạy, tiến trình mới cũng phải đợi 120 giây.
+- Sổ tách `confirmed_usage`, `estimated_uncertain_usage`, `rejected_requests`. Trần ngân sách so với tổng hai số đầu.
+
+Kiểm tra: 12 phép thử với gateway giả đều đạt. Sau đó 3 request thật, 3 lần 200, không có 429. Ba request là quá ít để nói nhịp này ổn định lâu dài.
+
+**Hệ quả cho harness thi đấu** (tính toán từ mức 9 request mỗi phút, chưa đo trong Harbor):
+
+| Số task song song | Số lời gọi model tối đa cho mỗi task trong 600 giây |
+|---|---|
+| 1 | 90 |
+| 2 (mặc định của kit) | 45 |
+| 4 (ví dụ trong README kit) | 22 |
+
+Nếu mức này cũng áp dụng khi chấm thì số lời gọi là tài nguyên khan hiếm ngang với token:
+
+- Bộ giữ nhịp phải dùng chung cho mọi task trong tiến trình, không phải mỗi task một bộ.
+- Tắt retry ngầm của SDK openai (`max_retries=0`) để chỉ có một nơi quyết định gửi lại.
+- Thời gian chờ phải trừ vào 600 giây của task; gần hết giờ thì ghi kết quả đang có thay vì chờ tiếp.
+- Khi ngắt mạch, để `RateLimitError` nổi lên đúng tên lớp để Harbor chạy lại lượt đó.
+- Gộp nhiều việc vào một lời gọi (nhiều ảnh, nhiều lệnh) có thêm lý do ngoài token. X6 cần đo điều này.

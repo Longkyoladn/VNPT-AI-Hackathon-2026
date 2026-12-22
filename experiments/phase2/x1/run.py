@@ -5,7 +5,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 sys.stdout.reconfigure(encoding="utf-8")
 import data as D
-from common.gw import OUT, BudgetExceeded, Gateway, img_part, spent
+from common.gw import OUT, BudgetExceeded, CircuitOpen, Gateway, img_part, stats
 
 REAL = pathlib.Path(sys.argv[1])
 M = ("flash", "swift", "pro")
@@ -39,30 +39,37 @@ def jobs():
             yield f"nhieu{n}", m, IM(D.Q_NHIEU.format(n=n), *[D.png(D.trang_ma(100 * n + k)[0]) for k in range(n)]), dict(max_tokens=80 + 45 * n)
 
 
+def da_co():
+    """Các lời gọi đã có kết quả 200, để chạy tiếp mà không gửi lại."""
+    f = OUT / "X1_raw.jsonl"
+    R = [json.loads(l) for l in f.read_text(encoding="utf-8").splitlines()] if f.exists() else []
+    return {(r["tag"], r["model"], r["think"], json.dumps(r["meta"], sort_keys=True)) for r in R if r["status"] == 200}
+
+
 async def main():
-    skipped = []
-    async with Gateway("X1", concurrency=6) as g:
+    skipped, xong = [], da_co()
+    async with Gateway("X1") as g:
         async def one(tag, m, msgs, kw):
             try:
                 await g.call(tag, m, msgs, **kw)
             except BudgetExceeded as e:
                 skipped.append((tag, m, str(e)))
-        await asyncio.gather(*[one(*j) for j in jobs()])
-        # prompt hệ thống ngầm: so token khi có và không có system riêng
-        for m in M:
-            await g.call("sys0", m, U("Bạn là ai? Trả lời dưới 15 từ."), max_tokens=60)
-            await g.call("sys1", m, [{"role": "system", "content": "Bạn là tác tử tự động."}] + U("Bạn là ai? Trả lời dưới 15 từ."), max_tokens=60)
-        # cache: cùng tiền tố dài, chạy tuần tự
-        dai = (D.QC1 + "\n" + D.QC2 + "\n" + D.DOC + "\n") * 3
-        for k in range(3):
-            await g.call("cache", "flash", U(dai + "Có bao nhiêu Điều trong quy định gia hạn mượn sách? Chỉ ghi số."), max_tokens=10, meta={"lan": k})
-    for c in (4, 8, 16):
-        async with Gateway("X1", concurrency=c) as g:
-            t = time.time()
-            r = await asyncio.gather(*[g.call(f"song_song{c}", "flash", U(f"Đếm từ 1 đến 20, cách nhau bằng dấu phẩy. Lượt {k}."), max_tokens=80, attempts=1) for k in range(c)])
-            print("song song", c, "->", round(time.time() - t, 2), "s", "| ma loi", sorted({x["status"] for x in r}), "| cham nhat", max(x["sec"] for x in r))
+        con = [j for j in jobs() if (j[0], j[1], j[3].get("think", "off"), json.dumps(j[3].get("meta", {}), sort_keys=True)) not in xong]
+        if "--chi" in sys.argv:  # chỉ chạy một mục, dùng khi thử nhịp
+            con = [j for j in con if j[0] == sys.argv[sys.argv.index("--chi") + 1]]
+        print("con lai:", len(con), "loi goi")
+        if "--dem" in sys.argv:
+            return
+        for k, j in enumerate(con):
+            try:
+                await one(*j)
+            except CircuitOpen as e:
+                print("NGAT MACH:", e, "| chua chay:", len(con) - k)
+                break
+            if skipped:  # hết ngân sách: dừng hẳn, không chọn mục nhỏ hơn để chạy lấn
+                break
     print("bo qua vi ngan sach:", skipped or "khong")
-    print("da dung X1:", spent("X1"))
+    print("X1:", stats("X1"))
 
 
 asyncio.run(main())

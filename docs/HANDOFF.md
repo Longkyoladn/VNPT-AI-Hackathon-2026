@@ -2,7 +2,7 @@
 
 > Cập nhật 2026-12-22. Viết để người phản biện đọc trên GitHub mà không cần file của BTC. Kit và PDF không có trong repo vì chưa có quyền phân phối.
 > Nhãn: CONFIRMED (tài liệu BTC) · OBSERVED (thấy trong kit hoặc mã Harbor) · HYPOTHESIS (cần đo) · UNKNOWN.
-> **Trạng thái: nghiên cứu xong, chưa có mã harness, chưa gọi API, chưa chạy container. Chờ phản biện trước khi viết mã.**
+> **Trạng thái: nghiên cứu xong, đang ở Phase 2 (thí nghiệm có kiểm soát, xem §1c). Chưa có mã harness, chưa chạy container.**
 
 ## 1. Tóm tắt trong 12 dòng
 
@@ -22,6 +22,10 @@
 ## 1b. Cập nhật Phase 1.5 (2026-12-22)
 
 Nghiên cứu cạnh tranh đã xong, chưa chốt kiến trúc, chưa viết harness, chưa gọi API. Đọc `ARCHITECTURE_CANDIDATES.md` §4–5 trước, rồi `EXPERIMENT_MATRIX.md` §6. Phase 1 sai ở ba chỗ đáng kể: token mỗi đề, cách đọc lại trang nghi ngờ, và chụp màn hình sau mỗi thao tác.
+
+## 1c. Phase 2 đang tạm dừng (2026-12-22)
+
+Đã có key và client gọi API. X1 mới có 21 lời gọi thành công (không kể 6 lần thử kết nối và 1 lần xem header), chưa đủ để so ba model. Dừng vì gateway chặn khoảng 9 request mỗi phút và chưa biết 429 có trừ quota không. Đọc `API_ANALYSIS.md` §7 và `experiments/phase2/PROTOCOL.md`.
 
 ## 2. Đọc tiếp ở đâu
 

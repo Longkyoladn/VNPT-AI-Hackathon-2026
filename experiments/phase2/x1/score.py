@@ -13,9 +13,12 @@ from common.sandbox import extract_code, run_bash, run_python
 rows = [json.loads(l) for l in (OUT / "X1_raw.jsonl").read_text(encoding="utf-8").splitlines()]
 rows = [r for r in rows if r["tag"] != "smoke"]
 seen = {}
-for r in rows:  # giữ lần thử cuối của mỗi lời gọi
+for r in sorted(rows, key=lambda r: r["status"] == 200):  # ưu tiên lần thành công
     seen[(r["tag"], r["model"], r["think"], json.dumps(r["meta"], sort_keys=True), r["tag"].startswith("song") and id(r))] = r
 rows = list(seen.values())
+hong = [r for r in rows if r["status"] != 200]
+rows = [r for r in rows if r["status"] == 200]
+print("loi goi khong co ket qua (loi gateway, khong cham):", len(hong))
 SL = {i: k for i, _, k in D.suy_luan()}
 norm = lambda v: " ".join(str(v).split()).casefold() if v is not None else None
 err = collections.defaultdict(list)

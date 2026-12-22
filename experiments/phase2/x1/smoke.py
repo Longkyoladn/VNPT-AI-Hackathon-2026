@@ -7,7 +7,7 @@ from common.gw import BASE, Gateway, redact, spent
 
 
 async def main():
-    async with Gateway("X1", concurrency=3) as g:
+    async with Gateway("X1") as g:
         r = await g.http.get(f"{BASE}/models")
         print("GET /models", r.status_code, redact(r.text)[:500])
         q = [{"role": "user", "content": "Trả lời đúng một số: 17 + 25 bằng bao nhiêu?"}]
