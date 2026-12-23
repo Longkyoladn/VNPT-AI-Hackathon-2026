@@ -213,3 +213,22 @@ Kết quả đo (OBSERVED, mỗi đề một lượt nên chưa nói được v�
 
 Tồn tại: màn hình X11 mới thử chụp hình và gửi phím; chưa có điểm chính thức.
 Tiếp theo: batch 100 đề, đóng gói, báo cáo kỹ thuật.
+
+## 2026-12-23 — Batch V1 tạm dừng ở 87/100 đề vì trần token (trợ lý kỹ thuật)
+
+- Batch `v1-20261223`, commit `b2d8aac`, tag `track2-v1`, 2 đề song song, 8 request mỗi phút, chạy từ 20:13 đến 23:36 UTC ngày 22/12. OBSERVED.
+- 87 đề xong: 79 kết thúc bình thường, 8 hết giờ, không có ngoại lệ, đủ trajectory. 2 lượt đang dở bị ngắt; `resume` sẽ xóa và chạy lại từ đầu.
+- Token batch: 16,77 triệu xác nhận, 1,49 triệu chưa xác minh (429 và timeout). 1.183 lời gọi thành công, 55 lần 429, 45 lỗi mạng hoặc timeout.
+- Cộng phần trước batch: khoảng 24 triệu trên trần 25 triệu. Dự báo ở mốc 60 đề (17 triệu cho batch) quá thấp: 27 đề cuối tốn trung bình 297 nghìn token mỗi đề.
+- Chủ động dừng trước trần, vì lượt chạm trần trong harness bị ghi là lỗi harness và `resume` không chạy lại.
+- Chờ chủ dự án: nâng trần để chạy nốt 13 đề, cần khoảng 3,9 triệu token. Chưa đóng gói, chưa commit thêm gì (HEAD phải giữ ở `b2d8aac` tới khi đóng gói).
+
+## 2026-12-23 — Batch V1 đủ 100 đề, đã đóng gói (trợ lý kỹ thuật)
+
+- Chủ dự án nâng trần cho bản nộp đầu lên 30 triệu token. Chạy tiếp `v1-20261223` bằng `track2 batch resume` lúc 00:39 UTC, xong 01:21 UTC ngày 23/12. Harness không đổi; 87 kết quả cũ giữ nguyên mã băm.
+- 100/100 lượt, 0 ngoại lệ, 88 kết thúc bình thường, 12 hết giờ. Soát riêng: 62 sạch, 4 có nghi ngờ, 13 không kết luận, 21 chưa soát. OBSERVED.
+- Mỗi đề: trung bình 191 nghìn token (trung vị 152, lớn nhất 621), 13,8 lời gọi, trung vị 225 giây. 78 lần 429, 49 lỗi mạng hoặc timeout. Chỉ V Pro được gọi.
+- Token cả batch: 19,17 triệu xác nhận, 1,91 triệu chưa xác minh. Cộng phần trước batch: khoảng 26,8 triệu trên trần 30 triệu.
+- Gói nộp: `runs/kit/batch_v1-20261223.zip`, 21,1 MB, `harness_version` = `b2d8aac` (tag `track2-v1`), SHA-256 bắt đầu `f257dd0f`. Kiểm tra độc lập: đủ đề, đúng checksum và mã băm, không dính khóa API.
+- Báo cáo kỹ thuật 3 trang: `runs/report/bao_cao_ky_thuat.pdf` và `.docx` (ngoài Git).
+- Điểm: UNKNOWN, chờ chủ dự án nộp. Bước sau khi có điểm: xem 12 lượt hết giờ và 21 lượt chưa soát bằng số liệu tổng hợp, không dùng nội dung đề công khai để sửa harness.

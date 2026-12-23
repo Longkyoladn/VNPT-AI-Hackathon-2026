@@ -2,7 +2,15 @@
 
 > Cập nhật 2026-12-22. Viết để người phản biện đọc trên GitHub mà không cần file của BTC. Kit và PDF không có trong repo vì chưa có quyền phân phối.
 > Nhãn: CONFIRMED (tài liệu BTC) · OBSERVED (thấy trong kit hoặc mã Harbor) · HYPOTHESIS (cần đo) · UNKNOWN.
-> **Trạng thái: nghiên cứu xong, đang ở Phase 2 (thí nghiệm có kiểm soát, xem §1c). Chưa có mã harness, chưa chạy container.**
+> **Trạng thái mới nhất (2026-12-23): xem §0. Các mục từ §1 trở đi là bản chụp của giai đoạn nghiên cứu, giữ lại để tham khảo.**
+
+## 0. Trạng thái V1 (2026-12-23)
+
+- Harness 1.1.0 ở `harness/`, luồng và cách chạy lại: `harness/README.md`. Bản nộp đóng băng ở tag `track2-v1`.
+- Docker chạy được với WSL 2.7.13; `track2 doctor` đạt mọi mục. Chưa nâng WSL. OBSERVED.
+- Kết quả đo, token và việc còn lại: mục cuối của `work.log`.
+- Batch `v1-20261223` đủ 100 đề, 0 ngoại lệ, đã đóng gói và kiểm tra. Chờ chủ dự án nộp ZIP và báo cáo kỹ thuật.
+- Bộ public không có grader, nên chưa có điểm chính thức cho tới khi chủ dự án nộp ZIP lên portal.
 
 ## 1. Tóm tắt trong 12 dòng
 
