@@ -365,7 +365,8 @@ class Run:
                 break
             self.step += 1
             think = self.a.gui_think if self.gui and self.a.gui_think and self.step > 1 and not silent else self.a.think
-            cuts = (110,) if silent else (45, 60, 110) if self.gui else (70, 110)      # V1: câu tốt chậm nhất ở đề màn hình 34 giây, đề khác 42 giây
+            # Đo trên 1.650 câu trả lời tốt của vòng chính: màn hình p99 24 giây, chậm nhất 34; đề khác p99 35 giây, chậm nhất 79. Mốc đầu là chỗ tổng giây mất vì treo và vì cắt nhầm nhỏ nhất.
+            cuts = (110,) if silent else (32, 50, 110) if self.gui else (50, 90, 110)
             try:
                 r = await self.llm.chat(self.a.main_model, self.outgoing(), deadline=self.deadline, tools=self.tools, think=think,
                                         max_tokens=REPLY_CAP if silent < 1 else 11_000, hang_cuts=cuts)
