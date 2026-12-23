@@ -546,7 +546,11 @@ class Run:
                 return self.pages_text(res, path, 9000), path, False
             if name == "gui" and self.gui:
                 acts = a.get("actions") or []
-                acts = json.loads(acts) if isinstance(acts, str) else acts
+                if isinstance(acts, str):
+                    try:
+                        acts = json.loads(acts)
+                    except ValueError:                                       # model đánh rơi dấu nháy mở của tên khóa: vá đúng chỗ đó, hỏng kiểu khác thì vẫn báo lỗi
+                        acts = json.loads(re.sub(r'([{,]\s*)(type|x|y|to_x|to_y|text|url|keys|repeat|dy|seconds|nth|box|grid)":', r'\1"\2":', acts))
                 self.n += 1
                 rows = await self.sh_json(self.put_json(f"/tmp/.hx/g{self.n}.json", acts) + f"python3 {BOX}/gui.py /tmp/.hx/g{self.n}.json", 120)
                 parts = []

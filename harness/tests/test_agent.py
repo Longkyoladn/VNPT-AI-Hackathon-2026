@@ -235,6 +235,14 @@ class LoopTest(Base):
         kinds = [type(b["messages"][-1]["content"]).__name__ for b in self.gw.bodies[1:4]]
         self.assertEqual(kinds, ["str", "list", "str"])       # màn hình không đổi thì không gửi lại ảnh cũ
 
+    def test_actions_with_a_lost_quote_are_repaired_and_other_damage_is_reported(self):
+        box = Box(card={"card": "khảo sát", "scans": [], "gui": "http", "web": False})
+        r = self.run_one([reply("", [("gui", {"actions": '[{"type": "fill", "x": 43, y": 505, "text": "a, x: b"}, {"type": "shot"}]'})]), reply("", [("gui", {"actions": '[{"type": "click", "x": 43'})]), reply("", [FINISH])], box)
+        hits = [re.search(r"echo (\S+) \| base64 -d > /tmp/\.hx/g\d+\.json", x) for x in box.scripts]
+        sent = [json.loads(base64.b64decode(m[1])) for m in hits if m]
+        self.assertEqual(sent, [[{"type": "fill", "x": 43, "y": 505, "text": "a, x: b"}, {"type": "shot"}]])
+        self.assertIn("[bad arguments for gui", r.raw)
+
     def test_warnings_come_once_each(self):
         with mock.patch.object(agent, "WRAP_UP", 0.0), mock.patch.object(agent, "LAST_CALL", 1.2):
             r = self.run_one([reply("", [("bash", {"command": "a"})]), reply("", [("bash", {"command": "b"})]), reply("", [("bash", {"command": "c"})]), reply("", [("bash", {"command": "d"})]), reply("", [FINISH])],
