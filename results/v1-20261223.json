@@ -1,0 +1,119 @@
+{
+  "batch_id": "v1-20261223",
+  "portal_score": 86.6,
+  "harness_version": "1.1.0",
+  "harness_commit": "b2d8aac996552ab015bc770119ef3e15dfa526cd",
+  "tag": "track2-v1",
+  "zip": {
+    "name": "batch_v1-20261223.zip",
+    "size_mb": 21.1,
+    "sha256": "f257dd0fdfd1de7a7534f02f1c6b0f5b07d7e146f6f329236ab615f3a7f0ce5f"
+  },
+  "run": {
+    "n_trials": 100,
+    "n_errored_trials": 0,
+    "n_cancelled_trials": 0,
+    "n_retries": 0,
+    "n_batch_resume": 1,
+    "zero_step_trials": 0,
+    "concurrency": 2,
+    "rpm_limit_self_set": 8,
+    "active_time": "khoảng 4h05m, không tính lúc tạm dừng"
+  },
+  "outcome": {
+    "finished": 88,
+    "out_of_time": 12
+  },
+  "by_domain": {
+    "d1": {
+      "finished": 16,
+      "out_of_time": 1
+    },
+    "d2": {
+      "finished": 15,
+      "out_of_time": 2
+    },
+    "d3": {
+      "finished": 17,
+      "out_of_time": 0
+    },
+    "d4": {
+      "finished": 15,
+      "out_of_time": 1
+    },
+    "d5": {
+      "finished": 12,
+      "out_of_time": 4
+    },
+    "d6": {
+      "finished": 13,
+      "out_of_time": 4
+    }
+  },
+  "gui_tasks": {
+    "trials_using_gui_tool": 23,
+    "out_of_time": 11
+  },
+  "artifacts": {
+    "non_empty_app_output": 85,
+    "non_empty_db_diff": 60
+  },
+  "audit": {
+    "clean": 62,
+    "doubts": 4,
+    "inconclusive": 13,
+    "not_audited": 21
+  },
+  "tokens_submitted_trials": {
+    "total": 19131623,
+    "input": 17850786,
+    "output": 1280837,
+    "mean_per_task": 191316,
+    "median_per_task": 151544,
+    "max_per_task": 620991,
+    "unverified_estimate": 1891626
+  },
+  "by_model": {
+    "v-pro": {
+      "calls": 1378,
+      "input": 17850786,
+      "output": 1280837
+    },
+    "v-swift": {
+      "calls": 0,
+      "input": 0,
+      "output": 0
+    },
+    "v-flash": {
+      "calls": 0,
+      "input": 0,
+      "output": 0
+    }
+  },
+  "by_role": {
+    "main": {
+      "calls": 1226,
+      "input": 16940606,
+      "output": 866922
+    },
+    "auditor": {
+      "calls": 78,
+      "input": 531170,
+      "output": 301282
+    },
+    "reader": {
+      "calls": 74,
+      "input": 379010,
+      "output": 112633
+    }
+  },
+  "requests": {
+    "success": 1378,
+    "http_429": 78,
+    "timeout_or_network": 49
+  },
+  "tokens_all_v1_work_on_this_machine": {
+    "confirmed": 24440128,
+    "unverified_estimate": 2362329
+  }
+}

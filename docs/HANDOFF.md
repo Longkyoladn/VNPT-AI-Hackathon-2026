@@ -9,8 +9,8 @@
 - Harness 1.1.0 ở `harness/`, luồng và cách chạy lại: `harness/README.md`. Bản nộp đóng băng ở tag `track2-v1`.
 - Docker chạy được với WSL 2.7.13; `track2 doctor` đạt mọi mục. Chưa nâng WSL. OBSERVED.
 - Kết quả đo, token và việc còn lại: mục cuối của `work.log`.
-- Batch `v1-20261223` đủ 100 đề, 0 ngoại lệ, đã đóng gói và kiểm tra. Chờ chủ dự án nộp ZIP và báo cáo kỹ thuật.
-- Bộ public không có grader, nên chưa có điểm chính thức cho tới khi chủ dự án nộp ZIP lên portal.
+- Batch `v1-20261223` đủ 100 đề, 0 ngoại lệ, đã nộp. **Điểm portal: 86,6.** Chi tiết: `results/v1-20261223.md`.
+- Bộ public không có grader và portal chỉ cho điểm tổng, nên chưa biết điểm từng bài.
 
 ## 1. Tóm tắt trong 12 dòng
 

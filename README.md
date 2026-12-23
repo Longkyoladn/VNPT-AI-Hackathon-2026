@@ -1,41 +1,77 @@
-# VNPT AI Hackathon 2026 — Track 2: The Builder
+# BengBeng: VNPT AI Hackathon 2026, Track 2 (The Builder)
 
-Repository làm việc cho Track 2 – The Builder của VNPT AI Hackathon 2026 ("Sovereign Intelligence, NOW!").
+Harness điều khiển ba model VNPT AI tự làm nhiệm vụ văn phòng và CNTT tiếng Việt, mỗi nhiệm vụ trong một container Docker riêng, tối đa 10 phút. Bộ chấm xét trạng thái thật của môi trường, không xét lời agent nói.
 
-Đề bài: xây dựng harness điều phối AI Agent. Harness dùng mô hình của VNPT AI để tự hoàn thành nhiệm vụ nhiều bước viết bằng tiếng Việt, mỗi nhiệm vụ trong một môi trường Docker riêng. Bộ chấm xét trạng thái thật của môi trường, không xét lời agent nói.
+> Repo riêng tư của đội. Không chia sẻ ra ngoài khi cuộc thi chưa kết thúc.
 
-## Trạng thái
+## Kết quả
 
-Phase 1 (nghiên cứu bộ đề) đã xong ngày 22/12/2026, đang chờ phản biện. **Chưa có mã harness, chưa có kết quả đo.**
+| Phiên bản | Batch | Commit | Điểm portal | Hoàn thành | Token mỗi bài | Chi tiết |
+|---|---|---|---:|---:|---:|---|
+| V1 (1.1.0) | `v1-20261223` | `b2d8aac` | **86,6** | 100 / 100, 12 bài hết giờ | 191 nghìn | [results/v1-20261223.md](results/v1-20261223.md) |
 
-- Bộ public: 100 nhiệm vụ, 37 họ. 38 nhiệm vụ chỉ có file, 39 web, 23 giao diện đồ họa. 63 nhiệm vụ cần đọc ảnh.
-- Harness là một lớp Python chạy trong Harbor 0.27.0, gọi ba model V Flash, V Swift, V Pro.
+V1 chỉ gọi V Pro. Lý do và điểm chưa tốt của lựa chọn này: [mục 5 của bản kết quả](results/v1-20261223.md#5-vì-sao-v1-chỉ-dùng-v-pro).
 
-## Bắt đầu đọc từ đâu
+## Harness chạy thế nào
 
-1. `docs/HANDOFF.md`: tóm tắt, điểm yếu, câu hỏi phản biện.
-2. `PROJECT.md`: quy tắc làm việc.
-3. Phần cuối `work.log`: việc gần nhất.
+```mermaid
+flowchart LR
+  A[Đề bài] --> B[Khảo sát bằng mã]
+  B --> C[Đọc ảnh, trang scan]
+  C --> D[Model chọn bước tiếp theo]
+  D <--> E[Tool chạy trong container]
+  D -->|xong| F[Mã kiểm tra trạng thái cuối]
+  F --> G[Soát độc lập]
+  G -->|có nghi ngờ| D
+  G -->|sạch| H[Kết thúc]
+```
+
+Không có kịch bản riêng cho từng loại đề. Giải thích từng phần: [harness/README.md](harness/README.md).
+
+## Chạy thử
+
+Cần: kit của BTC, Docker, Python 3.13 và tệp `.env.team` tự tạo trong thư mục kit. Repo không chứa kit và không chứa key.
+
+```bash
+# chạy trong thư mục kit, thay <repo> bằng đường dẫn repo này
+pip install . -r <repo>/harness/requirements.lock
+export PYTHONPATH=<repo>/harness PYTHONUTF8=1
+track2 doctor
+track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 2
+```
+
+Kiểm thử không tốn token:
+
+```bash
+cd harness && python -m unittest tests.test_llm tests.test_agent
+```
+
+**Trước khi chạy batch 100 đề, báo cả đội.** V1 tốn khoảng 21 triệu token mỗi batch, trong khi key có 150 triệu dùng chung cho ba model. Hai người chạy cùng lúc trên một key sẽ dễ gặp lỗi 429.
+
+## Thư mục
+
+| Đường dẫn | Nội dung |
+|---|---|
+| `harness/` | Mã harness, kiểm thử, công cụ xem kết quả |
+| `results/` | Kết quả từng bản nộp, chỉ gồm số liệu tổng hợp |
+| `docs/` | Tài liệu, xem bảng dưới |
+| `experiments/phase2/` | Thí nghiệm gọi model ban đầu, đã dừng |
+| `PROJECT.md` | Quy tắc làm việc chung |
+| `work.log` | Nhật ký, việc mới nhất ở cuối |
 
 ## Tài liệu
 
-| File | Nội dung |
+Người mới nên đọc theo thứ tự: trang này, [bản kết quả V1](results/v1-20261223.md), [harness/README.md](harness/README.md), rồi `PROJECT.md`.
+
+| Nhóm | Tệp |
 |---|---|
-| `docs/HOC_VA_HIEU_TRACK2.md` | Giáo trình cho người mới: 15 chủ đề, 19 bài ngắn |
-| `docs/COMPETITION.md` | Cuộc thi vận hành thế nào, hợp đồng kỹ thuật, nộp bài, tính điểm |
-| `docs/DATASET_ANALYSIS.md` | Phân tích 100 nhiệm vụ, nguồn gốc dữ liệu |
-| `docs/task_catalog.csv` | Hồ sơ từng nhiệm vụ để lọc và thống kê |
-| `docs/API_ANALYSIS.md` | Gateway, ba model, lỗi, phép thử cần chạy |
-| `docs/GRADER_ANALYSIS.md` | Sáu grader mẫu kiểm tra gì |
-| `docs/ARCHITECTURE.md` | So sánh kiến trúc và đề xuất |
-| `docs/EXPERIMENT_PLAN.md` | Tập task, milestone |
-| `docs/COMPETITIVE_RESEARCH.md` | Phase 1.5: kỹ thuật agent, bằng chứng, đối chiếu thể lệ |
-| `docs/ARCHITECTURE_CANDIDATES.md` | Phase 1.5: ba kiến trúc ứng viên, chỗ phải sửa của Phase 1 |
-| `docs/EXPERIMENT_MATRIX.md` | Phase 1.5: ma trận thí nghiệm, ngưỡng giữ hoặc bỏ |
-| `docs/TOKEN_STRATEGY.md` | Phase 1.5: mô hình token, phân bổ 150 triệu |
-| `docs/OPEN_QUESTIONS.md` | Câu hỏi cho BTC và việc của chủ repo |
-| `docs/archive/` | Tài liệu cũ |
+| Đang dùng | [HANDOFF](docs/HANDOFF.md) (trạng thái), [COMPETITION](docs/COMPETITION.md) (thể lệ), [API_ANALYSIS](docs/API_ANALYSIS.md) (gateway, model), [OPEN_QUESTIONS](docs/OPEN_QUESTIONS.md) (câu hỏi cho BTC) |
+| Học nền tảng | [HOC_VA_HIEU_TRACK2](docs/HOC_VA_HIEU_TRACK2.md) |
+| Nghiên cứu trước V1, để tham khảo | [DATASET_ANALYSIS](docs/DATASET_ANALYSIS.md), [task_catalog](docs/task_catalog.csv), [GRADER_ANALYSIS](docs/GRADER_ANALYSIS.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [ARCHITECTURE_CANDIDATES](docs/ARCHITECTURE_CANDIDATES.md), [COMPETITIVE_RESEARCH](docs/COMPETITIVE_RESEARCH.md), [EXPERIMENT_PLAN](docs/EXPERIMENT_PLAN.md), [EXPERIMENT_MATRIX](docs/EXPERIMENT_MATRIX.md), [TOKEN_STRATEGY](docs/TOKEN_STRATEGY.md) |
+| Tài liệu cũ | [docs/archive](docs/archive) |
 
 ## Dữ liệu và bảo mật
 
-Kit và tài liệu của BTC chỉ lưu cục bộ trong `data/` và `contest/`, cả hai bị `.gitignore` loại trừ vì chưa có quyền phân phối. Không commit API key. `docs/task_catalog.csv` là tài liệu phân tích, không được đưa vào gói harness.
+- Không commit API key hay `.env.team`.
+- Kit, đề và tài liệu của BTC chỉ lưu cục bộ trong `data/` và `contest/`. Kết quả chạy, trajectory và ZIP nộp bài nằm trong `runs/`. Cả ba thư mục bị `.gitignore` loại trừ.
+- `docs/task_catalog.csv` chỉ để phân tích, không được đưa vào harness.

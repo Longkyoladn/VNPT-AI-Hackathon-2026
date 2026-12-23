@@ -232,3 +232,11 @@ Tiếp theo: batch 100 đề, đóng gói, báo cáo kỹ thuật.
 - Gói nộp: `runs/kit/batch_v1-20261223.zip`, 21,1 MB, `harness_version` = `b2d8aac` (tag `track2-v1`), SHA-256 bắt đầu `f257dd0f`. Kiểm tra độc lập: đủ đề, đúng checksum và mã băm, không dính khóa API.
 - Báo cáo kỹ thuật 3 trang: `runs/report/bao_cao_ky_thuat.pdf` và `.docx` (ngoài Git).
 - Điểm: UNKNOWN, chờ chủ dự án nộp. Bước sau khi có điểm: xem 12 lượt hết giờ và 21 lượt chưa soát bằng số liệu tổng hợp, không dùng nội dung đề công khai để sửa harness.
+
+## 2026-12-23 — Kết quả V1 và dọn repo cho đội
+
+- V1 đạt 86,6 điểm trên portal, theo số chủ dự án ghi lại.
+- Thêm `results/v1-20261223.md` và `.json`: kết cục theo nhóm, token theo model, lý do chỉ dùng V Pro và điểm chưa tốt của lựa chọn đó.
+- Viết lại `README.md` theo trạng thái hiện tại; sửa phần đã cũ trong `PROJECT.md` và `docs/HANDOFF.md`.
+- Nhắc lại phép đo ngày 22/12: đọc 60 trang scan tự tạo, V Pro 45/45 trong 31 giây, V Flash 44/45 trong 14 giây, V Swift 44/45 trong 22 giây, cùng khoảng 19 nghìn token. V1 chưa áp dụng kết quả này.
+- Chưa so ba model ở vòng lặp chính. Mọi thử nghiệm tốn token cần cả đội đồng ý trước.

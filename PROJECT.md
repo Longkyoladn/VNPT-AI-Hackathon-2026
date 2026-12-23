@@ -123,7 +123,7 @@ wsl --status; wsl -l -v
 git status --short --branch; git remote -v
 ```
 
-Chưa cài `track2` và Harbor. Cách cài: kit `README.md`, trong môi trường ảo riêng.
+`track2` và Harbor 0.27.0 cài trong môi trường ảo riêng của kit (cập nhật 2026-12-23). Cách cài: kit `README.md`.
 
 ## 9. Bản đồ thư mục
 
@@ -135,5 +135,7 @@ data/raw/        ZIP và PDF gốc của BTC, không sửa — bị ignore
 data/extracted/  bản giải nén, không sửa — bị ignore
 contest/         bản chụp trang BTC — bị ignore
 runs/            kết quả benchmark và trace — bị ignore
-harness/, eval/  chưa tạo, chờ phản biện Phase 1.5
+harness/         mã harness, kiểm thử, công cụ
+results/         kết quả từng bản nộp, chỉ số liệu tổng hợp
+experiments/     thí nghiệm gọi model ban đầu
 ```
