@@ -26,6 +26,13 @@ docker run --rm -it \
 
 `track2` đọc khóa, địa chỉ gateway và tên model từ `.env.team` trong kit như khi chạy trực tiếp. Tạo sẵn `$KIT/.tmp`.
 
+Thử trọn vòng với gateway giả trước khi dùng khóa thật (`docker/smoke.py` trong mã nguồn; không tốn token, chạy một đề ví dụ, điểm 0 là đúng vì model giả không làm bài):
+
+```bash
+docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$KIT:$KIT" -v "$PWD/docker/smoke.py:/smoke.py:ro" -w "$KIT" -e TMPDIR="$KIT/.tmp" \
+  bengbeng-track2:2.0.0 python /smoke.py "$KIT"
+```
+
 Nếu BTC gọi Harbor theo cách riêng, chỉ cần `PYTHONPATH` có `/opt/harness` (image đã đặt sẵn) và lớp agent `bengbeng.agent:HarnessAgent`. Có thể gọi thẳng `docker run ... bengbeng-track2:2.0.0 harbor run ...`.
 
 ## Biến môi trường tùy chọn
