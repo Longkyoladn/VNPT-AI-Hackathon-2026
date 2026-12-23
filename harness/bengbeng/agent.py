@@ -368,7 +368,7 @@ class Run:
             think = self.a.gui_think if self.gui and self.a.gui_think and self.step > 1 and not silent else self.a.think
             # Đo trên 1.650 câu trả lời tốt: đề màn hình p99 24 giây, chậm nhất 34; đề khác p99 35 giây, chậm nhất 79. Các mốc này làm tổng giây mất vì treo và vì cắt nhầm nhỏ nhất.
             # Sau một lần treo, mọi lần gửi lại thành công đều xong trong 28 giây, còn 12% treo tiếp: mốc thứ hai chỉ nhích lên để che câu dài thật.
-            wait = patience(1800, 30, 45) if self.gui else patience(5500, 45, 85)
+            wait = patience(2500, 32, 50) if self.gui else patience(5500, 45, 85)
             cuts = (110,) if silent else (wait, wait * 1.35, 110)
             try:
                 r = await self.llm.chat(self.a.main_model, self.outgoing(), deadline=self.deadline, tools=self.tools, think=think,

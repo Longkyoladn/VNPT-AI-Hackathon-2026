@@ -279,9 +279,9 @@ class ChatTest(unittest.TestCase):
         with mock.patch.object(llm, "_speeds", llm.deque(maxlen=12)):
             self.assertEqual(llm.patience(5500, 45, 85), 63)                 # chưa đo được gì: 100 token mỗi giây
             llm._speeds.extend([150] * 6)
-            self.assertEqual((llm.patience(5500, 45, 85), llm.patience(1800, 30, 45)), (45, 30))
+            self.assertEqual((llm.patience(5500, 45, 85), round(llm.patience(2500, 32, 50))), (45, 32))
             llm._speeds.extend([60] * 12)
-            self.assertEqual((llm.patience(5500, 45, 85), llm.patience(1800, 30, 45)), (85, 38))
+            self.assertEqual((llm.patience(5500, 45, 85), round(llm.patience(2500, 32, 50))), (85, 50))
             llm._speeds.clear()
             self.call([reply("a", completion=900), reply("b", completion=20)])
             self.assertEqual(len(llm._speeds), 1)
