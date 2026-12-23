@@ -17,7 +17,7 @@ Chương trình điều khiển model VNPT AI làm một nhiệm vụ trong cont
 | Tệp | Việc |
 |---|---|
 | `bengbeng/agent.py` | Vòng lặp, chạy tool, rút gọn lịch sử, dừng đúng giờ |
-| `bengbeng/llm.py` | Gọi model: nhịp chung, 429, cắt request treo, retry có giới hạn, sổ token, phân loại lỗi |
+| `bengbeng/llm.py` | Gọi model: nhịp chung, 429, cắt request treo theo tốc độ sinh chữ đang đo được, retry có giới hạn, sổ token, phân loại lỗi |
 | `bengbeng/verdict.py` | Đọc lời người soát: sạch, có lỗi, chưa rõ |
 | `bengbeng/guard.py` | Từ chối sớm lệnh cài OCR và thư viện học máy nặng |
 | `bengbeng/prompts.py` | Lời nhắc và khai báo tool, chỉ có cách làm việc chung |
@@ -32,7 +32,7 @@ Cần kit của BTC (`track2`, `harbor==0.27.0`), Docker và `.env.team`. Trong 
 pip install . -r <repo>/harness/requirements.lock
 export PYTHONPATH=<repo>/harness PYTHONUTF8=1
 track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 2
-track2 batch run --batch-id <mã mới> --agent-import-path bengbeng.agent:HarnessAgent -n 2
+track2 batch run --batch-id <mã mới> --agent-import-path bengbeng.agent:HarnessAgent -n 1
 ```
 
 | Biến môi trường | Mặc định | Ý nghĩa |
