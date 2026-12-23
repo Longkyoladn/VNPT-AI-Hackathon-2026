@@ -1,11 +1,15 @@
 """Kiểm thử các helper chạy trong container (cần Linux, poppler, ImageMagick của image nền):
 docker run --rm --network none -v <harness>:/h:ro <env-base> bash /h/tests/box_test.sh"""
+import base64
+import contextlib
+import io
 import json
 import os
 import subprocess as sp
 import sys
 import threading
 import unittest
+import unittest.mock
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -53,6 +57,18 @@ class Site(BaseHTTPRequestHandler):
                              f'<form method="post" action="/phieu/{i}/duyet"><input type="hidden" name="csrf" value="z{i}"><textarea name="ghi_chu">cũ</textarea>'
                              '<select name="muc"><option value="1">Thấp</option><option value="2" selected>Cao</option></select>'
                              '<input type="checkbox" name="gap" value="co" checked><button name="nut" value="duyet">Duyệt</button><button name="nut" value="tu_choi">Từ chối</button></form>')
+        if u.path == "/nhieu":
+            return self.send('<form method="post" action="/nhieu/luu"><select name="nhom" multiple><option value="a" selected>A<option value="b">B<option value="c" selected>C</select><select name="trong" multiple><option value="z">Z</select>'
+                             '<button>Lưu</button><button formaction="/nhieu/khoa">Khóa</button></form>')
+        if u.path == "/hanh-dong":
+            return self.send('<table><tr><th>Mã</th><th></th></tr>' + "".join(f'<tr><td>D-{i}</td><td><a href="/don/{i}/duyet">Duyệt</a> <a href="/phieu/{i}">Xem</a></td></tr>' for i in (1, 2))
+                             + '</table><a href="/don/9/duyet">Duyệt nhanh</a><a href="/phe-duyet">Danh sách</a>')
+        if u.path == "/phe-duyet":
+            return self.send("<p>danh sách phê duyệt</p>")
+        if u.path == "/hai-bang":
+            p = int(q.get("page", 1))
+            rows = "".join(f"<tr><td>X-{i}</td></tr>" for i in ((1, 2, 3, 4) if p == 1 else (5,)))
+            return self.send(f"<table><tr><th>Mã</th></tr>{rows}</table><table><tr><th>Ghi chú</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table><a href='/hai-bang?page=2'>2</a>")
         if u.path == "/tai-len":
             return self.send('<form method="post" enctype="multipart/form-data"><input name="ten"><input type="file" name="tep"><button>Gửi</button></form>')
         if u.path.startswith("/files/"):
@@ -62,6 +78,17 @@ class Site(BaseHTTPRequestHandler):
     def do_POST(self):
         b = self.rfile.read(int(self.headers["Content-Length"]))
         HITS.append(("POST", self.path, b))
+        if self.path == "/api/luu":
+            return self.send("", 307, Location="/api/luu/")
+        if self.path == "/api/luu/":
+            return self.send('{"ok": true}', kind="application/json")
+        if self.path == "/api/ngoai":
+            return self.send("", 308, Location=f"http://localhost:{self.server.server_port}/api/luu/")
+        if self.path == "/api/mot-phan":
+            return self.send('{"ok": false, "saved": 2, "failed": 1}', kind="application/json")
+        if self.path == "/api/mat":
+            self.connection.close()
+            return
         if self.path.endswith("/loi"):
             return self.send("<p class='error'>Sai trạng thái</p>", 422)
         self.send("", 303, Location="/admin", Set_Cookie="session=moi; Path=/")
@@ -127,6 +154,58 @@ class WebTest(unittest.TestCase):
         self.assertEqual(web.submit(f, button="Duyệt").status, 422)
         self.assertEqual(json.loads(open(web.LEDGER, encoding="utf-8").read())["status"], 422)
 
+    def posts(self):
+        return [h for h in HITS if h[0] == "POST"]
+
+    def test_redirected_write_is_delivered_inside_the_site_only(self):
+        p = web.post_json("/api/luu", {"a": 1})
+        self.assertEqual((p.status, p.json), (200, {"ok": True}))
+        self.assertEqual([(x[1], x[2]) for x in self.posts()], [("/api/luu", b'{"a": 1}'), ("/api/luu/", b'{"a": 1}')])
+        HITS.clear()
+        p = web.post_json("/api/ngoai", {"a": 2})
+        self.assertEqual(p.status, 308)
+        self.assertEqual([x[1] for x in self.posts()], ["/api/ngoai"])
+        self.assertEqual(json.loads(open(web.LEDGER, encoding="utf-8").read().splitlines()[-1])["status"], 308)
+        web.post_json("/api/ngoai", {"a": 2})                        # chưa giao được thì không bị coi là đã ghi
+
+    def test_lost_answer_blocks_a_blind_second_write(self):
+        with self.assertRaises(Exception):
+            web.post_json("/api/mat", {"a": 1})
+        with self.assertRaisesRegex(RuntimeError, "may have been applied"):
+            web.post_json("/api/mat", {"a": 1})
+        self.assertEqual(len(self.posts()), 1)
+        self.assertIsNone(json.loads(open(web.LEDGER, encoding="utf-8").read())["status"])
+
+    def test_partial_success_is_shown_and_not_sent_again(self):
+        code = "from web import *\npost_json('/api/mot-phan', {'a': 1})\nprint('{}')"
+        r = sp.run(["python3", "-c", code], capture_output=True, text=True, env=os.environ | {"PYTHONPATH": "/tmp/.hx"})
+        self.assertEqual(r.stdout, "{}\n")                           # câu trả lời ra stderr, không lẫn vào tệp kết quả của script
+        self.assertIn('"failed": 1', r.stderr)
+        with self.assertRaisesRegex(RuntimeError, "failed"):
+            web.post_json("/api/mot-phan", {"a": 1})
+
+    def test_multiple_select_and_button_with_its_own_target(self):
+        f = web.get("/nhieu").forms[0]
+        self.assertEqual(f.fields, {"nhom": ["a", "c"]})
+        with self.assertRaises(ValueError):
+            web.submit(f)                                            # hai nút gửi tới hai nơi, phải chọn
+        web.submit(f, button="Khóa")
+        self.assertEqual(self.posts()[-1][1:], ("/nhieu/khoa", b"nhom=a&nhom=c"))
+        web.submit(f, {"nhom": ["B", "c"], "trong": "Z"}, button="Lưu")
+        self.assertEqual(self.posts()[-1][1:], ("/nhieu/luu", b"nhom=b&nhom=c&trong=z"))
+        with self.assertRaises(ValueError):
+            web.submit(f, {"nhom": ["khong"]}, button="Lưu")
+
+    def test_tour_does_not_open_action_links(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/hanh-dong", "session=cu")
+        text, recs = web.site_map()
+        self.assertFalse([h for h in HITS if h[1].endswith("/duyet")])
+        self.assertTrue([h for h in HITS if h[1] == "/phe-duyet"])
+        self.assertEqual([r["path"] for r in recs], ["/phieu/1", "/phieu/2"])
+
+    def test_crawl_follows_the_same_table(self):
+        self.assertEqual([r["Mã"] for r in web.crawl("/hai-bang")], ["X-1", "X-2", "X-3", "X-4", "X-5"])
+
     def test_upload(self):
         open("/tmp/w/hồ sơ.txt", "w", encoding="utf-8").write("nội dung tệp")
         web.submit(web.get("/tai-len").forms[0], {"ten": "a", "tep": "/tmp/w/hồ sơ.txt"})
@@ -177,7 +256,65 @@ class ToolsTest(unittest.TestCase):
         open("/tmp/w/p.pdf", "wb").write(pdf(2))
         json.dump(["/tmp/w/p.pdf", "/tmp/w/p.pdf#9", "/tmp/w/p1.png", "/tmp/w/khong.png", {"path": "/tmp/w/p1.png", "crop": [0, 0, 500, 200]}], open("/tmp/w/i.json", "w"))
         rows = [json.loads(x) for x in self.sh("python3", "/tmp/.hx/pages.py", "/tmp/w/i.json")[0].splitlines()]
-        self.assertEqual([("error" in r) for r in rows], [False, False, True, False, True, False])
+        self.assertEqual(len(rows[0]["expect"]), 6)
+        self.assertEqual([("error" in r) for r in rows[1:]], [False, False, True, False, True, False])
+
+    def test_one_bad_page_does_not_lose_the_others(self):
+        import pages
+        with unittest.mock.patch.object(pages, "draw", side_effect=lambda j: 1 / 0 if j[1] == 2 else {"label": pages.label_of(j)}):
+            open("/tmp/w/q.pdf", "wb").write(pdf(3))
+            rows = list(pages.render(["/tmp/w/q.pdf"]))
+        self.assertEqual([r.get("error", "ok")[:4] for r in rows[1:]], ["ok", "Zero", "ok"])
+
+    def test_screen_coordinates(self):
+        """Tọa độ ngoài thang: không thao tác nào chạy. Bấm trượt: có ảnh quanh điểm bấm. Phóng to và lưới vẽ trên bản sao."""
+        import gui
+        png = sp.run(["convert", "-size", "1280x720", "xc:white", "-fill", "blue", "-draw", "rectangle 640,360 700,380", "png:-"], capture_output=True).stdout
+        did = []
+
+        class Fake:
+            name = "x"
+            shot = staticmethod(lambda: png)
+            click = staticmethod(lambda x, y, button=1, n=1: did.append((x, y)))
+
+        def go(*acts):
+            did.clear()
+            out = io.StringIO()
+            with unittest.mock.patch.object(gui, "backend", Fake), unittest.mock.patch.object(gui.time, "sleep"), contextlib.redirect_stdout(out):
+                gui.main(list(acts))
+            return [json.loads(x) for x in out.getvalue().splitlines()]
+        r = go({"type": "click", "x": 100, "y": 100}, {"type": "click", "x": 1180, "y": 360})
+        self.assertEqual(did, [])
+        self.assertIn("x=922, y=500", r[0]["log"])
+        self.assertIn("No action of this list", r[0]["log"])
+        self.assertIn("FAILED", go({"type": "click", "x": -3, "y": 5})[0]["log"])
+        r = go({"type": "click", "x": 0, "y": 0}, {"type": "click", "x": 1000, "y": 1000})
+        self.assertEqual(did, [(0, 0), (1279, 719)])
+        self.assertEqual([x.get("shot", "log")[:4] for x in r], ["log", "what", "fina"])
+        r = go({"type": "shot", "box": [500, 500, 547, 528]}, {"type": "shot", "grid": True}, {"type": "shot", "box": [5, 5, 4, 9]})
+        self.assertEqual((r[0]["w"], r[0]["h"]), (240, 80))
+        blue = sp.run(["convert", "png:-", "-resize", "1x1!", "-format", "%[pixel:p{0,0}]", "info:"], input=base64.b64decode(r[0]["b64"]), capture_output=True).stdout.decode()
+        self.assertRegex(blue, r"\(\s*[0-9.]+,\s*[0-9.]+,\s*2[0-9.]+")        # vùng phóng to đúng là ô màu xanh
+        self.assertIn("grid", r[1]["shot"])
+        self.assertIn("box must be", r[2]["log"])
+        self.assertEqual(r[-1]["shot"], "final")
+
+    def test_screen_service_that_starts_late(self):
+        import gui
+        import probe
+        n = []
+
+        class Late:
+            @staticmethod
+            def shot():
+                n.append(1)
+                if len(n) < 3:
+                    raise ConnectionRefusedError("từ chối")
+        with unittest.mock.patch.object(gui, "backend", Late), unittest.mock.patch.object(probe.time, "sleep"):
+            self.assertEqual(probe.screen({"kind": "x11"}), "")
+            self.assertEqual(len(n), 3)
+        with unittest.mock.patch.object(gui, "backend", side_effect=OSError("hỏng")), unittest.mock.patch.object(probe.time, "sleep"):
+            self.assertIn("hỏng", probe.screen({"kind": "x11"}))
 
     def test_probe_and_check(self):
         import openpyxl

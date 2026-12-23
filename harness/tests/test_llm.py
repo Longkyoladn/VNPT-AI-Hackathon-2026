@@ -1,8 +1,15 @@
 """Giữ nhịp, 429, retry, phân loại lỗi, ngân sách. Dùng gateway giả và đồng hồ giả."""
 import asyncio
+import datetime as dt
+import email.utils
 import os
+import sqlite3
+import subprocess as sp
+import sys
+import tempfile
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import openai
@@ -94,12 +101,16 @@ class LimiterTest(unittest.TestCase):
         f, lim = self.make(8)
         lim.rejected(None)
         self.assertGreater(lim.pause_until, f.t)
-        self.assertEqual(lim.rpm, 7)
+        self.assertLess(lim.pause_until - f.t, 64)
+        self.assertGreaterEqual(lim.pause_until % 60, 1)      # gửi lại ở đầu phút sau, lệch ngẫu nhiên 1-3 giây
+        self.assertLessEqual(lim.pause_until % 60, 3)
+        self.assertEqual(lim.rpm, 8)                          # một lần đơn lẻ chỉ là hết suất của phút này
         first = lim.pause_until
         lim.rejected(None)                                    # cùng một đợt: không phạt hai lần
-        self.assertEqual((lim.rpm, lim.pause_until), (7, first))
+        self.assertEqual((lim.rpm, lim.pause_until), (8, first))
         f.t = first + 1
         lim.rejected(20.0)
+        self.assertEqual(lim.rpm, 7)
         self.assertGreaterEqual(lim.pause_until - f.t, 20 + 30)
         for _ in range(20):
             f.t = lim.pause_until + 1
@@ -113,6 +124,69 @@ class LimiterTest(unittest.TestCase):
         f, lim = self.make(8)
         lim.rejected(37.0)
         self.assertGreaterEqual(lim.pause_until - f.t, 37)
+
+    def test_no_header_backs_off_longer_and_longer(self):
+        f, lim = self.make(8)
+        waits = []
+        for _ in range(6):
+            lim.rejected(None)
+            waits.append(lim.pause_until - f.t)
+            f.t = lim.pause_until
+        self.assertTrue(all(w <= 64 for w in waits[:2]))
+        self.assertTrue(all(b > 60 for b in waits[2:]))
+        self.assertLessEqual(max(waits), 60 * 4 + 4)
+
+    def test_one_request_goes_first_after_a_pause(self):
+        """Nhiều việc cùng thức dậy sau 429: gửi lần lượt, cách nhau ít nhất GAP giây."""
+        f, lim = self.make(8)
+        lim.rejected(30.0)
+        stamps = []
+
+        async def one(n):
+            await lim.acquire(n, 1e9)
+            stamps.append(f.t)
+
+        async def all_():
+            await asyncio.gather(*[one(f"t{i}") for i in range(5)])
+        asyncio.run(all_())
+        self.assertGreaterEqual(stamps[0], 1030)
+        self.assertTrue(all(b - a >= llm.Limiter.GAP - 1e-6 for a, b in zip(stamps, stamps[1:])))
+
+    def test_pace_is_raised_only_when_it_is_the_bottleneck(self):
+        f, lim = self.make(8)
+        lim.ceiling = 10
+
+        async def go(gap, minutes):
+            end = f.t + minutes * 60
+            while f.t < end:
+                await lim.acquire("t", 1e9)
+                f.t += gap
+                lim.ok()
+        asyncio.run(go(12, 20))
+        self.assertEqual(lim.rpm, 8)                          # không ai phải chờ thì giữ nguyên
+        asyncio.run(go(0.1, 2))
+        self.assertEqual(lim.rpm, 9)
+        asyncio.run(go(0.1, 30))
+        self.assertEqual(lim.rpm, 10)                         # không vượt trần
+        lim.rejected(None)
+        self.assertEqual((lim.rpm, lim.hold), (9, 2 * llm.Limiter.CLEAN))
+
+    def test_cancelled_waiter_leaves_the_queue(self):
+        lim = llm.Limiter(1)
+
+        async def go():
+            await lim.acquire("a", time.monotonic() + 100)
+            t = asyncio.create_task(lim.acquire("b", time.monotonic() + 100))
+            await asyncio.sleep(0.05)
+            t.cancel()
+            await asyncio.gather(t, return_exceptions=True)
+            self.assertEqual(lim.queue, [])
+        asyncio.run(go())
+
+    def test_retry_after_as_a_date(self):
+        when = email.utils.format_datetime(dt.datetime.now(dt.timezone.utc) + dt.timedelta(seconds=40))
+        self.assertAlmostEqual(llm.retry_after({"retry-after": when}), 40, delta=2)
+        self.assertEqual((llm.retry_after({"retry-after": "7"}), llm.retry_after({}), llm.retry_after({"retry-after": "soon"})), (7.0, None, None))
 
     def test_circuit_breaker(self):
         f, lim = self.make(8)
@@ -173,10 +247,47 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(len(self.gw.bodies), llm.LLM.MAX_429)
 
     def test_503_surfaces_as_internal_server_error_after_retries(self):
-        with self.assertRaises(openai.InternalServerError) as e:
+        with mock.patch.object(llm.Limiter, "failed", lambda s: None), self.assertRaises(openai.InternalServerError) as e:
             self.call([error(503)])
         self.assertEqual(type(e.exception).__name__, "InternalServerError")
-        self.assertEqual(len(self.gw.bodies), llm.LLM.MAX_OTHER)
+        self.assertEqual(len(self.gw.bodies), llm.LLM.MAX_DOWN)
+
+    def test_gateway_down_for_a_while_then_back(self):
+        with mock.patch.object(llm.Limiter, "failed", lambda s: None):
+            r = self.call([error(503), "drop", "drop", error(502), "drop", error(504), reply("sống lại")])
+        self.assertEqual(r.choices[0].message.content, "sống lại")
+        self.assertIsNone(self.c.pending)
+
+    def test_out_of_quota_is_not_hammered(self):
+        with self.assertRaises(openai.RateLimitError):
+            self.call([error(429, "You exceeded your current quota, please check your plan")])
+        self.assertEqual(len(self.gw.bodies), 2)
+
+    def test_429_does_not_use_up_the_tries_of_a_short_call(self):
+        r = self.call([error(429), error(429), error(429), reply("a")], attempts=2, timeout_tries=1)
+        self.assertEqual(r.choices[0].message.content, "a")
+
+    def test_hang_cuts_follow_the_number_of_hangs_not_of_429(self):
+        seen, real = [], asyncio.wait_for
+        with mock.patch.object(llm.asyncio, "wait_for", lambda c, t: seen.append(round(t - 3)) or real(c, t)):
+            r = self.call([error(429), ("slow", 6.4, reply("x")), error(429), reply("a")], hang_cuts=(6, 9, 20))
+        self.assertEqual(r.choices[0].message.content, "a")
+        self.assertEqual(seen, [6, 6, 9, 9])
+        self.assertEqual([x["status"] for x in self.rows], [429, None, 429, 200])
+
+    def test_cancelled_request_is_counted(self):
+        self.gw, self.rows = Gateway([("slow", 3, reply("x"))]), []
+
+        async def go():
+            c = llm.LLM(self.gw.url, "k", "t", self.rows.append)
+            t = asyncio.create_task(c.chat("v-pro", MSG, deadline=time.monotonic() + 30))
+            await asyncio.sleep(0.6)
+            t.cancel()
+            await asyncio.gather(t, return_exceptions=True)
+            await c.close()
+        asyncio.run(go())
+        self.assertEqual((self.rows[0]["error"], llm.budget().held), ("Cancelled", 0))
+        self.assertGreater(llm.budget().used, 0)
 
     def test_500_only_two_tries(self):
         with self.assertRaises(openai.InternalServerError):
@@ -184,13 +295,13 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(len(self.gw.bodies), 2)
 
     def test_dropped_connection_has_the_exact_retryable_name(self):
-        with self.assertRaises(openai.APIConnectionError) as e:
+        with mock.patch.object(llm.Limiter, "failed", lambda s: None), self.assertRaises(openai.APIConnectionError) as e:
             self.call(["drop"])
         self.assertEqual(type(e.exception).__name__, "APIConnectionError")
 
     def test_slow_gateway_is_not_reported_as_api_timeout_error(self):
         with self.assertRaises(openai.APIConnectionError) as e:
-            self.call([("slow", 6.5, reply("x"))], timeout_cap=5, attempts=1)
+            self.call([("slow", 6.5, reply("x"))], hang_cuts=(5,), attempts=1)
         self.assertEqual(type(e.exception).__name__, "APIConnectionError")
 
     def test_harness_deadline_is_out_of_time_not_gateway_error(self):
@@ -226,6 +337,87 @@ class ChatTest(unittest.TestCase):
             self.call([reply("a")], max_tokens=4096)
         self.assertEqual(len(self.gw.bodies), 0)
         self.assertEqual(llm.budget().held, 0)
+
+
+RACER = """
+import sys
+from bengbeng import llm
+b, n = llm.Ledger(sys.argv[1], int(sys.argv[2])), 0
+print("ready", flush=True); sys.stdin.readline()
+for _ in range(60):
+    try:
+        t = b.hold(1000, sys.argv[3])
+    except llm.BudgetStop:
+        break
+    n += 1
+    if sys.argv[3] == "die" and n == 3:
+        import os; os._exit(9)
+    b.settle(t, 700, 0)
+print(n)
+"""
+
+
+class LedgerTest(unittest.TestCase):
+    def setUp(self):
+        self.d = tempfile.TemporaryDirectory()
+        self.path = str(Path(self.d.name) / "so.sqlite")
+
+    def tearDown(self):
+        self.d.cleanup()
+
+    def spawn(self, cap, name):
+        return sp.Popen([sys.executable, "-c", RACER, self.path, str(cap), name], stdin=sp.PIPE, stdout=sp.PIPE, text=True, cwd=Path(__file__).parent.parent)
+
+    def go(self, ps):
+        for p in ps:
+            p.stdout.readline()
+        for p in ps:
+            p.stdin.write("\n")
+            p.stdin.flush()
+        return [p.communicate(timeout=60)[0].strip() for p in ps]
+
+    def test_two_processes_race_for_the_last_tokens(self):
+        llm.Ledger(self.path, 0)
+        got = self.go([self.spawn(20_000, "a"), self.spawn(20_000, "b")])
+        c, u, h = llm.Ledger(self.path, 0).totals()
+        self.assertEqual((c, u, h), (700 * sum(map(int, got)), 0, 0))
+        self.assertLessEqual(c, 20_000)
+        self.assertGreater(c, 20_000 - 1000 - 700)
+
+    def test_crash_before_usage_keeps_the_hold_forever(self):
+        llm.Ledger(self.path, 0)
+        self.go([self.spawn(100_000, "die")])
+        b = llm.Ledger(self.path, 3000)                       # tiến trình mới mở lại cùng sổ
+        self.assertEqual(b.totals(), (1400, 0, 1000))
+        t = b.hold(600)
+        with self.assertRaises(llm.BudgetStop):
+            b.hold(1)
+        b.settle(t, 100, 50)
+        self.assertEqual(b.totals(), (1500, 50, 1000))
+
+    def test_unwritable_ledger_sends_nothing(self):
+        b = llm.Ledger(self.path, 0)
+        with mock.patch.object(sqlite3, "connect", side_effect=sqlite3.OperationalError("disk full")), self.assertRaises(llm.BudgetStop):
+            b.hold(10)
+
+    def test_every_call_goes_through_the_ledger(self):
+        with mock.patch.dict(os.environ, {"VNPTAI_MODELS": "mock/v-pro", "HARNESS_LEDGER": self.path, "HARNESS_TOKEN_CAP": "100000"}), \
+                mock.patch.object(llm.LLM, "_backoff", staticmethod(lambda n, d: asyncio.sleep(0))), mock.patch.object(llm.Limiter, "rejected", lambda s, r: None):
+            llm._limiter, llm._budget = llm.Limiter(1000, window=1), None
+            llm._limiter.GAP = 0
+            gw, rows = Gateway([error(429), "drop", reply("a", prompt=300, completion=40)]), []
+
+            async def go():
+                c = llm.LLM(gw.url, "k", "t", rows.append)
+                await c.chat("v-pro", MSG, deadline=time.monotonic() + 30)
+                await c.close()
+            try:
+                asyncio.run(go())
+                self.assertEqual(llm.budget().totals(), (340, sum(r.get("unverified_tokens") or 0 for r in rows), 0))
+                self.assertEqual(llm.budget().used, sum(llm.budget().totals()))
+            finally:
+                gw.close()
+                llm._limiter = llm._budget = None
 
 
 if __name__ == "__main__":

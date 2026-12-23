@@ -46,9 +46,20 @@ def expand(items):
     return out
 
 
+def label_of(job):
+    return job[0] + (f"#{job[1]}" if job[1] else "")
+
+
 def one(job):
+    try:
+        return draw(job)
+    except Exception as e:                                                   # một trang hỏng không được kéo theo cả lô
+        return {"label": label_of(job), "error": f"{type(e).__name__}: {e}"[:200]}
+
+
+def draw(job):
     path, page, crop, err = job
-    label = path + (f"#{page}" if page else "")
+    label = label_of(job)
     if err:
         return {"label": label, "error": err}
     with tempfile.TemporaryDirectory() as t:
@@ -81,10 +92,13 @@ def one(job):
 
 
 def render(items):
+    """Trả từng trang ngay khi xong, để hết giờ giữa chừng vẫn giữ được các trang đã dựng."""
+    jobs = expand(items)
+    yield {"expect": [label_of(j) for j in jobs]}
     with cf.ThreadPoolExecutor(8) as ex:
-        return list(ex.map(one, expand(items)))
+        yield from ex.map(one, jobs)
 
 
 if __name__ == "__main__":
     for r in render(json.load(open(sys.argv[1], encoding="utf-8"))):
-        print(json.dumps(r))
+        print(json.dumps(r), flush=True)

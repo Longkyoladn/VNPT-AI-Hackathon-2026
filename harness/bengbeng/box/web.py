@@ -156,11 +156,13 @@ class Form:
         self.method = n.attrs.get("method", "get").lower()
         self.action = urllib.parse.urljoin(url, n.attrs.get("action") or url)
         self.enctype = n.attrs.get("enctype", "")
-        self.fields, self.options, self.buttons, self.uploads = {}, {}, [], []
+        self.fields, self.options, self.buttons, self.uploads, self.targets = {}, {}, [], [], {}
         for x in n.find("input", "select", "textarea", "button"):
             name, ty = x.attrs.get("name"), x.attrs.get("type", "submit" if x.tag == "button" else "text")
             if x.tag == "button" or ty in ("submit", "image"):
                 if ty not in ("reset", "button"):
+                    if x.attrs.get("formaction") or x.attrs.get("formmethod"):       # nút có địa chỉ gửi riêng
+                        self.targets[len(self.buttons)] = (urllib.parse.urljoin(url, x.attrs.get("formaction") or self.action), x.attrs.get("formmethod", self.method).lower())
                     self.buttons.append((name, x.attrs.get("value", ""), _tidy("".join(_render(k, False) for k in x.kids)) if x.tag == "button" else x.attrs.get("value", "")))
                 continue
             if not name or "disabled" in x.attrs:
@@ -169,6 +171,11 @@ class Form:
                 self.uploads.append(name)
             if x.tag == "select":
                 self.options[name] = [(o.attrs.get("value", _plain(o)), _plain(o)) for o in x.find("option")]
+                if "multiple" in x.attrs:                                    # giữ mọi lựa chọn đang có, như trình duyệt; không chọn gì thì không gửi trường này
+                    for o in x.find("option"):
+                        if "selected" in o.attrs:
+                            self._add(name, o.attrs.get("value", _plain(o)))
+                    continue
             if ty in ("checkbox", "radio"):
                 self.options.setdefault(name, []).append((_value(x), ""))
                 if "checked" in x.attrs:
@@ -192,8 +199,8 @@ class Form:
 
 
 class Page:
-    def __init__(self, status, url, ctype, body):
-        self.status, self.url, self.ctype, self.body = status, url, ctype, body
+    def __init__(self, status, url, ctype, body, reason=""):
+        self.status, self.url, self.ctype, self.body, self.reason = status, url, ctype, body, reason
         self.json, self.root = None, Node("root")
         self.html = body.decode("utf-8", "replace") if not re.search(r"pdf|image|octet|zip", ctype) else ""
         if "json" in ctype:
@@ -264,12 +271,13 @@ class Page:
                     d[k if k not in d else f"{k}_{i}"] = _cell(c)
                 a = [x.attrs["href"] for x in r.find("a") if x.attrs.get("href")]
                 if a:
-                    d["_href"] = a[0]
+                    d["_href"] = next((h for h in a if not _acts(h)), a[0])
                 res.append(d)
             out.append(res)
         return out
 
 
+ACTION = re.compile(r"/(approve|reject|delete|remove|cancel|confirm|send|lock|unlock|close|duyet|phe-duyet|tu-choi|xoa|huy|khoa|mo-khoa|gui|xac-nhan|dong)/?([?#]|$)|[?&](action|do|thao_tac|hanh_dong)=", re.I)       # link làm thay đổi dữ liệu
 FILE = re.compile(r"\.(pdf|docx?|xlsx?|csv|txt|png|jpe?g|webp|gif|tiff?|zip|xml|eml)(\?|$)|/(files?|attachments?|tep|dinh-kem|download|tai-ve)/[^/]+", re.I)
 
 
@@ -285,8 +293,17 @@ def _keep(headers):
 class _Redirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         _keep(headers)
-        r = super().redirect_request(req, fp, code, msg, headers, newurl)
-        if r is not None and _S["cookie"] and urllib.parse.urlsplit(newurl).netloc == urllib.parse.urlsplit(_S["base"]).netloc:
+        a, b = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if req.get_method() != "GET" and code in (307, 308):                 # máy chủ bảo gửi lại nguyên lệnh ghi ở địa chỉ khác: chỉ theo trong cùng máy chủ
+            if (a.scheme, a.netloc) != (b.scheme, b.netloc):
+                raise urllib.error.HTTPError(req.full_url, code, f"write NOT delivered: the server redirects it to another host ({newurl}); not followed", headers, fp)
+            h = {k: v for k, v in req.header_items() if k.lower() not in ("host", "content-length", "cookie")}
+            r = urllib.request.Request(newurl, data=req.data, method=req.get_method(), headers=h, origin_req_host=req.origin_req_host, unverifiable=True)
+        else:
+            r = super().redirect_request(req, fp, code, msg, headers, newurl)
+            if r is not None:
+                r.remove_header("Cookie")
+        if r is not None and _S["cookie"] and b.netloc == urllib.parse.urlsplit(_S["base"]).netloc:
             r.add_header("Cookie", _S["cookie"])
         return r
 
@@ -301,7 +318,7 @@ def _open(req, timeout=30):
             _keep(r.headers)
             return Page(r.status, r.url, r.headers.get("content-type", ""), r.read())
         except urllib.error.HTTPError as e:
-            return Page(e.code, e.url, e.headers.get("content-type", ""), e.read())
+            return Page(e.code, e.url, e.headers.get("content-type", ""), e.read(), str(e.reason or ""))
         except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError):
             if req.get_method() != "GET" or i == 2:                       # không tự gửi lại lệnh ghi
                 raise
@@ -345,15 +362,39 @@ def _ledger():
         return []
 
 
-def _write(url, data, ctype, shown, again):
-    if not again and any(w["url"] == url and w["data"] == shown and w["status"] < 400 for w in _ledger()):
-        raise RuntimeError("This exact write was already accepted once. Read the current state first; pass again=True only if a second identical write is intended.")
-    p = _open(urllib.request.Request(url, data=data, method="POST", headers=_headers(url, {"Content-Type": ctype, "Referer": url})))
-    msg = p.text if p.json is not None else " ".join(_plain(n) for n in p.root.walk() if re.search(r"loi|error|alert|thong-bao|flash|toast|msg", n.attrs.get("class", "") + n.attrs.get("role", "")))
+_said = [None]
+
+
+def _log(url, shown, status, msg):
     with open(LEDGER, "a", encoding="utf-8") as f:
-        f.write(json.dumps({"url": url, "data": shown, "status": p.status, "msg": msg[:300]}, ensure_ascii=False) + "\n")
-    if p.status >= 400:
-        print(f"!! WRITE REJECTED: HTTP {p.status} {_tidy(p.text)[:400]}")
+        f.write(json.dumps({"url": url, "data": shown, "status": status, "msg": msg}, ensure_ascii=False) + "\n")
+
+
+def _write(url, data, ctype, shown, again):
+    """Gửi một lệnh ghi đúng một lần. HTTP 200 chưa chứng tỏ dữ liệu đã đổi, nên câu trả lời của trang được in ra (stderr, để không lẫn vào tệp kết quả)."""
+    old = [] if again else [w for w in _ledger() if w["url"] == url and w["data"] == shown and (w["status"] is None or w["status"] < 300)]
+    if old and old[-1]["status"] is None:
+        raise RuntimeError("This exact write was sent before but its answer was lost, so it may have been applied. Read the current state; pass again=True only if the change is not there.")
+    if old:
+        raise RuntimeError("This exact write was already accepted once. Read the current state first; pass again=True only if a second identical write is intended."
+                           + (f" The answer then was: {old[-1]['msg'][:200]}" if old[-1].get("msg") else ""))
+    try:
+        p = _open(urllib.request.Request(url, data=data, method="POST", headers=_headers(url, {"Content-Type": ctype, "Referer": url})))
+    except Exception as e:
+        if not isinstance(getattr(e, "reason", e), ConnectionRefusedError):      # bị từ chối kết nối thì chắc chắn chưa gửi được gì
+            _log(url, shown, None, f"answer lost: {type(e).__name__}")
+            print("!! WRITE OUTCOME UNKNOWN: no answer came back. Read the current state before sending it again.", file=sys.stderr)
+        raise
+    msg = p.text if p.json is not None else " ".join(_plain(n) for n in p.root.walk() if re.search(r"loi|error|alert|thong-bao|flash|toast|msg", n.attrs.get("class", "") + n.attrs.get("role", "")))
+    msg = (_tidy(msg) or _tidy(p.main))[:300]
+    _log(url, shown, p.status, msg)
+    if p.status >= 300:
+        print(f"!! WRITE REJECTED: HTTP {p.status} {(p.reason if p.status < 400 else '') or _tidy(p.text)[:400]}")
+    else:
+        kind = (p.status, re.sub(r"\d+", "#", msg))
+        if kind != _said[-1]:                                                    # vòng lặp nhiều lệnh: chỉ in khi câu trả lời đổi dạng
+            _said.append(kind)
+            print(f"[write answered HTTP {p.status}: {msg}]".replace("\n", " / "), file=sys.stderr)
     return p
 
 
@@ -364,27 +405,31 @@ def submit(form, data=None, button=None, again=False, dry=False, **kw):
     for k, v in changes.items():
         if k not in f and k not in form.options:
             raise ValueError(f"no field {k!r} in form; fields: {list(f)[:60]}, options: {list(form.options)[:20]}")
-        if k in form.options and not isinstance(v, list):
-            vals = [a for a, _ in form.options[k]]
-            if str(v) not in vals:
-                hit = [a for a, l in form.options[k] if l == str(v)]
-                if not hit:
-                    raise ValueError(f"{v!r} is not an option of {k!r}: {form.options[k]}")
-                v = hit[0]
+        if k in form.options:
+            vals, many, picked = [a for a, _ in form.options[k]], isinstance(v, (list, tuple)), []
+            for x in v if many else [v]:
+                if str(x) not in vals:
+                    hit = [a for a, l in form.options[k] if l == str(x)]
+                    if not hit:
+                        raise ValueError(f"{x!r} is not an option of {k!r}: {form.options[k]}")
+                    x = hit[0]
+                picked.append(x)
+            v = picked if many else picked[0]
         f[k] = v
     b = [x for x in form.buttons if button is not None and button in (x[2], x[1], x[0])]
     if button is not None and not b:
         raise ValueError(f"no button {button!r}; buttons: {form.buttons}")
-    if button is None and len({x[:2] for x in form.buttons if x[0]}) > 1:
+    if button is None and (len({x[:2] for x in form.buttons if x[0]}) > 1 or form.targets and len(form.buttons) > 1):
         raise ValueError(f"form has several submit buttons, pass button=...: {form.buttons}")
     b = b or form.buttons[:1]
     if b and b[0][0]:
         f[b[0][0]] = b[0][1]
+    action, method = form.targets.get(form.buttons.index(b[0]), (form.action, form.method)) if b else (form.action, form.method)
     pairs = [(k, str(x)) for k, v in f.items() for x in (v if isinstance(v, list) else [v])]
     if dry:
-        return {"method": form.method, "url": form.action, "fields": pairs}
-    if form.method == "get":
-        return get(form.action.split("?")[0] + "?" + urllib.parse.urlencode(pairs))
+        return {"method": method, "url": action, "fields": pairs}
+    if method == "get":
+        return get(action.split("?")[0] + "?" + urllib.parse.urlencode(pairs))
     shown = {k: v for k, v in f.items() if k in changes or len(f) <= 25}
     if "multipart" in form.enctype:
         bd, body = "----b7f3c1", b""
@@ -394,8 +439,8 @@ def submit(form, data=None, button=None, again=False, dry=False, **kw):
                 head += f'; filename="{os.path.basename(v)}"\r\nContent-Type: application/octet-stream'
                 data = open(v, "rb").read() if v else b""
             body += head.encode() + b"\r\n\r\n" + data + b"\r\n"
-        return _write(form.action, body + f"--{bd}--\r\n".encode(), f"multipart/form-data; boundary={bd}", shown, again)
-    return _write(form.action, urllib.parse.urlencode(pairs).encode(), "application/x-www-form-urlencoded", shown, again)
+        return _write(action, body + f"--{bd}--\r\n".encode(), f"multipart/form-data; boundary={bd}", shown, again)
+    return _write(action, urllib.parse.urlencode(pairs).encode(), "application/x-www-form-urlencoded", shown, again)
 
 
 def post_json(path, obj, again=False):
@@ -425,7 +470,7 @@ def crawl(path, limit=200):
     base = urllib.parse.urlsplit(p.url)
     q0 = dict(urllib.parse.parse_qsl(base.query))
     todo, done, rows = [(1, p.url)], set(), []
-    keys = set()
+    keys, head = set(), None
     pages = {p.url: p}
     while todo and len(done) < limit:
         todo.sort()
@@ -434,7 +479,8 @@ def crawl(path, limit=200):
             continue
         done.add(num)
         pg = pages.get(u) or get(u)
-        t = max(pg.tables, key=len, default=[])
+        t = next((x for x in pg.tables if x and head and set(x[0]) - {"_href"} == head), None) or max(pg.tables, key=len, default=[])      # trang cuối ít dòng: đừng lấy nhầm bảng khác
+        head = head or (set(t[0]) - {"_href"} if t else None)
         for r in t:
             k = json.dumps(r, sort_keys=True, ensure_ascii=False)
             if k not in keys or "_href" not in r:
@@ -517,8 +563,13 @@ def _show(recs, cap):
     return out
 
 
+def _acts(u):
+    """Link làm thay đổi một bản ghi cụ thể ("/don/5/duyet"); trang liệt kê tên giống thế ("/phe-duyet") thì không phải."""
+    return bool(ACTION.search(u)) and bool(re.search(r"\d|[?&]\w+=", u.split("//")[-1].partition("/")[2]))
+
+
 def _is_nav(u):
-    return not re.search(r"logout|dang-xuat|thoat|xoa|delete|huy|/files?/", u, re.I) and not FILE.search(u)
+    return not re.search(r"logout|dang-xuat|thoat|xoa|delete|huy|/files?/", u, re.I) and not FILE.search(u) and not _acts(u)
 
 
 def site_map(cap=5500, detail_cap=9000):

@@ -27,6 +27,7 @@ class Box:
         self.card = card or {"card": "khảo sát", "scans": [], "gui": "", "web": False}
         self.check = check or {"bad": [], "files": ["/app/output/a.json"], "show": ["/app/output/a.json (2b)\n{}"], "writes": []}
         self.bash, self.scripts = bash or (lambda s: ("ok", 0)), []
+        self.screen = lambda s: json.dumps({"shot": "final", "w": 1280, "h": 720, "b64": "QUJD"})
 
     async def upload_file(self, src, dst):
         assert Path(src).is_file()
@@ -48,7 +49,9 @@ class Box:
             return json.dumps(self.card, ensure_ascii=False), 0
         if "pages.py" in s:
             items = json.loads(base64.b64decode(re.match(r"echo (\S+)", s)[1]))
-            return "\n".join(json.dumps({"label": str(i), "w": 1000, "h": 1200, "b64": "QUJD"}) for i in items), 0
+            return "\n".join([json.dumps({"expect": [str(i) for i in items]})] + [json.dumps({"label": str(i), "w": 1000, "h": 1200, "b64": "QUJD"}) for i in items if "ket" not in str(i)]), 0
+        if "gui.py" in s:
+            return self.screen(s), 0
         return self.bash(s)
 
 
@@ -85,7 +88,7 @@ class Base(unittest.TestCase):
         logs = Path(self.tmp.name) / name
         a = agent.HarnessAgent.__new__(agent.HarnessAgent)
         a.logger = __import__("logging").getLogger("t")
-        a.logs_dir, a.main_model, a.think, a.read_model, a.save_images = logs, "v-pro", "medium", "v-pro", False
+        a.logs_dir, a.main_model, a.think, a.gui_think, a.read_model, a.read_fallback, a.save_images = logs, "v-pro", "medium", "", "v-pro", "", False
         logs.mkdir()
         ctx = types.SimpleNamespace(n_input_tokens=0, n_output_tokens=0, metadata={})
         conn = types.SimpleNamespace(resolved_base_url=gw.url, api_key=KEY)
@@ -153,6 +156,95 @@ class LoopTest(Base):
         self.assertEqual(r.ctx.metadata["reviewed"], 3)
         self.assertEqual(r.ctx.metadata["outcome"], "finished")
 
+    def test_finish_runs_last_and_only_once_per_reply(self):
+        box = Box()
+        r = self.run_one([reply("", [FINISH, ("bash", {"command": "ghi nốt"}), FINISH])], box)
+        self.assertIn("ghi nốt", box.scripts)
+        self.assertLess(box.scripts.index("ghi nốt"), next(i for i, s in enumerate(box.scripts) if "probe.py check" in s))
+        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["reviewed"], len(self.gw.bodies)), ("finished", 1, 2))
+
+    def test_failed_screen_action_beside_finish_is_noticed(self):
+        """Kết quả của `gui` là danh sách có ảnh; lỗi nằm trong phần chữ."""
+        box, n = Box(card={"card": "x", "scans": [], "gui": "http", "web": False}), []
+
+        def screen(s):
+            n.append(s)
+            rows = [{"log": "action 1 (click) FAILED: HTTP 500; remaining actions skipped"}] if len(n) == 2 else []
+            return "\n".join(json.dumps(x) for x in [*rows, {"shot": "final", "w": 1280, "h": 720, "b64": "QUJD"}])
+        box.screen = screen
+        r = self.run_one([reply("", [("gui", {"actions": [{"type": "click", "x": 1, "y": 1}]}), FINISH]), reply("", [FINISH])], box)
+        self.assertEqual(r.ctx.metadata["reviewed"], 2)
+        self.assertIn("A command sent together with this finish call failed", r.raw)
+
+    def test_broken_final_check_is_said_and_still_audited(self):
+        box = Box()
+        box.check = None
+        real = box.answer
+        box.answer = lambda s: ("Traceback", 1) if "probe.py check" in s else real(s)
+        r = self.run_one([reply("", [FINISH])], box)
+        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"]), ("finished", "ok"))
+        self.assertIn("could not read the final state", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
+        self.assertNotIn("MISSING", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
+
+    def test_unclear_examiner_causes_one_self_review_and_no_doubts(self):
+        r = self.run_one([reply("", [FINISH])], verdict="Không đủ dữ liệu để kết luận.")
+        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"], r.ctx.metadata["reviewed"]), ("finished", "unclear", 2))
+        said = self.gw.bodies[2]["messages"][-1]["content"]
+        self.assertIn("not a finding", said)
+        self.assertNotIn("reports the points below", said)
+
+    def test_prose_error_is_not_read_as_clean(self):
+        for v in ("Sai số tiền.", "Đã ghi trùng hai lần."):
+            with self.subTest(v):
+                self.tearDown(), self.setUp()
+                r = self.run_one([reply("", [FINISH])], verdict=v)
+                self.assertEqual((r.ctx.metadata["audit"], r.ctx.metadata["reviewed"]), ("doubts", 2))
+
+    def test_cut_examiner_keeps_complete_points_only(self):
+        r = self.run_one([reply("", [FINISH])], verdict=reply("- KH-1: is 5, should be 6\n- KH-2: is", finish="length"))
+        said = self.gw.bodies[2]["messages"][-1]["content"]
+        self.assertEqual(r.ctx.metadata["audit"], "doubts")
+        self.assertIn("KH-1: is 5", said)
+        self.assertNotIn("KH-2", said)
+
+    def test_same_mechanical_note_does_not_ask_for_finish_four_times(self):
+        r = self.run_one([reply("", [FINISH])], Box(check={"bad": ["ADDED /app/files/x"], "files": ["/app/output/a.json"], "show": [], "writes": []}))
+        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"], r.ctx.metadata["reviewed"]), ("finished", "ok", 2))
+
+    def test_zero_web_writes_are_reported(self):
+        self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [], "gui": "", "web": True}))
+        self.assertIn("Web writes sent through the `web` module: none", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
+
+    def test_line_separator_inside_json_survives(self):
+        r = self.run_one([reply("", [FINISH])], Box(card={"card": "trước\u2028sau", "scans": [], "gui": "", "web": False}))
+        self.assertIn("trước", r.raw)
+        self.assertNotIn("survey failed", r.raw)
+
+    def test_heavy_install_is_refused_before_anything_runs(self):
+        box = Box()
+        self.run_one([reply("", [("bash", {"command": "echo a; pip install easyocr"})]), reply("", [FINISH])], box)
+        self.assertFalse([s for s in box.scripts if "easyocr" in s])
+        self.assertIn("read_pages", self.gw.bodies[1]["messages"][-1]["content"])
+
+    def test_x11_command_that_touches_the_screen_returns_the_picture(self):
+        box = Box(card={"card": "x", "scans": [], "gui": "x11", "web": False})
+        shots = iter(["QUJD", "QUJD", "WFla", "WFla", "WFla"])
+        box.screen = lambda s: json.dumps({"shot": "final", "w": 1280, "h": 720, "b64": next(shots)})
+        self.run_one([reply("", [("bash", {"command": "xdotool click 1"})]), reply("", [("bash", {"command": "xdotool key a"})]), reply("", [("bash", {"command": "ls"})]), reply("", [FINISH])], box)
+        kinds = [type(b["messages"][-1]["content"]).__name__ for b in self.gw.bodies[1:4]]
+        self.assertEqual(kinds, ["str", "list", "str"])       # màn hình không đổi thì không gửi lại ảnh cũ
+
+    def test_warnings_come_once_each(self):
+        with mock.patch.object(agent, "WRAP_UP", 0.0), mock.patch.object(agent, "LAST_CALL", 1.2):
+            r = self.run_one([reply("", [("bash", {"command": "a"})]), reply("", [("bash", {"command": "b"})]), reply("", [("bash", {"command": "c"})]), reply("", [("bash", {"command": "d"})]), reply("", [FINISH])],
+                             Box(bash=lambda s: (self.nap(0.7), 0)))
+        self.assertEqual((r.raw.count("Time is limited: about"), r.raw.count("LAST TURNS")), (1, 1))
+
+    @staticmethod
+    async def nap(s):
+        await asyncio.sleep(s)
+        return "ok"
+
     def test_doubts_go_back_to_the_model_once(self):
         r = self.run_one([reply("", [FINISH]), reply("", [("bash", {"command": "tính lại"})]), reply("", [FINISH])], verdict="- KH-1: is 5, should be 6, because Điều 2")
         self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"], r.ctx.metadata["reviewed"]), ("finished", "doubts", 2))
@@ -217,6 +309,45 @@ class FailureTest(Base):
         r = self.run_one([reply("", [FINISH])])
         self.assertEqual(type(r.err).__name__, "BudgetStop")
         self.assertEqual(self.gw.bodies, [])
+
+    def test_gateway_error_after_review_keeps_the_result(self):
+        with mock.patch.object(llm.Limiter, "rejected", lambda s, r: None):
+            r = self.run_one([reply("", [FINISH]), error(429)], verdict="- a: is 1, should be 2, because x")
+        self.assertIsNone(r.err)
+        self.assertEqual(r.ctx.metadata["outcome"], "gateway:RateLimitError")
+
+    def test_empty_replies_do_not_crash_a_good_run(self):
+        r = self.run_one([reply("", [("bash", {"command": "a"})])] + [reply("") | {"choices": []}] * 5 + [reply("", [FINISH])])
+        self.assertIsNone(r.err)
+        self.assertEqual(r.ctx.metadata["outcome"], "finished")
+
+    def test_page_that_was_never_rendered_is_reported(self):
+        def f(body):
+            return reply("", [FINISH]) if body.get("tools") else reply("=== [1]\nđọc được")
+        r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png", "/app/files/ket.png"], "gui": "", "web": False}))
+        self.assertIn("NOT READ: /app/files/ket.png", r.raw)
+        self.assertIn("đọc được", r.raw)
+
+    def test_hanging_batch_is_split_and_good_pages_are_not_read_twice(self):
+        """Lô treo thì chia đôi; phần đã đọc xong không gửi lại; model đọc không bị đổi."""
+        seen = []
+
+        async def chat(self_, model, msgs, **kw):
+            if kw.get("role") != "reader":
+                return await real(self_, model, msgs, **kw)
+            names = [p["text"] for p in msgs[1]["content"] if p["type"] == "text"][:-1]
+            seen.append((model, len(names), kw["hang_cuts"], kw["timeout_tries"]))
+            if len(names) > 2:
+                raise openai.APIConnectionError(message="APITimeoutError: x", request=llm.httpx.Request("POST", "http://x"))
+            return types.SimpleNamespace(id="r", usage=None, model="m", choices=[types.SimpleNamespace(finish_reason="stop", message=types.SimpleNamespace(content="\n".join(f"=== [{i + 1}]\nchữ" for i in range(len(names))), reasoning_content=None, tool_calls=None))])
+        real = llm.LLM.chat
+        with mock.patch.object(llm.LLM, "chat", chat):
+            r = self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [f"/app/files/{i}.png" for i in range(7)], "gui": "", "web": False}))
+        self.assertIsNone(r.err)
+        self.assertNotIn("NOT READ:", r.raw)
+        self.assertEqual({m for m, *_ in seen}, {"v-pro"})
+        self.assertEqual(sum(n for _, n, *_ in seen if n <= 2), 7, seen)
+        self.assertTrue(all(c[0] >= 40 for _, _, c, _ in seen))
 
     def test_reader_failure_keeps_other_pages(self):
         def read(body):

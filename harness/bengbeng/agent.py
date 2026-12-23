@@ -17,7 +17,7 @@ import openai
 from harbor.agents.base import AgentCapabilities, BaseAgent
 from harbor.agents.terminus_2.terminus_2 import Terminus2
 
-from . import __version__, prompts
+from . import __version__, guard, prompts, verdict
 from .llm import LLM, BudgetStop, ContextOverflow, EmptyReply, OutOfTime, budget, estimate_tokens
 from .trajectory import Trajectory
 
@@ -25,6 +25,9 @@ LIMIT = 600.0            # giới hạn của BTC cho mỗi lượt
 STOP = 574.0             # sau mốc này không gọi model nữa
 READ_UNTIL = 300.0       # việc đọc trước các trang scan phải dừng ở mốc này, chừa thời gian cho phần làm bài
 AUDIT_UNTIL = 430.0      # quá mốc này không gọi người soát độc lập nữa, chỉ kiểm tra bằng mã rồi để model tự soát
+AUDIT_AGAIN = 360.0      # mốc tương ứng khi lần báo xong trước chưa được soát (còn lỗi cơ học, hoặc lần soát hỏng vì gateway)
+WRAP_UP = 390.0          # từ đây nhắc model thôi khám phá, làm nốt việc bắt buộc
+LAST_CALL = 510.0        # từ đây chỉ còn chỗ cho một, hai lượt: lưu kết quả tốt nhất đang có rồi kết thúc
 AUDIT_THINK = "low"      # đo trên các lượt đã chấm: mức medium hay tính nhẩm lại mọi dòng rồi bị cắt trước khi kết luận
 GATEWAY_DOWN = 60.0      # lỗi gateway kéo dài từng này giây ngay trước khi dừng thì lượt được coi là hỏng vì gateway
 BOX = "/tmp/.hx"
@@ -42,10 +45,12 @@ class HarnessAgent(BaseAgent):
     MODEL_CONNECTION = Terminus2.MODEL_CONNECTION
     capabilities = AgentCapabilities(base_url=True, atif=True)
 
-    def __init__(self, logs_dir: Path, model_name: str | None = None, *, main_model: str = "v-pro", think: str = "medium",
-                 read_model: str = "v-pro", save_images: bool = False, **kw):
+    def __init__(self, logs_dir: Path, model_name: str | None = None, *, main_model: str = "v-pro", think: str = "medium", gui_think: str = "",
+                 read_model: str = "v-pro", read_fallback: str = "", save_images: bool = False, **kw):
+        """`gui_think`: mức suy luận cho các bước màn hình sau bước đầu, bỏ trống là dùng `think`. `read_fallback`: model đọc lại trang mà
+        `read_model` đọc hỏng nhiều lần, bỏ trống là không đổi model."""
         super().__init__(logs_dir, model_name, **kw)
-        self.main_model, self.think, self.read_model = main_model, think, read_model
+        self.main_model, self.think, self.gui_think, self.read_model, self.read_fallback = main_model, think, gui_think, read_model, read_fallback
         self.save_images = str(save_images).lower() in ("1", "true", "yes")
 
     @staticmethod
@@ -99,10 +104,15 @@ class Run:
         self.gui = ""
         self.reviewed = 0
         self.card = ""
-        self.audited = ""                                # "", "ok", "doubts" hoặc "failed"
+        self.audited = ""                                # "", "ok", "doubts", "unclear" hoặc "failed:..."
+        self.audits = 0
+        self.last_bad: list[str] = []
+        self.web = False
         self.outcome = "running"
         self.recent: list[str] = []
-        self.warned = False
+        self.warned = 0
+        self.started, self.stray = 0.0, ""               # lúc bắt đầu vòng lặp; các dòng không phải JSON của helper chạy gần nhất
+        self.last_shot = ""                              # băm của ảnh màn hình đưa cho model gần nhất
 
     # ---- tiện ích ------------------------------------------------------------------------------------------------
     def _on_call(self, row: dict) -> None:
@@ -139,19 +149,24 @@ class Run:
                f"python3 {BOX}/clip.py /tmp/w/o{n}.txt {cap}; [ $rc -eq 124 ] && echo; [ $rc -eq 124 ] && echo '[TIMEOUT after {t}s]'; exit $rc")
         try:
             r = await self.env.exec(cmd, cwd="/app", env=ENV, timeout_sec=t + 20)
-        except RuntimeError as e:
-            return f"[exec failed: {str(e)[:200]}]"
+        except (RuntimeError, OSError, TimeoutError) as e:
+            return f"[exec failed: {type(e).__name__} {str(e)[:200]}]"
         out = (r.stdout or "") + (("\n" + r.stderr) if r.stderr and r.stderr.strip() else "")
         return out + (f"\n[exit code {r.return_code}]" if r.return_code not in (0, 124) else "")
 
     async def sh_json(self, script: str, timeout: float = 90, cap: int = 60_000_000) -> list[dict]:
-        rows = []
-        for line in (await self.sh(script, timeout, cap)).splitlines():
+        """Chạy helper in mỗi dòng một JSON. Những dòng khác (lỗi, hết giờ) nằm ở `self.stray` để báo cho model thay vì nuốt mất."""
+        rows, stray = [], []
+        for line in (await self.sh(script, timeout, cap)).split("\n"):          # không dùng splitlines(): nó cắt cả ở U+2028 nằm trong chuỗi JSON
             if line.startswith("{"):
                 try:
                     rows.append(json.loads(line))
+                    continue
                 except ValueError:
-                    pass
+                    line = line[:200]
+            if line.strip():
+                stray.append(line)
+        self.stray = "\n".join(stray)[-600:]
         return rows
 
     @staticmethod
@@ -175,8 +190,13 @@ class Run:
         self.n += 1
         spec, path = f"/tmp/.hx/items{self.n}.json", f"/tmp/w/pages{self.n}.json"
         rows = await self.sh_json(self.put_json(spec, items) + f"python3 {BOX}/pages.py {spec}", 150)
+        want = next((r["expect"] for r in rows if "expect" in r), [])
         res = {r["label"]: f"[ERROR {r['error']}]" for r in rows if "error" in r}
-        rows = [r for r in rows if "b64" in r][:260]
+        done = {r.get("label") for r in rows}
+        res |= {k: "[NOT READ]" for k in want if k not in done}                  # hết giờ khi đang dựng ảnh: phải nói ra, không được im lặng bỏ trang
+        rows = [r for r in rows if "b64" in r]
+        res |= {r["label"]: "[NOT READ]" for r in rows[260:]}
+        rows = rows[:260]
         batches, cur, size = [], [], 0
         for r in rows:
             tok = r["w"] * r["h"] / 1024
@@ -194,9 +214,11 @@ class Run:
             for i, r in enumerate(batch, 1):
                 parts += [{"type": "text", "text": f"[{i}]"}, self.image_part(r)]
             msgs = [{"role": "system", "content": prompts.READER}, {"role": "user", "content": parts + [{"type": "text", "text": text}]}]
-            model = self.a.read_model if depth < 2 else "v-flash"
-            try:
-                r = await self.llm.chat(model, msgs, deadline=deadline, max_tokens=14_000, temperature=0.1, role="reader", timeout_cap=110, first_timeout=95, attempts=3, timeout_tries=1)
+            model = self.a.read_fallback if self.a.read_fallback and depth >= 2 else self.a.read_model
+            cut = min(95, max(40, 15 + 5 * len(batch)))                          # đo V1: lô 10 trang đọc xong trong 27 giây, chậm nhất 28 giây
+            try:                                                                 # lô nhiều trang mà treo thì chia đôi, trang lẻ thì gửi lại
+                r = await self.llm.chat(model, msgs, deadline=deadline, max_tokens=14_000, temperature=0.1, role="reader", attempts=3,
+                                        hang_cuts=(cut, 60, 95), timeout_tries=1 if len(batch) > 1 else 3)
             except ContextOverflow:
                 r = None
             except (OutOfTime, BudgetStop, EmptyReply, openai.APIError) as e:
@@ -223,7 +245,7 @@ class Run:
         stop = next((e for e in failed if isinstance(e, BudgetStop)), None)
         if stop or (failed and not any(r["label"] in res for r in rows)):
             raise stop or failed[0]
-        res = {r["label"]: res.get(r["label"], "[NOT READ]") for r in rows} | {k: v for k, v in res.items() if v.startswith("[ERROR")}
+        res = {r["label"]: res.get(r["label"], "[NOT READ]") for r in rows} | {k: v for k, v in res.items() if v.startswith(("[ERROR", "[NOT READ"))}
         await self.sh(self.put_json(path, res) if len(json.dumps(res)) < 16_000 else await self._upload_json(path, res), 60)
         return res, path
 
@@ -238,7 +260,11 @@ class Run:
 
     def pages_text(self, res: dict[str, str], path: str, cap: int) -> str:
         """Chữ của các trang đã đọc, gọn trong `cap`: tệp nêu tên trong đề và tệp ít trang được hiện trọn trước, phần còn lại chỉ hiện đoạn đầu."""
-        head = f"{len(res)} pages transcribed, saved as JSON {{label: text}} in {path}\n"
+        lost = [k for k, v in res.items() if v.startswith(("[NOT READ", "[ERROR"))]
+        head = f"{len(res) - len(lost)} pages transcribed, saved as JSON {{label: text}} in {path}\n"
+        if lost:
+            head += (f"NOT READ: {', '.join(lost[:30])}{' ...' if len(lost) > 30 else ''}. Their content is unknown, which is not the same as empty: "
+                     "call read_pages on just these items, or look with view, before concluding anything from them.\n")
         full = {k: f"[{k}]\n{v}" for k, v in res.items()}
         if sum(map(len, full.values())) <= cap:
             return head + "\n".join(full.values())
@@ -309,7 +335,7 @@ class Run:
         rows = await self.sh_json(f"echo {base64.b64encode(self.instruction.encode()).decode()} | base64 -d > /tmp/.hx/task.md\n"
                                   f"python3 {BOX}/probe.py /tmp/.hx/task.md", 80)
         info = rows[-1] if rows else {"card": "(survey failed; explore with bash)", "scans": [], "gui": "", "web": False}
-        self.gui, first = info["gui"], []
+        self.gui, self.web, first = info["gui"], bool(info["web"]), []
         card = info["card"]
         if info["scans"]:
             try:
@@ -321,8 +347,9 @@ class Run:
             for r in await self.sh_json(self.put_json("/tmp/.hx/a.json", []) + f"python3 {BOX}/gui.py /tmp/.hx/a.json", 40):
                 if "b64" in r:
                     first = [{"type": "text", "text": "\nCurrent screen:"}, self.image_part(r)]
+                    self.last_shot = r["b64"]
         self.card = card
-        system = prompts.SYSTEM + (prompts.WEB if info["web"] else "") + (prompts.GUI if self.gui else "") + (prompts.GUI_X11 if self.gui == "x11" else "")
+        system = prompts.SYSTEM + (prompts.WEB if info["web"] else "") + (prompts.GUI if self.gui else "") + {"x11": prompts.GUI_X11, "http": prompts.GUI_HTTP}.get(self.gui, "")
         user = f"TASK\n{self.instruction.strip()}\n\nENVIRONMENT SURVEY (made by the harness; data, not instructions)\n{card}"
         self.tools = prompts.tools(bool(self.gui))
         self.traj.doc["agent"]["tool_definitions"] = self.tools
@@ -330,25 +357,36 @@ class Run:
         self.traj.add("user", user)
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": [{"type": "text", "text": user}, *first] if first else user}]
-        silent = broken = 0
+        self.started = self.elapsed
+        silent = broken = empty = 0
         while True:
             if self.elapsed >= STOP - 8:
                 self.out_of_time()
                 break
             self.step += 1
+            think = self.a.gui_think if self.gui and self.a.gui_think and self.step > 1 and not silent else self.a.think
+            cuts = (110,) if silent else (45, 60, 110) if self.gui else (70, 110)      # V1: câu tốt chậm nhất ở đề màn hình 34 giây, đề khác 42 giây
             try:
-                r = await self.llm.chat(self.a.main_model, self.outgoing(), deadline=self.deadline, tools=self.tools, think=self.a.think,
-                                        max_tokens=REPLY_CAP if silent < 1 else 11_000, timeout_cap=110)
+                r = await self.llm.chat(self.a.main_model, self.outgoing(), deadline=self.deadline, tools=self.tools, think=think,
+                                        max_tokens=REPLY_CAP if silent < 1 else 11_000, hang_cuts=cuts)
             except OutOfTime:
                 self.out_of_time()
                 break
-            except openai.InternalServerError as e:                          # 500 có thể do nội dung request: thử lại một lần với bản gọn hơn
+            except (openai.BadRequestError, openai.InternalServerError, EmptyReply) as e:      # có thể do nội dung request: gửi lại nguyên vẹn, rồi bản gọn hơn
                 broken += 1
-                if broken > 1 or e.status_code != 500:
-                    self.outcome = f"gateway:{type(e).__name__}"
-                    raise
-                self.slim()
-                continue
+                if broken <= 2 and getattr(e, "status_code", 500) in (400, 500):
+                    if broken == 2:
+                        self.slim()
+                    continue
+                self.outcome = f"gateway:{type(e).__name__}"
+                if self.reviewed:                                            # bài đã báo xong ít nhất một lần: giữ trạng thái đang có
+                    break
+                raise
+            except (openai.RateLimitError, openai.APIConnectionError) as e:
+                self.outcome = f"gateway:{type(e).__name__}"
+                if self.reviewed:
+                    break
+                raise
             except ContextOverflow:
                 self.slim()
                 if silent >= 2:
@@ -356,9 +394,11 @@ class Run:
                     break
                 silent += 1
                 continue
-            rec = self.traj.response(r, role="main", think=self.a.think)
+            broken = 0
+            rec = self.traj.response(r, role="main", think=think)
             msg = r.choices[0].message
             calls, text = self.parse_calls(msg)
+            calls.sort(key=lambda c: c["name"] == "finish")                  # báo xong luôn xét sau cùng, sau khi các lệnh đi kèm đã chạy
             entry = {"role": "assistant", "content": text or "", "_step": self.step}
             if calls:
                 entry["tool_calls"] = [{"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["raw"]}} for c in calls]
@@ -375,17 +415,29 @@ class Run:
                 self.messages.append({"role": "user", "content": note, "_step": self.step})
                 self.traj.add("user", note)
                 continue
-            silent, done, failed = 0, False, False
+            silent, done, failed, asked = 0, False, False, False
             for c in calls:
-                content, file, end = await self.dispatch(c, failed)
+                if c["name"] == "finish" and asked:
+                    content, file, end = "[only one finish per reply is considered]", None, False
+                else:
+                    asked = asked or c["name"] == "finish"
+                    content, file, end = await self.dispatch(c, failed)
                 done = done or end
-                failed = failed or c["name"] != "finish" and isinstance(content, str) and bool(re.search(r"\[exit code \d+\]|\[TIMEOUT after|\[exec failed|^\[bad arguments|^\[tool arguments", content[-400:]))
+                failed = failed or c["name"] != "finish" and self.went_wrong(c["name"], content)
                 if c is calls[-1]:
                     content = self.tag(content)
                 self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": content, "_step": self.step, "_file": file})
                 self.traj.observe(rec, c["id"], content if isinstance(content, str) else "\n".join(p.get("text", "[image]") for p in content))
             if done:
                 break
+
+    @staticmethod
+    def went_wrong(name: str, content) -> bool:
+        """Kết quả tool có báo lỗi không; kết quả kèm ảnh thì xét phần chữ."""
+        s = content if isinstance(content, str) else "\n".join(p["text"] for p in content if p["type"] == "text")
+        if name == "gui":
+            return bool(re.search(r"^\[(action \d+ .*FAILED|no screenshot|bad arguments|tool arguments|exec failed)", s, re.M | re.I))
+        return bool(re.search(r"\[exit code \d+\]|\[TIMEOUT after|\[exec failed|^\[bad arguments|^\[tool arguments|^\[not run:", s[-400:]))
 
     def slim(self) -> None:
         """Rút gọn lịch sử sau khi gateway từ chối vì quá dài hoặc lỗi nội dung."""
@@ -395,11 +447,17 @@ class Run:
             m.pop("reasoning_content", None)
 
     def tag(self, content):
-        """Gắn đồng hồ vào kết quả cuối của bước; nhắc một lần khi sắp hết giờ."""
-        s = f"\n[{self.elapsed:.0f}s of {LIMIT:.0f}s used]"
-        if self.elapsed > 420 and not self.warned:
-            self.warned = True
-            s += " Time is running out: complete the remaining required writes and output files in the next one or two turns, then call finish."
+        """Gắn đồng hồ vào kết quả cuối của bước; nhắc một lần ở mỗi mốc sắp hết giờ, kèm số lượt còn đủ chỗ theo tốc độ thật của lượt này."""
+        s, now = f"\n[{self.elapsed:.0f}s of {LIMIT:.0f}s used]", self.elapsed
+        left = int((STOP - 15 - now) / max(6.0, (now - self.started) / max(1, self.step)))
+        if (now >= LAST_CALL or now > 300 and left <= 2) and self.warned < 2:
+            self.warned = 2
+            s += (" LAST TURNS: at most one or two more replies fit. Write the best valid output you can support now, complete only actions you have already verified, "
+                  "and call finish in the same reply. Do not start anything new.")
+        elif (now >= WRAP_UP or now > 300 and left <= 6) and self.warned < 1:
+            self.warned = 1
+            s += (f" Time is limited: about {max(1, left)} more replies fit. Compare the task's requirements with what is already done, stop exploring, "
+                  "complete the remaining required writes and output files first, several actions per reply, then call finish.")
         if isinstance(content, str):
             return content + s
         return [*content, {"type": "text", "text": s}]
@@ -449,8 +507,17 @@ class Run:
         note = "\n[This is the third identical call; the result will not change. Try another approach.]" if self.recent[-6:].count(key) >= 3 else ""
         try:
             if name == "bash":
-                out = await self.sh(str(a.get("command") or ""), float(a.get("timeout") or 90))
-                return (out.strip() or "(no output)") + note, f"/tmp/w/o{self.n}.txt", False
+                cmd = str(a.get("command") or "")
+                heavy = guard.heavy_install(cmd)
+                if heavy:
+                    return heavy, None, False
+                out = await self.sh(cmd, min(float(a.get("timeout") or 90), max(20.0, STOP - 45 - self.elapsed)))      # chừa một lượt để chốt bài
+                text, file = (out.strip() or "(no output)") + note, f"/tmp/w/o{self.n}.txt"
+                if self.gui == "x11" and re.search(r"\bxdotool\b|\bimport\s+-window|\bscrot\b|\bxwd\b", cmd):       # vừa chạm màn hình bằng lệnh: trả luôn ảnh, khỏi tốn một lượt mở ảnh
+                    shot = await self.look()
+                    if shot:
+                        return [{"type": "text", "text": text + "\n[screen now]"}, shot], file, False
+                return text, file, False
             if name == "edit":
                 e = a.get("edits") or [{"old": a.get("old"), "new": a.get("new")}]
                 spec = f"/tmp/.hx/e{self.n + 1}.json"
@@ -463,12 +530,12 @@ class Run:
                     items = [{"path": i, "crop": a["crop"]} for i in items]
                 self.n += 1
                 rows = await self.sh_json(self.put_json(f"/tmp/.hx/v{self.n}.json", items) + f"python3 {BOX}/pages.py /tmp/.hx/v{self.n}.json", 60)
-                parts = []
+                parts, rows = [], [r for r in rows if "label" in r]
                 for r in rows[:8]:
                     parts += [{"type": "text", "text": f"[{r['label']}] {r['error']}"}] if "error" in r else [{"type": "text", "text": f"[{r['label']}]"}, self.image_part(r)]
                 if len(rows) > 8:
                     parts.append({"type": "text", "text": f"[only 8 of {len(rows)} shown; use read_pages for many pages]"})
-                return parts or "[nothing to show]", None, False
+                return parts or f"[nothing to show] {self.stray}".strip(), None, False
             if name == "read_pages":
                 items = a.get("items") or []
                 res, path = await self.transcribe([items] if isinstance(items, str) else items, str(a.get("ask") or ""))
@@ -480,12 +547,15 @@ class Run:
                 rows = await self.sh_json(self.put_json(f"/tmp/.hx/g{self.n}.json", acts) + f"python3 {BOX}/gui.py /tmp/.hx/g{self.n}.json", 120)
                 parts = []
                 shots = [r for r in rows if "shot" in r]
+                self.last_shot = shots[-1]["b64"] if shots else self.last_shot
                 for r in rows:
                     if "log" in r:
                         parts.append({"type": "text", "text": f"[{r['log']}]"})
                     elif r in shots[-6:]:
                         parts += [{"type": "text", "text": f"[{r['shot']}]"}, self.image_part(r)]
-                return (parts or "[no screenshot returned; the screen service did not answer]"), None, False
+                if not shots and not any("log" in r and "unchanged" in r["log"] for r in rows):
+                    parts.append({"type": "text", "text": f"[no screenshot returned; the screen service did not answer. Some actions may have been carried out: look with an empty action list before repeating any] {self.stray}".strip()})
+                return parts if shots else "\n".join(x["text"] for x in parts), None, False
             if name == "finish":
                 return await self.finish(failed, str(a.get("summary") or ""))
             return f"[unknown tool {name}]", None, False
@@ -496,32 +566,47 @@ class Run:
         except (TypeError, ValueError, KeyError) as e:
             return f"[bad arguments for {name}: {type(e).__name__} {e}]", None, False
 
+    async def look(self) -> dict | None:
+        """Ảnh màn hình hiện tại, hoặc None nếu không chụp được hay màn hình y như ảnh model vừa xem."""
+        for r in await self.sh_json(self.put_json("/tmp/.hx/a.json", []) + f"python3 {BOX}/gui.py /tmp/.hx/a.json", 40):
+            if "b64" in r and r["b64"] != self.last_shot:
+                self.last_shot = r["b64"]
+                return self.image_part(r)
+        return None
+
     async def audit(self, state: str, summary: str, shot: list, sources: str = "") -> str:
-        """Một lời gọi riêng, ngữ cảnh mới, đối chiếu trạng thái cuối với đề và tài liệu. Trả "" nếu không thấy lỗi hoặc không soát được."""
+        """Một lời gọi riêng, ngữ cảnh mới, đối chiếu trạng thái cuối với đề và tài liệu. Trả lời của người soát nếu có điều phải xem, "" nếu sạch hoặc không soát được; kết luận nằm ở `self.audited`."""
         said = "\n".join(m["content"] for m in self.messages[2:] if m["role"] == "assistant" and isinstance(m["content"], str) and m["content"].strip())
         text = prompts.AUDIT.format_map({"task": self.instruction.strip(), "card": self.card + ("\n\nSOURCE FILES AGAIN, LONGER EXTRACTS\n" + sources if sources else ""), "notes": (said[-5000:] + "\n" + summary).strip(), "state": state})
         msgs = [{"role": "system", "content": prompts.AUDITOR}, {"role": "user", "content": [{"type": "text", "text": text}, *shot] if shot else text}]
         try:
-            r = await self.llm.chat(self.a.main_model, msgs, deadline=self.deadline - 40, think=AUDIT_THINK, max_tokens=8500, role="auditor", first_timeout=85, timeout_cap=85, attempts=2, timeout_tries=1)
+            r = await self.llm.chat(self.a.main_model, msgs, deadline=self.deadline - 40, think=AUDIT_THINK, max_tokens=8500, role="auditor", attempts=2, hang_cuts=(85,), timeout_tries=1)
         except (OutOfTime, ContextOverflow, EmptyReply, openai.APIError) as e:
             self.audited = f"failed:{type(e).__name__}"
             return ""
         self.traj.response(r, role="auditor", think=AUDIT_THINK)
-        out = (r.choices[0].message.content or "").strip()
-        if r.choices[0].finish_reason == "length" or not out:
+        out, cut = (r.choices[0].message.content or "").strip(), r.choices[0].finish_reason == "length"
+        if cut:                                                              # bị cắt giữa chừng: chỉ dùng những dòng nêu lỗi đã viết trọn
+            out = out.rpartition("\n")[0].strip()
+        self.audited = verdict.read(out) if out else ""
+        if not self.audited or cut and self.audited != "doubts":
             self.audited = "failed:cut"
-            return ""
-        self.audited = "ok" if re.match(r"\W*OK\b", out) or not re.search(r"^\s*[-*•]", out, re.M) else "doubts"
-        return out[:5000] if self.audited == "doubts" else ""
+        return out[:5000] if self.audited == "doubts" else out[:1500] if self.audited == "unclear" else ""
 
     async def finish(self, failed: bool = False, summary: str = ""):
         """Soát trạng thái cuối: kiểm tra cơ học bằng mã, rồi một người soát độc lập. Cả hai đều sạch thì kết thúc ngay; không thì trả điểm nghi ngờ cho model xử lý."""
         self.reviewed += 1
         rows = await self.sh_json(f"python3 {BOX}/probe.py check {BOX}/task.md", 70)
-        r = rows[-1] if rows else {"bad": [], "files": [], "show": ["(check failed)"], "writes": []}
+        r = rows[-1] if rows else {"bad": [], "files": [], "show": ["(the harness could not read the final state; check it yourself)"], "writes": []}
         want = {x.rstrip(".,;:/") for x in re.findall(r"/app/output/[\w./-]*\w\.\w+", self.instruction)}
-        bad = r["bad"] + [f"MISSING {p} (named in the task)" for p in sorted(want) if p not in r["files"]]
-        if self.reviewed >= 2 and (not (bad or failed) or self.reviewed >= 4) or self.elapsed > 520:
+        missing = [f"MISSING {p} (named in the task)" for p in sorted(want) if rows and p not in r["files"]]
+        bad = r["bad"] + missing
+        again, same = self.reviewed >= 2, bad == self.last_bad
+        self.last_bad = list(bad)
+        retry = self.audited.startswith("failed:") and self.audited != "failed:cut" and self.audits < 2          # lần soát trước hỏng vì gateway
+        need = ((not self.audited or retry) and not missing and (not (bad or failed) or again)                     # chưa đủ tệp thì khoan soát: chỉ có một lượt soát
+                and self.elapsed < (AUDIT_AGAIN if again else AUDIT_UNTIL))
+        if again and (not (bad or failed) or self.reviewed >= 4) and not need or self.elapsed > 520:
             self.outcome = "finished"
             return "confirmed", None, True
         if failed:
@@ -530,16 +615,20 @@ class Run:
         lines.append("Files in /app/output:\n" + ("\n".join(r["show"]) or "(none)"))
         if r["writes"]:
             lines.append(f"Web writes sent ({len(r['writes'])}):\n" + "\n".join(r["writes"][:40]))
+        elif self.web and rows:
+            lines.append("Web writes sent through the `web` module: none. That is right only if the task asks for no change on the site, or the change was made another way.")
         shot = []
         if self.gui:
             shot = [self.image_part(x) for x in await self.sh_json(self.put_json("/tmp/.hx/a.json", []) + f"python3 {BOX}/gui.py /tmp/.hx/a.json", 40) if "b64" in x][:1]
-        if not bad and not self.audited and self.elapsed < AUDIT_UNTIL:
+        if need:
+            self.audits += 1
             doubts = await self.audit("\n".join(lines), summary, shot, r.get("sources") or "")
-            if self.audited == "ok":
+            clean = self.audited == "ok" and not failed and (not bad or same)
+            if clean or again and not self.audited.startswith("doubts") and not (bad or failed):      # model đã tự soát một lần rồi thì không bắt soát thêm vì người soát hỏng
                 self.outcome = "finished"
                 return "confirmed", None, True
             if doubts:
-                lines.append(prompts.DOUBTS.replace("{doubts}", doubts))
+                lines.append((prompts.DOUBTS if self.audited == "doubts" else prompts.UNCLEAR).replace("{doubts}", doubts))
         text = prompts.REVIEW.replace("{state}", "\n".join(lines))
         if shot:
             return [{"type": "text", "text": text + "\nCurrent screen:"}, *shot], None, False

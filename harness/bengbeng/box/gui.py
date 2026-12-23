@@ -163,19 +163,76 @@ def settle(b, before=None):
     return c
 
 
+def paint(png, *ops):
+    """Vẽ, cắt trên một bản sao của ảnh chụp; màn hình thật và ảnh gốc không đổi."""
+    r = sp.run(["convert", "png:-", *map(str, ops), "-strip", "png:-"], input=png, capture_output=True, timeout=20)
+    if not r.stdout:
+        raise RuntimeError(r.stderr.decode()[:200] or "cannot draw")
+    return r.stdout
+
+
+def zoom(png, box):
+    """Phóng to một vùng; trả (tên có ghi cách đổi tọa độ, ảnh)."""
+    W, H = size(png)
+    x0, y0, x1, y1 = [float(v) for v in box]
+    if not (0 <= x0 < x1 <= 1000 and 0 <= y0 < y1 <= 1000):
+        raise ValueError("box must be [x0,y0,x1,y1] with 0 <= x0 < x1 <= 1000 and 0 <= y0 < y1 <= 1000")
+    w, h = max(8, round((x1 - x0) * W / 1000)), max(8, round((y1 - y0) * H / 1000))
+    k = max(100, min(400, int(100 * min(1280 / w, 900 / h))))
+    out = paint(png, "-crop", f"{w}x{h}+{round(x0 * W / 1000)}+{round(y0 * H / 1000)}", "+repage", "-resize", f"{k}%")
+    return f"zoom of x {x0:g}-{x1:g}, y {y0:g}-{y1:g}, for reading only: click with coordinates of the full screen", out
+
+
+def grid(png):
+    W, H = size(png)
+    ops = ["-fill", "none", "-stroke", "#ff00ff70", "-strokewidth", 1]
+    for i in range(1, 10):
+        ops += ["-draw", f"line {i * W // 10},0 {i * W // 10},{H}", "-draw", f"line 0,{i * H // 10} {W},{i * H // 10}"]
+    ops += ["-stroke", "none", "-fill", "#c000c0", "-pointsize", 13]
+    for i in range(1, 10):
+        ops += ["-draw", f"text {i * W // 10 + 2},12 '{i * 100}'", "-draw", f"text 2,{i * H // 10 - 2} '{i * 100}'"]
+    return paint(png, *ops)
+
+
+def around(png, x, y):
+    """Vùng quanh điểm vừa bấm, có vòng tròn đỏ ở đúng điểm bấm."""
+    W, H = size(png)
+    w, h = min(W, 420), min(H, 200)
+    x0, y0 = max(0, min(W - w, x - w // 2)), max(0, min(H - h, y - h // 2))
+    return paint(png, "-fill", "none", "-stroke", "red", "-strokewidth", 2, "-draw", f"circle {x},{y} {x + 9},{y}", "-crop", f"{w}x{h}+{x0}+{y0}", "+repage", "-resize", "150%")
+
+
+def misplaced(acts, W, H):
+    """Tọa độ ngoài thang 0-1000 thì không thao tác nào được chạy: các số khác trong cùng danh sách nhiều khả năng cũng là pixel."""
+    for i, a in enumerate(acts):
+        for kx, ky in (("x", "y"), ("to_x", "to_y")):
+            if kx not in a and ky not in a:
+                continue
+            x, y = float(a[kx]), float(a[ky])
+            if not (0 <= x <= 1000 and 0 <= y <= 1000):
+                px = f" If these are pixels of the {W}x{H} screenshot, send {kx}={x * 1000 / W:.0f}, {ky}={y * 1000 / H:.0f}, and convert every other point the same way." if 0 <= x <= W and 0 <= y <= H else ""
+                return f"action {i + 1} FAILED: {kx}={x:g}, {ky}={y:g} is outside the 0-1000 scale; coordinates are normalised, not pixels.{px} No action of this list was carried out"
+    return ""
+
+
 def main(acts):
     b = backend()
     seen = b.shot()
     W, H = size(seen)
     before, acted = digest(seen), False
-    px = lambda a, k="x", l="y": (max(0, min(W - 1, round(float(a[k]) * W / 1000))), max(0, min(H - 1, round(float(a[l]) * H / 1000))))
-    shots, last = 0, None
+    px = lambda a, k="x", l="y": (min(W - 1, round(float(a[k]) * W / 1000)), min(H - 1, round(float(a[l]) * H / 1000)))
+    shots, last, spot = 0, None, None
+    wrong = misplaced(acts, W, H)
+    if wrong:
+        print(json.dumps({"log": wrong}), flush=True)
+        acts = []
     for i, a in enumerate(acts):
         t = str(a.get("type") or a.get("action") or "").lower()
         try:
             if t in ("click", "left_click", "double_click", "triple_click", "right_click"):
                 n = {"double_click": 2, "triple_click": 3}.get(t, int(a.get("clicks", 1)))
-                b.click(*px(a), button=3 if t == "right_click" or a.get("button") == "right" else 1, n=n)
+                spot = px(a)
+                b.click(*spot, button=3 if t == "right_click" or a.get("button") == "right" else 1, n=n)
             elif t == "fill":
                 b.clear(*px(a))
                 b.type(str(a["text"]))
@@ -198,7 +255,10 @@ def main(acts):
             elif t == "wait":
                 time.sleep(min(float(a.get("seconds", 1)), 10))
             elif t in ("shot", "screenshot"):
-                if i < len(acts) - 1:
+                if a.get("box") or a.get("grid"):
+                    png = settle(b, before if acted else None)
+                    emit(*(zoom(png, a["box"]) if a.get("box") else ("0-1000 grid drawn on a copy of the screen", grid(png))))
+                elif i < len(acts) - 1:
                     shots += 1
                     last = settle(b, before if acted else None)
                     before, acted = digest(last), False
@@ -214,6 +274,11 @@ def main(acts):
     end = settle(b, before if acted else None)
     if acts and digest(end) == before and acted and last is None:
         print(json.dumps({"log": "the screen did not change after these actions"}))
+        if spot and str(acts[-1].get("type")).endswith("click"):
+            try:
+                emit("what is under the last click (red circle); if the target is elsewhere, correct the 0-1000 coordinates", around(end, *spot))
+            except Exception:
+                pass
     if last is not None and digest(last) == digest(end):
         print(json.dumps({"log": "screen unchanged since the last shot"}))
     else:

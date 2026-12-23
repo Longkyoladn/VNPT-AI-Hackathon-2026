@@ -3,7 +3,7 @@
 
 Chỉ xem /app và dịch vụ mà đề nêu. Lưu hash tệp nguồn để kiểm tra cuối bài.
 """
-import collections, csv, glob, gzip, hashlib, io, json, os, re, subprocess as sp, sys, zipfile
+import collections, csv, glob, gzip, hashlib, io, json, os, re, subprocess as sp, sys, time, unicodedata, zipfile
 
 sys.path.insert(0, "/tmp/.hx")
 SKIP = {".session", ".gui_token"}
@@ -139,6 +139,22 @@ def show_docs(paths, instr, out, scans, budget, wide=False):
         out.append("Not shown (open them yourself): " + ", ".join(skipped[:40]) + (f" +{len(skipped) - 40}" if len(skipped) > 40 else ""))
 
 
+def screen(cfg):
+    """Thử chụp màn hình. Dịch vụ còn đang khởi động thì từ chối ngay: thử lại vài lần; lần trả lời chậm thì chờ trọn hạn chứ không lặp."""
+    import gui as g
+    json.dump(cfg, open("/tmp/.hx/gui.json", "w"))
+    for i in range(4):
+        t = time.time()
+        try:
+            g.backend().shot()
+            return ""
+        except Exception as ex:
+            err = str(ex) or type(ex).__name__
+            if time.time() - t > 3 or i == 3:
+                return err
+            time.sleep(1.5)
+
+
 def main(instr):
     os.makedirs("/tmp/w", exist_ok=True)
     os.makedirs("/app/output", exist_ok=True)
@@ -161,22 +177,17 @@ def main(instr):
     if tok:
         for u in urls:
             base = "/".join(u.split("/")[:3])
-            json.dump({"kind": "http", "base": base, "token_file": tok}, open("/tmp/.hx/gui.json", "w"))
-            try:
-                import gui as g
-                g.backend().shot()
+            err = screen({"kind": "http", "base": base, "token_file": tok})
+            if not err:
                 gui = "http"
                 break
-            except Exception as ex:
-                out.append(f"(screen service {base}: {ex})")
-    if not gui and re.search(r"DISPLAY|xdotool|màn hình", instr) and not sess:
-        json.dump({"kind": "x11"}, open("/tmp/.hx/gui.json", "w"))
-        try:
-            import gui as g
-            g.backend().shot()
+            out.append(f"(screen service {base}: {err})")
+    if not gui and re.search(r"DISPLAY|xdotool|màn hình", unicodedata.normalize("NFC", instr), re.I) and not sess:
+        err = screen({"kind": "x11"})
+        if not err:
             gui = "x11"
-        except Exception as ex:
-            out.append(f"(X11 display not ready: {ex})")
+        else:
+            out.append(f"(X11 display not ready: {err})")
     if not gui and urls:
         import web as w
         ck = open(sess).read().strip() if sess else ""
@@ -219,8 +230,7 @@ def check(task=None):
         files += [os.path.join(d, f) for f in sorted(fs)]
     cap = max(1200, 7000 // max(1, len(files)))
     for p in sorted(files):
-        s = os.path.getsize(p)
-        info = f"{p} ({s}b)"
+        info = f"{p} ({os.path.getsize(p)}b)"
         if p.endswith(".json"):
             try:
                 json.load(open(p, encoding="utf-8"))
@@ -240,7 +250,7 @@ def check(task=None):
     if os.path.exists("/tmp/.hx/writes.jsonl"):
         for l in open("/tmp/.hx/writes.jsonl", encoding="utf-8"):
             r = json.loads(l)
-            writes.append(f"HTTP {r['status']} POST {re.sub(r'^https?://[^/]+', '', r['url'])} {json.dumps(r['data'], ensure_ascii=False)[:420]}")
+            writes.append(f"{'HTTP ' + str(r['status']) if r['status'] else 'NO ANSWER (may or may not have been applied)'} POST {re.sub(r'^https?://[^/]+', '', r['url'])} {json.dumps(r['data'], ensure_ascii=False)[:420]}")
     print(json.dumps({"bad": bad, "files": files, "show": show, "writes": writes, "sources": sources(task) if task else ""}, ensure_ascii=False))
 
 
