@@ -8,6 +8,7 @@ import os
 import subprocess as sp
 import sys
 import threading
+import time
 import unittest
 import unittest.mock
 import urllib.parse
@@ -291,6 +292,8 @@ class ToolsTest(unittest.TestCase):
         r = go({"type": "click", "x": 0, "y": 0}, {"type": "click", "x": 1000, "y": 1000})
         self.assertEqual(did, [(0, 0), (1279, 719)])
         self.assertEqual([x.get("shot", "log")[:4] for x in r], ["log", "what", "fina"])
+        r = go({"type": "click", "x": 5, "y": 5}, {"type": "wait", "seconds": 1}, {"type": "shot"})
+        self.assertEqual([x.get("shot", "log")[:4] for x in r], ["log", "what", "fina"])      # thêm shot ở cuối vẫn phải thấy điểm bấm trượt
         r = go({"type": "shot", "box": [500, 500, 547, 528]}, {"type": "shot", "grid": True}, {"type": "shot", "box": [5, 5, 4, 9]})
         self.assertEqual((r[0]["w"], r[0]["h"]), (240, 80))
         blue = sp.run(["convert", "png:-", "-resize", "1x1!", "-format", "%[pixel:p{0,0}]", "info:"], input=base64.b64decode(r[0]["b64"]), capture_output=True).stdout.decode()
@@ -298,6 +301,30 @@ class ToolsTest(unittest.TestCase):
         self.assertIn("grid", r[1]["shot"])
         self.assertIn("box must be", r[2]["log"])
         self.assertEqual(r[-1]["shot"], "final")
+
+    def test_select_takes_the_nth_option_whatever_is_chosen_now(self):
+        """Màn hình X11 thật với danh sách thả xuống của Tk: chọn theo thứ tự, không theo chỗ danh sách hiện ra."""
+        import gui
+        app = ("import tkinter as tk; from tkinter import ttk\nr = tk.Tk(); r.geometry('400x200+100+100'); c = ttk.Combobox(r, values=['một', 'hai', 'ba', 'bốn'], state='readonly'); c.set('ba'); c.place(x=20, y=20, width=200)\n"
+               "c.bind('<<ComboboxSelected>>', lambda e: open('/tmp/w/chon', 'a').write(c.get() + '\\n')); open('/tmp/w/san_sang', 'w').close(); r.mainloop()")
+        env = {**os.environ, "DISPLAY": ":57"}
+        run = [sp.Popen(["Xvfb", ":57", "-screen", "0", "1000x500x24"], stderr=sp.DEVNULL)]
+        time.sleep(0.8)
+        run.append(sp.Popen([sys.executable, "-c", app], env=env))
+        try:
+            for _ in range(50):
+                if os.path.exists("/tmp/w/san_sang"):
+                    break
+                time.sleep(0.1)
+            time.sleep(0.3)
+            json.dump({"kind": "x11"}, open(gui.CFG, "w"))
+            r = sp.run([sys.executable, "/tmp/.hx/gui.py", "/dev/stdin"], input=json.dumps([{"type": "select", "x": 200, "y": 260, "nth": n} for n in (4, 1, 2)] + [{"type": "select", "x": 200, "y": 260, "nth": 0}]),
+                               env=env, capture_output=True, text=True)
+            self.assertEqual(open("/tmp/w/chon", encoding="utf-8").read().split(), ["bốn", "một", "hai"], r.stdout[:300] + r.stderr[-300:])
+            self.assertIn("1-based", r.stdout)
+        finally:
+            for x in reversed(run):
+                x.kill()
 
     def test_screen_service_that_starts_late(self):
         import gui

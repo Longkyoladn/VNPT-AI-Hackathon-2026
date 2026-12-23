@@ -233,6 +233,16 @@ def main(acts):
                 n = {"double_click": 2, "triple_click": 3}.get(t, int(a.get("clicks", 1)))
                 spot = px(a)
                 b.click(*spot, button=3 if t == "right_click" or a.get("button") == "right" else 1, n=n)
+            elif t == "select":
+                nth = int(a["nth"])
+                if not 1 <= nth <= 60:
+                    raise ValueError("nth is the 1-based position of the option in the list, 1 to 60")
+                b.click(*px(a))                                              # mở danh sách rồi đi bằng phím: không phụ thuộc chỗ danh sách hiện ra
+                time.sleep(0.35)
+                if b.name == "x11":
+                    b.x("key", "--repeat", 60, "--delay", 8, "Up")            # danh sách của Tk không nhận Home
+                for k in ["Home", *["Down"] * (nth - 1), "Return"]:
+                    b.key([k])
             elif t == "fill":
                 b.clear(*px(a))
                 b.type(str(a["text"]))
@@ -264,7 +274,7 @@ def main(acts):
                     before, acted = digest(last), False
                     emit(f"shot{shots}", last)
             else:
-                raise RuntimeError("unknown type; use click, double_click, right_click, fill, type, key, scroll, drag, goto, wait, shot")
+                raise RuntimeError("unknown type; use click, double_click, right_click, fill, select, type, key, scroll, drag, goto, wait, shot")
             if t not in ("wait", "shot", "screenshot"):
                 acted = True
                 time.sleep(0.15)
@@ -274,7 +284,8 @@ def main(acts):
     end = settle(b, before if acted else None)
     if acts and digest(end) == before and acted and last is None:
         print(json.dumps({"log": "the screen did not change after these actions"}))
-        if spot and str(acts[-1].get("type")).endswith("click"):
+        real = [str(x.get("type")) for x in acts if x.get("type") not in ("shot", "screenshot", "wait")]
+        if spot and real and real[-1].endswith("click"):
             try:
                 emit("what is under the last click (red circle); if the target is elsewhere, correct the 0-1000 coordinates", around(end, *spot))
             except Exception:

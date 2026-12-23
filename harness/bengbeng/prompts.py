@@ -35,8 +35,9 @@ DESKTOP SCREEN: use the gui tool. Coordinates are normalised 0-1000 in both dire
 - fill replaces the content of a text field: {"type":"fill","x":..,"y":..,"text":".."}. type inserts Vietnamese text correctly. goto opens an address in a browser window: {"type":"goto","url":"host/path"}; once you know the address pattern of detail pages, use goto and shot to visit many records in one call.
 - Read each value from the screen carefully; zoom a browser page with key ctrl+minus / ctrl+plus if needed. Write facts you will need later (codes, amounts, dates, marks seen) into your visible text, because old screenshots are removed from the conversation.
 - Before the first write, state in your visible text the complete work list: every record, act or skip and why, exact values. That text stays in the conversation, screenshots and old reasoning do not. Follow the list; do not decide again from memory.
-- A dropdown opens a list whose position depends on the current choice: open it, look, then click; or click it once and press Down/Up with "repeat", then Return.
-- Before an irreversible click, check that the right record is open and that the form holds the intended values; afterwards check the new status on screen.
+- The place where a dropdown draws its options cannot be predicted, so never click an option you have not just seen. Open the list once, look, press Escape; from then on use {"type":"select","x":..,"y":..,"nth":k}, which opens the dropdown at that point and takes its k-th option from the top (a placeholder counts as the first).
+- Save only what you have seen: a click that saves, confirms or sends must come after a picture of this same record that shows the intended values, the chosen option included. To keep this cheap work as a pipeline, one call per record: save and confirm the form you have just checked, shot, open the next record, set its fields. The last picture is then the next form to check, and the shot shows the new status of the saved one.
+- If a wrong value can no longer be changed on the screen, do not look for a way around it: finish the other records first.
 - Work only through the screen; do not contact the application behind it by other means."""
 
 GUI_X11 = "\n- This screen is a plain X11 display inside the container (no browser address bar unless one is visible). If a click has no effect, look at a fresh shot before repeating it."
@@ -66,11 +67,12 @@ def tools(gui: bool) -> list[dict]:
     if gui:
         out.append(fn("gui", "Perform a list of screen actions in order, then return a screenshot.", {"actions": {"type": "array", "items": {
             "type": "object", "properties": {
-                "type": {"type": "string", "enum": ["click", "double_click", "right_click", "fill", "type", "key", "scroll", "drag", "goto", "wait", "shot"]},
+                "type": {"type": "string", "enum": ["click", "double_click", "right_click", "fill", "select", "type", "key", "scroll", "drag", "goto", "wait", "shot"]},
                 "x": {"type": "number", "description": "0-1000"}, "y": {"type": "number", "description": "0-1000"},
                 "to_x": {"type": "number"}, "to_y": {"type": "number"}, "text": {"type": "string"}, "url": {"type": "string"},
                 "keys": {"type": "array", "items": {"type": "string"}, "description": 'one combination, e.g. ["ctrl","s"], ["Return"], ["Page_Down"]'},
                 "repeat": {"type": "integer", "description": "for key: number of presses"}, "dy": {"type": "number", "description": "wheel steps, positive is down; 5 is about half a screen"}, "seconds": {"type": "number"},
+                "nth": {"type": "integer", "description": "for select: position of the option in the dropdown list, 1 is the top one"},
                 "box": {"type": "array", "items": {"type": "number"}, "description": "for shot: [x0,y0,x1,y1] region to enlarge when small text is hard to read"},
                 "grid": {"type": "boolean", "description": "for shot: draw 0-1000 grid lines on the picture to find coordinates"}},
             "required": ["type"]}}}, ["actions"]))

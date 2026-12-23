@@ -26,7 +26,7 @@ class Box:
     def __init__(self, card=None, check=None, bash=None):
         self.card = card or {"card": "khảo sát", "scans": [], "gui": "", "web": False}
         self.check = check or {"bad": [], "files": ["/app/output/a.json"], "show": ["/app/output/a.json (2b)\n{}"], "writes": []}
-        self.bash, self.scripts = bash or (lambda s: ("ok", 0)), []
+        self.bash, self.scripts, self.cmds = bash or (lambda s: ("ok", 0)), [], []
         self.screen = lambda s: json.dumps({"shot": "final", "w": 1280, "h": 720, "b64": "QUJD"})
 
     async def upload_file(self, src, dst):
@@ -38,6 +38,7 @@ class Box:
             return types.SimpleNamespace(stdout="", stderr="", return_code=0)
         s = base64.b64decode(m[1]).decode()
         self.scripts.append(s)
+        self.cmds.append(cmd)
         out, rc = self.answer(s)
         out = await out if asyncio.iscoroutine(out) else out
         return types.SimpleNamespace(stdout=out, stderr="", return_code=rc)
@@ -274,6 +275,62 @@ class LoopTest(Base):
         for p in r.logs.rglob("*"):
             if p.is_file():
                 self.assertNotIn(KEY, p.read_text(encoding="utf-8", errors="replace"), p.name)
+
+
+class ClockTest(Base):
+    """Các mốc giờ, thử bằng đồng hồ có thể tua: chỉ harness và bộ gọi model thấy đồng hồ này."""
+
+    def setUp(self):
+        super().setUp()
+        self.shift, self.t0 = 0.0, None
+        clock = types.SimpleNamespace(monotonic=lambda: time.monotonic() + self.shift, time=time.time, strftime=time.strftime, gmtime=time.gmtime)
+        self.more = [mock.patch.object(agent, "time", clock), mock.patch.object(llm, "time", clock)]
+        for x in self.more:
+            x.start()
+        self.zero = clock.monotonic()
+
+    def tearDown(self):
+        for x in self.more:
+            x.stop()
+        super().tearDown()
+
+    def jump(self, at):
+        """Lệnh bash giả làm đồng hồ của lượt chạy tới giây `at`."""
+        def f(script):
+            self.shift += at - (time.monotonic() + self.shift - self.zero)
+            return "ok", 0
+        return f
+
+    def test_warning_marks(self):
+        for at, step, want in ((299, 40, 0), (389, 60, 0), (390.5, 60, 1), (509, 60, 1), (510.5, 60, 2), (320, 5, 1), (480, 4, 2)):
+            r = types.SimpleNamespace(elapsed=at, started=5.0, step=step, warned=0)
+            text = agent.Run.tag(r, "x")
+            self.assertEqual((r.warned, "LAST TURNS" in text, "Time is limited" in text), (want, want == 2, want == 1), at)
+
+    def test_command_never_runs_past_the_limit(self):
+        """Lệnh treo khi đang ghi: hạn của lệnh co lại theo giờ còn lại, và lượt vẫn còn chỗ để chốt bài."""
+        for at, longest in ((100, 300), (430, 99), (525, 21), (526, 21), (560, 21)):
+            self.shift, self.zero = 0.0, time.monotonic()
+            box = Box(bash=self.jump(at))
+            self.run_one([reply("", [("bash", {"command": "echo a"})]), reply("", [("bash", {"command": "ghi", "timeout": 300})]), reply("", [FINISH])], box, name=f"t{at}")
+            t = [int(m[1]) for m in (re.search(r"timeout -k 3 (\d+) bash", c) for c in box.cmds) if m]
+            self.assertTrue(t and all(x <= longest or x + at <= 598 for x in t[2:]) and all(at + x + 3 <= 600 for x in t[2:]), (at, t))
+
+    def test_late_finish_is_confirmed_without_examiner(self):
+        for at, calls in ((425, 1), (431, 0), (521, 0)):
+            self.shift, self.zero = 0.0, time.monotonic()
+            r = self.run_one([reply("", [("bash", {"command": "echo a"})]), reply("", [FINISH])], Box(bash=self.jump(at)), name=f"f{at}")
+            seen = sum("independent examiner" in b["messages"][0]["content"] for b in self.gw.bodies)
+            self.assertEqual((r.err, r.ctx.metadata["outcome"], seen), (None, "finished", calls), at)
+
+    def test_no_model_call_after_stop(self):
+        r = self.run_one([reply("", [("bash", {"command": "echo a"})]), reply("", [FINISH])], Box(bash=self.jump(575)))
+        self.assertEqual((r.err, r.ctx.metadata["outcome"], len(self.gw.bodies)), (None, "out_of_time", 1))
+
+    def test_budget_gone_between_two_steps_keeps_the_files(self):
+        r = self.run_one([reply("", [("bash", {"command": "ghi tệp"})]), reply("", [FINISH])], Box(bash=lambda s: (setattr(llm._budget, "cap", 1), ("ok", 0))[1]))
+        self.assertEqual(len(self.gw.bodies), 1)
+        self.assertEqual(sum(len(x.get("tool_calls") or []) for x in r.traj["steps"]), 1)
 
 
 class FailureTest(Base):
