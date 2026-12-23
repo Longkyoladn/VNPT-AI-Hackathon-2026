@@ -275,6 +275,17 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(seen, [6, 6, 9, 9])
         self.assertEqual([x["status"] for x in self.rows], [429, None, 429, 200])
 
+    def test_patience_follows_the_measured_speed(self):
+        with mock.patch.object(llm, "_speeds", llm.deque(maxlen=12)):
+            self.assertEqual(llm.patience(5500, 45, 85), 63)                 # chưa đo được gì: 100 token mỗi giây
+            llm._speeds.extend([150] * 6)
+            self.assertEqual((llm.patience(5500, 45, 85), llm.patience(1800, 30, 45)), (45, 30))
+            llm._speeds.extend([60] * 12)
+            self.assertEqual((llm.patience(5500, 45, 85), llm.patience(1800, 30, 45)), (85, 38))
+            llm._speeds.clear()
+            self.call([reply("a", completion=900), reply("b", completion=20)])
+            self.assertEqual(len(llm._speeds), 1)
+
     def test_cancelled_request_is_counted(self):
         self.gw, self.rows = Gateway([("slow", 3, reply("x"))]), []
 

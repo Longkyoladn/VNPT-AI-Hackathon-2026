@@ -210,6 +210,13 @@ class Ledger(Budget):
 
 _limiter: Limiter | None = None
 _budget: Budget | None = None
+_speeds: deque[float] = deque(maxlen=12)                                     # token ra mỗi giây của các câu trả lời gần nhất trong tiến trình
+
+
+def patience(tokens: int, low: float, high: float) -> float:
+    """Số giây đáng chờ một câu trả lời dài cỡ `tokens` trước khi coi là treo, theo tốc độ sinh chữ đo được gần đây (có đêm gateway chậm gấp đôi)."""
+    speed = sorted(_speeds)[len(_speeds) // 2] if len(_speeds) >= 4 else 100.0
+    return max(low, min(high, 8 + tokens / speed))
 
 
 def limiter() -> Limiter:
@@ -378,6 +385,8 @@ class LLM:
             else:
                 self.pending = None
                 lim.ok()
+                if u and u.completion_tokens >= 150:
+                    _speeds.append(u.completion_tokens / max(0.5, time.monotonic() - t0 - 1.5))
                 self.on_call(row | {"status": 200, "id": r.id, "sec": round(time.monotonic() - t0, 2), "finish": r.choices[0].finish_reason,
                                     "prompt": u.prompt_tokens if u else None, "completion": u.completion_tokens if u else None,
                                     "unverified_tokens": 0 if u else guess})

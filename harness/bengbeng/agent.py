@@ -18,7 +18,7 @@ from harbor.agents.base import AgentCapabilities, BaseAgent
 from harbor.agents.terminus_2.terminus_2 import Terminus2
 
 from . import __version__, guard, prompts, verdict
-from .llm import LLM, BudgetStop, ContextOverflow, EmptyReply, OutOfTime, budget, estimate_tokens
+from .llm import LLM, BudgetStop, ContextOverflow, EmptyReply, OutOfTime, budget, estimate_tokens, patience
 from .trajectory import Trajectory
 
 LIMIT = 600.0            # giới hạn của BTC cho mỗi lượt
@@ -215,7 +215,7 @@ class Run:
                 parts += [{"type": "text", "text": f"[{i}]"}, self.image_part(r)]
             msgs = [{"role": "system", "content": prompts.READER}, {"role": "user", "content": parts + [{"type": "text", "text": text}]}]
             model = self.a.read_fallback if self.a.read_fallback and depth >= 2 else self.a.read_model
-            cut = min(95, max(40, 15 + 5 * len(batch)))                          # đo V1: lô 10 trang đọc xong trong 27 giây, chậm nhất 28 giây
+            cut = max(min(95, max(40, 15 + 5 * len(batch))), patience(530 * len(batch), 40, 95))      # đo V1: lô 10 trang ra 5.300 token trong 27 giây
             try:                                                                 # lô nhiều trang mà treo thì chia đôi, trang lẻ thì gửi lại
                 r = await self.llm.chat(model, msgs, deadline=deadline, max_tokens=14_000, temperature=0.1, role="reader", attempts=3,
                                         hang_cuts=(cut, 60, 95), timeout_tries=1 if len(batch) > 1 else 3)
@@ -366,9 +366,10 @@ class Run:
                 break
             self.step += 1
             think = self.a.gui_think if self.gui and self.a.gui_think and self.step > 1 and not silent else self.a.think
-            # Đo trên 1.650 câu trả lời tốt của vòng chính: màn hình p99 24 giây, chậm nhất 34; đề khác p99 35 giây, chậm nhất 79. Mốc đầu là chỗ tổng giây mất vì treo và vì cắt nhầm nhỏ nhất.
-            # Sau một lần treo, 47 trên 47 lần gửi lại thành công đều xong trong 28 giây, còn 12% treo tiếp: mốc thứ hai chỉ nhích lên để che câu dài thật.
-            cuts = (110,) if silent else (32, 45, 110) if self.gui else (50, 70, 110)
+            # Đo trên 1.650 câu trả lời tốt: đề màn hình p99 24 giây, chậm nhất 34; đề khác p99 35 giây, chậm nhất 79. Các mốc này làm tổng giây mất vì treo và vì cắt nhầm nhỏ nhất.
+            # Sau một lần treo, mọi lần gửi lại thành công đều xong trong 28 giây, còn 12% treo tiếp: mốc thứ hai chỉ nhích lên để che câu dài thật.
+            wait = patience(1800, 30, 45) if self.gui else patience(5500, 45, 85)
+            cuts = (110,) if silent else (wait, wait * 1.35, 110)
             try:
                 r = await self.llm.chat(self.a.main_model, self.outgoing(), deadline=self.deadline, tools=self.tools, think=think,
                                         max_tokens=REPLY_CAP if silent < 1 else 11_000, hang_cuts=cuts)
