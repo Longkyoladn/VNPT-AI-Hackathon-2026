@@ -13,7 +13,8 @@ RUN pip install --no-deps -r /opt/requirements.lock && pip check
 
 COPY harness/bengbeng /opt/harness/bengbeng
 COPY harness/tests/__init__.py harness/tests/gateway.py harness/tests/test_llm.py harness/tests/test_agent.py harness/tests/test_verdict.py /opt/harness/tests/
-COPY harness/README.md docker/README.md /opt/harness/docs/
+COPY harness/README.md /opt/harness/docs/HARNESS.md
+COPY docker/README.md /opt/harness/docs/README.md
 COPY docker/entrypoint.sh /usr/local/bin/bengbeng
 RUN chmod 0755 /usr/local/bin/bengbeng && mkdir -p /work
 
