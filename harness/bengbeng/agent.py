@@ -342,7 +342,8 @@ class Run:
                 res, path = await self.transcribe(info["scans"], until=READ_UNTIL)
                 card += "\n\nPICTURES AND SCANNED PAGES, already read for you by the page reader (use view to check a picture yourself): " + self.pages_text(res, path, 18_000)
             except (OutOfTime, EmptyReply, openai.APIError) as e:
-                card += f"\n\nPictures and scanned pages not read yet ({type(e).__name__}): {', '.join(info['scans'][:40])}"
+                card += (f"\n\nNOT READ: {', '.join(info['scans'][:40])} ({type(e).__name__}). The content of these pictures and scanned pages is unknown, which is not the same as empty: "
+                         "read them with read_pages or view first.")
         if self.gui:
             for r in await self.sh_json(self.put_json("/tmp/.hx/a.json", []) + f"python3 {BOX}/gui.py /tmp/.hx/a.json", 40):
                 if "b64" in r:

@@ -406,6 +406,21 @@ class FailureTest(Base):
         self.assertEqual(sum(n for _, n, *_ in seen if n <= 2), 7, seen)
         self.assertTrue(all(c[0] >= 40 for _, _, c, _ in seen))
 
+    def test_page_that_hangs_three_times_is_unknown_not_empty(self):
+        """Ba lần treo liên tiếp trên cùng một trang: ngừng gửi lại, nói rõ là chưa đọc được, lượt vẫn đi tiếp."""
+        reads, real = [], asyncio.wait_for
+
+        def f(body):
+            if body.get("tools"):
+                return reply("", [FINISH])
+            reads.append(1)
+            return ("slow", 1.6, reply("=== [1]\nmuộn"))
+        with mock.patch.object(llm.asyncio, "wait_for", lambda c, t: real(c, t / 100)):
+            r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png"], "gui": "", "web": False}))
+        self.assertEqual((r.err, r.ctx.metadata["outcome"], len(reads)), (None, "finished", 3))
+        self.assertIn("NOT READ: /app/files/1.png", r.raw)
+        self.assertNotIn("muộn", r.raw)
+
     def test_reader_failure_keeps_other_pages(self):
         def read(body):
             if body.get("tools"):
@@ -438,7 +453,7 @@ class FailureTest(Base):
         self.ps[-1].start()
         r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png"], "gui": "", "web": False}))
         self.assertIsNone(r.err)
-        self.assertIn("not read yet", r.raw)
+        self.assertIn("NOT READ: ", r.raw)
 
 
 class ParallelTest(Base):
