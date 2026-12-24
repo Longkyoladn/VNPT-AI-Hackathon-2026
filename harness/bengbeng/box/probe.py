@@ -208,9 +208,9 @@ def main(instr):
     print(json.dumps({"card": "\n".join(out), "scans": scans, "gui": gui, "web": web, "outputs": outs}, ensure_ascii=False))
 
 
-def sources(task):
+def sources(task, changed=()):
     """Bản dài của các tệp nguồn đọc được bằng mã, dùng làm chứng cứ cho bước soát cuối."""
-    out = []
+    out = ["(changed by the worker, shown in their present state: " + ", ".join(changed[:20]) + ")"] if changed else []
     try:
         instr = open(task, encoding="utf-8").read()
         show_docs([p for p in json.load(open("/tmp/.hx/docs.json")) if os.path.exists(p) and not p.lower().endswith(IMG)], instr, out, [], 26000, wide=True)
@@ -223,8 +223,8 @@ def check(task=None):
     """Kiểm tra cuối: tệp nguồn còn nguyên, nội dung /app/output, các lệnh ghi web đã gửi."""
     src = json.load(open("/tmp/.hx/src.json"))
     now = set(walk())
-    bad = [f"MODIFIED {p}" for p, h in src.items() if p in now and sha(p) != h] + [f"DELETED {p}" for p in src if p not in now]
-    bad += [f"ADDED {p}" for p in sorted(now - set(src))]
+    edited, bad = [p for p, h in src.items() if p in now and sha(p) != h], []
+    changed = [f"MODIFIED {p}" for p in edited] + [f"DELETED {p}" for p in src if p not in now] + [f"ADDED {p}" for p in sorted(now - set(src))]
     files, show = [], []
     for d, _, fs in os.walk("/app/output"):
         files += [os.path.join(d, f) for f in sorted(fs)]
@@ -251,7 +251,8 @@ def check(task=None):
         for l in open("/tmp/.hx/writes.jsonl", encoding="utf-8"):
             r = json.loads(l)
             writes.append(f"{'HTTP ' + str(r['status']) if r['status'] else 'NO ANSWER (may or may not have been applied)'} POST {re.sub(r'^https?://[^/]+', '', r['url'])} {json.dumps(r['data'], ensure_ascii=False)[:420]}")
-    print(json.dumps({"bad": bad, "files": files, "show": show, "writes": writes, "sources": sources(task) if task else ""}, ensure_ascii=False))
+    digest = hashlib.sha256(json.dumps([[(p, sha(p)) for p in sorted(files) + edited + sorted(now - set(src))], changed, writes]).encode()).hexdigest()
+    print(json.dumps({"bad": bad, "changed": changed, "files": files, "show": show, "writes": writes, "digest": digest, "sources": sources(task, edited) if task else ""}, ensure_ascii=False))
 
 
 if __name__ == "__main__":

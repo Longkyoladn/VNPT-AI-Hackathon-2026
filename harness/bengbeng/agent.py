@@ -25,9 +25,11 @@ LIMIT = 600.0            # giới hạn của BTC cho mỗi lượt
 STOP = 574.0             # sau mốc này không gọi model nữa
 READ_UNTIL = 300.0       # việc đọc trước các trang scan phải dừng ở mốc này, chừa thời gian cho phần làm bài
 AUDIT_UNTIL = 430.0      # quá mốc này không gọi người soát độc lập nữa, chỉ kiểm tra bằng mã rồi để model tự soát
-AUDIT_AGAIN = 360.0      # mốc tương ứng khi lần báo xong trước chưa được soát (còn lỗi cơ học, hoặc lần soát hỏng vì gateway)
+AUDIT_AGAIN = 360.0      # mốc tương ứng cho lần soát thứ hai (lần đầu hỏng vì gateway, hoặc model đã sửa bài sau khi được soát)
 WRAP_UP = 390.0          # từ đây nhắc model thôi khám phá, làm nốt việc bắt buộc
 LAST_CALL = 510.0        # từ đây chỉ còn chỗ cho một, hai lượt: lưu kết quả tốt nhất đang có rồi kết thúc
+LATE = 520.0             # báo xong sau mốc này thì nhận luôn, trừ khi mã vừa thấy điều model chưa biết
+LAST_WORD = 545.0        # sau mốc này không còn chỗ cho một câu trả lời nữa: nhận bài với mọi điều đang có
 AUDIT_THINK = "low"      # đo trên các lượt đã chấm: mức medium hay tính nhẩm lại mọi dòng rồi bị cắt trước khi kết luận
 GATEWAY_DOWN = 60.0      # lỗi gateway kéo dài từng này giây ngay trước khi dừng thì lượt được coi là hỏng vì gateway
 BOX = "/tmp/.hx"
@@ -106,7 +108,9 @@ class Run:
         self.card = ""
         self.audited = ""                                # "", "ok", "doubts", "unclear" hoặc "failed:..."
         self.audits = 0
-        self.last_bad: list[str] = []
+        self.told: tuple[list, list] = ([], [])          # lỗi và sự kiện đã nêu ở lần báo xong trước
+        self.mark = None                                 # dấu của trạng thái mà người soát đã xem
+        self.verified = ""                               # "checked", "unverified" hoặc "problems" khi kết thúc bằng finish
         self.web = False
         self.outcome = "running"
         self.recent: list[str] = []
@@ -125,7 +129,7 @@ class Run:
         t = self.traj.totals()
         self.context.n_input_tokens, self.context.n_output_tokens = t["prompt"], t["completion"]
         self.context.metadata = {"calls": t["calls"], "unverified_tokens": t["unverified"], "rejected_429": t["rejected_429"], "errors": t["errors"],
-                                 "seconds": round(self.elapsed, 1), "steps": self.step, "reviewed": self.reviewed, "audit": self.audited, "outcome": self.outcome}
+                                 "seconds": round(self.elapsed, 1), "steps": self.step, "reviewed": self.reviewed, "audit": self.audited, "outcome": self.outcome, "verified": self.verified}
 
     @property
     def elapsed(self) -> float:
@@ -601,25 +605,36 @@ class Run:
             self.audited = "failed:cut"
         return out[:5000] if self.audited == "doubts" else out[:1500] if self.audited == "unclear" else ""
 
+    def end(self, wrong: list[str], clean: bool = False):
+        """Nhận bài với trạng thái đang có. `self.verified` nói thật bài đã được soát, chưa soát hay còn lỗi đã biết; đây là ghi chép nội bộ, không đổi cách kết thúc lượt."""
+        self.outcome, self.verified = "finished", "problems" if wrong else "checked" if clean else "unverified"
+        return {"checked": "confirmed", "unverified": "accepted; no independent check of this final state"}.get(self.verified) or "accepted with unresolved points: " + "; ".join(wrong)[:600], None, True
+
     async def finish(self, failed: bool = False, summary: str = ""):
-        """Soát trạng thái cuối: kiểm tra cơ học bằng mã, rồi một người soát độc lập. Cả hai đều sạch thì kết thúc ngay; không thì trả điểm nghi ngờ cho model xử lý."""
+        """Soát trạng thái cuối: kiểm tra cơ học bằng mã, rồi một người soát độc lập. Cả hai đều sạch thì kết thúc ngay; không thì trả điểm phải xem cho model xử lý.
+
+        Mã tách hai loại. Lỗi chắc chắn (tệp hỏng, lệnh đi kèm thất bại) không bao giờ thành sạch, dù người soát nói OK. Sự kiện (tệp có tên trong đề mà không thấy,
+        tệp nguồn bị đổi) đúng hay sai tùy đề: nêu cho model một lần, model giữ nguyên thì người soát xem."""
         self.reviewed += 1
         rows = await self.sh_json(f"python3 {BOX}/probe.py check {BOX}/task.md", 70)
-        r = rows[-1] if rows else {"bad": [], "files": [], "show": ["(the harness could not read the final state; check it yourself)"], "writes": []}
+        r = rows[-1] if rows else {"bad": [], "changed": [], "files": [], "show": ["(the harness could not read the final state; check it yourself)"], "writes": []}
         want = {x.rstrip(".,;:/") for x in re.findall(r"/app/output/[\w./-]*\w\.\w+", self.instruction)}
-        missing = [f"MISSING {p} (named in the task)" for p in sorted(want) if rows and p not in r["files"]]
-        bad = r["bad"] + missing
-        again, same = self.reviewed >= 2, bad == self.last_bad
-        self.last_bad = list(bad)
+        facts = r.get("changed", []) + [f"NOT PRESENT {p} (named in the task)" for p in sorted(want) if rows and p not in r["files"]]
+        wrong = r["bad"] + (["A command sent together with this finish call failed; read its output above."] if failed else [])
+        again, news = self.reviewed >= 2, bool(wrong or facts) and (wrong, facts) != self.told
+        settled = not wrong and (not facts or facts == self.told[1])
+        self.told = (wrong, facts)
+        mark = r.get("digest")
+        moved = self.audited in ("ok", "doubts", "unclear") and mark not in (None, self.mark) and self.audits < 2             # model đã sửa sau lần soát: bản mới chưa ai xem
         retry = self.audited.startswith("failed:") and self.audited != "failed:cut" and self.audits < 2          # lần soát trước hỏng vì gateway
-        need = ((not self.audited or retry) and not missing and (not (bad or failed) or again)                     # chưa đủ tệp thì khoan soát: chỉ có một lượt soát
-                and self.elapsed < (AUDIT_AGAIN if again else AUDIT_UNTIL))
-        if again and (not (bad or failed) or self.reviewed >= 4) and not need or self.elapsed > 520:
-            self.outcome = "finished"
-            return "confirmed", None, True
-        if failed:
-            bad.append("A command sent together with this finish call failed; read its output above.")
-        lines = ["Problems found by the harness:\n" + "\n".join(bad)] if bad else ["No mechanical problem found."]
+        need = ((not self.audited or retry or moved) and (not wrong or again) and (not facts or settled or bool(wrong) and again)      # sự kiện mới thì để model xem trước
+                and self.elapsed < (AUDIT_AGAIN if self.audited else AUDIT_UNTIL))
+        if not need and (again and (settled or self.reviewed >= 4) or self.elapsed > (LAST_WORD if news else LATE)):
+            return self.end(wrong, self.audited == "ok" and mark == self.mark)
+        lines = ["Problems found by the harness:\n" + "\n".join(wrong)] if wrong else []
+        if facts:
+            lines.append(prompts.FACTS.replace("{facts}", "\n".join(facts[:40])))
+        lines = lines or ["No mechanical problem found."]
         lines.append("Files in /app/output:\n" + ("\n".join(r["show"]) or "(none)"))
         if r["writes"]:
             lines.append(f"Web writes sent ({len(r['writes'])}):\n" + "\n".join(r["writes"][:40]))
@@ -629,12 +644,10 @@ class Run:
         if self.gui:
             shot = [self.image_part(x) for x in await self.sh_json(self.put_json("/tmp/.hx/a.json", []) + f"python3 {BOX}/gui.py /tmp/.hx/a.json", 40) if "b64" in x][:1]
         if need:
-            self.audits += 1
+            self.audits, self.mark = self.audits + 1, mark
             doubts = await self.audit("\n".join(lines), summary, shot, r.get("sources") or "")
-            clean = self.audited == "ok" and not failed and (not bad or same)
-            if clean or again and not self.audited.startswith("doubts") and not (bad or failed):      # model đã tự soát một lần rồi thì không bắt soát thêm vì người soát hỏng
-                self.outcome = "finished"
-                return "confirmed", None, True
+            if settled and (self.audited == "ok" or again and not self.audited.startswith("doubts")):      # model đã tự soát một lần rồi thì không bắt soát thêm vì người soát hỏng
+                return self.end(wrong, self.audited == "ok")
             if doubts:
                 lines.append((prompts.DOUBTS if self.audited == "doubts" else prompts.UNCLEAR).replace("{doubts}", doubts))
         text = prompts.REVIEW.replace("{state}", "\n".join(lines))

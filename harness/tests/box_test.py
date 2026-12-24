@@ -360,8 +360,15 @@ class ToolsTest(unittest.TestCase):
         open("/app/files/b.csv", "a").write("x")
         open("/app/files/moi.txt", "w").write("x")
         c = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "check")[0])
-        self.assertEqual(sorted(b.split()[0] for b in c["bad"]), ["ADDED", "INVALID", "MODIFIED"])
+        self.assertEqual([b.split()[0] for b in c["bad"]], ["INVALID"])                     # hỏng là lỗi; đổi tệp nguồn là sự kiện, đúng sai tùy đề
+        self.assertEqual(sorted(b.split()[0] for b in c["changed"]), ["ADDED", "MODIFIED"])
         self.assertEqual(c["sources"], "")
+        again = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "check")[0])
+        open("/app/files/b.csv", "a").write("y")
+        later = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "check", "/tmp/.hx/task.md")[0])
+        self.assertEqual(c["digest"], again["digest"])
+        self.assertNotEqual(c["digest"], later["digest"])                                    # sửa tiếp trong tệp đã đổi cũng là trạng thái mới
+        self.assertIn("changed by the worker, shown in their present state: /app/files/b.csv", later["sources"])
 
     def test_check_gives_long_extracts_to_the_auditor(self):
         os.makedirs("/app/files", exist_ok=True)

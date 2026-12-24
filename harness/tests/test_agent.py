@@ -63,7 +63,7 @@ def auditing(script, verdict="OK"):
 
     def f(body):
         if "independent examiner" in body["messages"][0]["content"]:
-            return reply(verdict) if isinstance(verdict, str) else verdict
+            return reply(verdict) if isinstance(verdict, str) else verdict(body) if callable(verdict) else verdict
         last[0] = next(it, last[0])
         return last[0](body) if callable(last[0]) else last[0]
     return [f]
@@ -142,11 +142,6 @@ class LoopTest(Base):
         self.assertIn("echo từ văn bản", box.scripts)
         self.assertIsNone(r.err)
 
-    def test_finish_is_refused_while_output_is_missing(self):
-        r = self.run_one([reply("", [FINISH])], Box(check={"bad": [], "files": [], "show": [], "writes": []}))
-        self.assertEqual(r.ctx.metadata["reviewed"], 4)
-        self.assertIn("MISSING /app/output/a.json", r.raw)
-
     def test_finish_not_confirmed_when_the_command_beside_it_failed(self):
         n = []
 
@@ -185,7 +180,7 @@ class LoopTest(Base):
         r = self.run_one([reply("", [FINISH])], box)
         self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"]), ("finished", "ok"))
         self.assertIn("could not read the final state", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
-        self.assertNotIn("MISSING", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
+        self.assertNotIn("NOT PRESENT", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
 
     def test_unclear_examiner_causes_one_self_review_and_no_doubts(self):
         r = self.run_one([reply("", [FINISH])], verdict="Không đủ dữ liệu để kết luận.")
@@ -207,10 +202,6 @@ class LoopTest(Base):
         self.assertEqual(r.ctx.metadata["audit"], "doubts")
         self.assertIn("KH-1: is 5", said)
         self.assertNotIn("KH-2", said)
-
-    def test_same_mechanical_note_does_not_ask_for_finish_four_times(self):
-        r = self.run_one([reply("", [FINISH])], Box(check={"bad": ["ADDED /app/files/x"], "files": ["/app/output/a.json"], "show": [], "writes": []}))
-        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"], r.ctx.metadata["reviewed"]), ("finished", "ok", 2))
 
     def test_zero_web_writes_are_reported(self):
         self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [], "gui": "", "web": True}))
@@ -285,6 +276,105 @@ class LoopTest(Base):
                 self.assertNotIn(KEY, p.read_text(encoding="utf-8", errors="replace"), p.name)
 
 
+class World(Box):
+    """Container giả có trạng thái: lệnh bash của kịch bản đổi trạng thái, lần kiểm cuối đọc đúng trạng thái đó."""
+
+    def __init__(self, files=None, changed=(), bad=(), card=None):
+        super().__init__(card=card)
+        self.files, self.changed, self.broken = dict(files or {}), list(changed), list(bad)
+        self.bash = self.act
+
+    def act(self, s):
+        for l in s.splitlines():
+            w = l.split(" ", 2)
+            if w[0] == "write":
+                self.files[w[1]] = w[2]
+                self.broken = [b for b in self.broken if w[1] not in b]
+            elif w[0] == "fail":
+                return "Traceback", 1
+        return "ok", 0
+
+    def answer(self, s):
+        if "probe.py check" in s:
+            st = [sorted(self.files.items()), self.changed]
+            return json.dumps({"bad": self.broken, "changed": self.changed, "files": sorted(self.files), "show": [f"{k}\n{v}" for k, v in sorted(self.files.items())], "writes": [], "digest": repr(st)}, ensure_ascii=False), 0
+        return super().answer(s)
+
+
+class FinishTest(Base):
+    """Điều phải đúng khi báo xong, không phụ thuộc số lần gọi: lỗi chắc chắn không bao giờ thành sạch, sự kiện không bị gọi là lỗi, bản cuối là bản được soát."""
+    TASK = "Ghi /app/output/a.json. Nếu có lỗi thì ghi /app/output/loi.csv"
+    GOOD = {"/app/output/a.json": "{}"}
+
+    def seen(self):
+        """Phần trạng thái mà người soát đã thấy ở từng lần."""
+        return [m if isinstance(m := b["messages"][1]["content"], str) else m[0]["text"] for b in self.gw.bodies if "independent examiner" in b["messages"][0]["content"]]
+
+    def go(self, script, world, **kw):
+        r = self.run_one(script, world, task=self.TASK, **kw)
+        self.assertIsNone(r.err)
+        self.assertEqual(r.ctx.metadata["outcome"], "finished")
+        return r, r.ctx.metadata
+
+    def test_conditional_file_is_a_fact_and_still_gets_an_examiner(self):
+        r, m = self.go([reply("", [FINISH])], World(self.GOOD))
+        self.assertEqual((m["verified"], m["audit"], m["reviewed"]), ("checked", "ok", 2))
+        told = self.gw.bodies[1]["messages"][-1]["content"]
+        self.assertIn("NOT PRESENT /app/output/loi.csv", told)
+        self.assertNotIn("Problems found", told)
+        self.assertIn("NOT PRESENT /app/output/loi.csv", self.seen()[0])
+
+    def test_forgotten_file_is_written_and_the_examiner_sees_the_final_version(self):
+        r, m = self.go([reply("", [FINISH]), reply("", [("bash", {"command": "write /app/output/a.json {\"x\":7}"}), FINISH]), reply("", [FINISH])], World())
+        self.assertEqual((m["verified"], len(self.seen())), ("checked", 1))
+        self.assertIn('{"x":7}', self.seen()[0])
+
+    def test_forgotten_file_found_by_the_examiner_only_is_examined_again(self):
+        """Model khăng khăng không cần tệp; người soát chỉ ra; bản có tệp phải được soát lại."""
+        v = iter(["- a.json: is missing, should be present, because the task asks for it", "OK"])
+        r, m = self.go([reply("", [FINISH]), reply("", [FINISH]), reply("", [("bash", {"command": "write /app/output/a.json {\"x\":7}"}), FINISH]), reply("", [FINISH])], World(), verdict=lambda b: reply(next(v)))
+        self.assertEqual((m["verified"], m["audit"], len(self.seen())), ("checked", "ok", 2))
+        self.assertNotIn('{"x":7}', self.seen()[0])
+        self.assertIn('{"x":7}', self.seen()[1])
+
+    def test_broken_required_json_never_becomes_clean(self):
+        for verdict in ("OK", "- a: is 1, should be 2, because x", "Không rõ.", error(400, "hỏng")):
+            with self.subTest(str(verdict)[:20]):
+                self.tearDown(), self.setUp()
+                r, m = self.go([reply("", [FINISH])], World(self.GOOD, bad=["INVALID JSON /app/output/a.json: x"]), verdict=verdict)
+                self.assertEqual(m["verified"], "problems")
+                self.assertIn("accepted with unresolved points: INVALID JSON", r.raw)
+
+    def test_broken_json_that_gets_repaired_is_examined_and_clean(self):
+        r, m = self.go([reply("", [FINISH]), reply("", [("bash", {"command": "write /app/output/a.json {\"x\":7}"}), FINISH]), reply("", [FINISH])],
+                       World({"/app/output/a.json": "{", "/app/output/loi.csv": ""}, bad=["INVALID JSON /app/output/a.json: x"]))
+        self.assertEqual((m["verified"], len(self.seen())), ("checked", 1))
+        self.assertIn('{"x":7}', self.seen()[0])
+
+    def test_change_in_place_is_shown_once_not_called_a_problem(self):
+        r, m = self.go([reply("", [FINISH])], World(self.GOOD | {"/app/output/loi.csv": ""}, changed=["MODIFIED /app/files/kho.csv"]))
+        self.assertEqual((m["verified"], m["reviewed"]), ("checked", 2))
+        self.assertNotIn("Problems found", self.gw.bodies[1]["messages"][-1]["content"])
+
+    def test_repair_after_doubts_is_examined_again_and_only_then_clean(self):
+        full = self.GOOD | {"/app/output/loi.csv": ""}
+        fix = [reply("", [FINISH]), reply("", [("bash", {"command": "write /app/output/a.json {\"x\":7}"}), FINISH]), reply("", [FINISH])]
+        v = iter(["- a: is 1, should be 7, because x", "OK"])
+        r, m = self.go(fix, World(full), verdict=lambda b: reply(next(v)))
+        self.assertEqual((m["verified"], len(self.seen())), ("checked", 2))
+        self.tearDown(), self.setUp()
+        r, m = self.go(fix, World(full), verdict="- a: is 1, should be 7, because x")          # người soát vẫn chê: không soát lần ba, không tự nhận là sạch
+        self.assertEqual((m["verified"], len(self.seen())), ("unverified", 2))
+
+    def test_unchanged_answer_after_doubts_is_not_examined_twice(self):
+        r, m = self.go([reply("", [FINISH])], World(self.GOOD | {"/app/output/loi.csv": ""}), verdict="- a: is 1, should be 7, because x")
+        self.assertEqual((m["verified"], len(self.seen()), m["reviewed"]), ("unverified", 1, 2))
+
+    def test_cut_examiner_is_not_a_confirmation(self):
+        r, m = self.go([reply("", [FINISH])], World(self.GOOD | {"/app/output/loi.csv": ""}), verdict=reply("", finish="length"))
+        self.assertEqual((m["verified"], m["audit"]), ("unverified", "failed:cut"))
+
+
 class ClockTest(Base):
     """Các mốc giờ, thử bằng đồng hồ có thể tua: chỉ harness và bộ gọi model thấy đồng hồ này."""
 
@@ -330,6 +420,25 @@ class ClockTest(Base):
             r = self.run_one([reply("", [("bash", {"command": "echo a"})]), reply("", [FINISH])], Box(bash=self.jump(at)), name=f"f{at}")
             seen = sum("independent examiner" in b["messages"][0]["content"] for b in self.gw.bodies)
             self.assertEqual((r.err, r.ctx.metadata["outcome"], seen), (None, "finished", calls), at)
+
+    def test_facts_and_faults_by_the_clock(self):
+        """Tệp thiếu thật, model viết bù ngay khi được nhắc. Báo xong lần đầu ở giây `at`: bản cuối phải có tệp chừng nào còn chỗ cho một câu trả lời."""
+        fix = ("bash", {"command": "write /app/output/a.json {\"x\":7}"})
+        for at, files, state in ((100, 1, "checked"), (370, 1, "checked"), (440, 1, "unverified"), (521, 1, "unverified"), (546, 0, "unverified")):
+            self.shift, self.zero = 0.0, time.monotonic()
+            w = World()
+            act = w.bash
+            w.bash = lambda s: self.jump(at)(s) if s == "tua" else act(s)
+            r = self.run_one([reply("", [("bash", {"command": "tua"})]), reply("", [FINISH]), reply("", [fix, FINISH]), reply("", [FINISH])], w, name=f"k{at}")
+            self.assertEqual((r.err, r.ctx.metadata["outcome"], len(w.files), r.ctx.metadata["verified"]), (None, "finished", files, state), at)
+
+    def test_known_fault_near_the_end_is_written_down(self):
+        for at in (521, 546):
+            self.shift, self.zero = 0.0, time.monotonic()
+            w = World({"/app/output/a.json": "{"}, bad=["INVALID JSON /app/output/a.json: x"])
+            w.bash = self.jump(at)
+            r = self.run_one([reply("", [("bash", {"command": "tua"})]), reply("", [FINISH])], w, name=f"h{at}")
+            self.assertEqual((r.err, r.ctx.metadata["outcome"], r.ctx.metadata["verified"]), (None, "finished", "problems"), at)
 
     def test_no_model_call_after_stop(self):
         r = self.run_one([reply("", [("bash", {"command": "echo a"})]), reply("", [FINISH])], Box(bash=self.jump(575)))
