@@ -219,7 +219,7 @@ class Page:
     def text(self):
         if self.json is not None:
             return json.dumps(self.json, ensure_ascii=False)
-        return _tidy(_render(self.root)) if self.root.kids else (self.html or f"<{self.ctype} {len(self.body)} bytes>")
+        return (_tidy(_render(self.root)) + (f"\n[this page forwards to]({self.forward})" if self.forward else "")) if self.root.kids else (self.html or f"<{self.ctype} {len(self.body)} bytes>")
 
     @property
     def main(self):
@@ -248,9 +248,16 @@ class Page:
         return _tidy("".join(k for k in t[0].kids if isinstance(k, str))) if t else ""
 
     @property
+    def forward(self):
+        """Địa chỉ mà trình duyệt tự chuyển tới (meta refresh), "" nếu không có."""
+        for a in self.root.find("meta"):
+            if a.attrs.get("http-equiv", "").lower() == "refresh" and (m := re.search(r"url\s*=\s*['\"]?([^'\"]+)", a.attrs.get("content", ""), re.I)):
+                return urllib.parse.urljoin(self.url, m[1].strip())
+        return ""
+
+    @property
     def links(self):
-        on = [m[1] for a in self.root.find("meta") if a.attrs.get("http-equiv", "").lower() == "refresh" and (m := re.search(r"url\s*=\s*['\"]?([^'\"]+)", a.attrs.get("content", ""), re.I))]
-        return [("this page forwards here", x.strip()) for x in on] + [(_plain(a), a.attrs["href"]) for a in self.root.find("a") if a.attrs.get("href")] + [(f"frame {a.attrs.get('name', '')}".strip(), a.attrs["src"]) for a in self.root.find("frame", "iframe") if a.attrs.get("src")]
+        return [(_plain(a), a.attrs["href"]) for a in self.root.find("a") if a.attrs.get("href")] + [(f"frame {a.attrs.get('name', '')}".strip(), a.attrs["src"]) for a in self.root.find("frame", "iframe") if a.attrs.get("src")]
 
     @property
     def forms(self):
@@ -674,7 +681,9 @@ class Tour:
     def __init__(self):
         self.used, self.recs, self.rest, self.notes, self.asked, self.offer = 0.0, [], [], [], set(), []
         self.js, self.api, self.items, self.lists = "", {}, {}, {}      # items: các dòng của mỗi endpoint dạng danh sách; lists: ghi chú về danh sách đã mở
-        p = get(_S["base"])                                                  # trang gốc: chờ và gửi lại như bình thường
+        p, hops = get(_S["base"]), 0                                         # trang gốc: chờ và gửi lại như bình thường
+        while p.forward and hops < 3 and urllib.parse.urlsplit(p.forward).netloc == urllib.parse.urlsplit(p.url).netloc and p.forward != p.url:
+            p, hops = get(p.forward), hops + 1                               # trang chỉ để chuyển tiếp: đi theo như trình duyệt
         self.base = urllib.parse.urldefrag(p.url)[0]
         self.pages = [(self.base, p)]
         self.bad = f"GET {_S['base']} -> HTTP {p.status} {p.text[:200]}" if p.status != 200 else ""
@@ -733,7 +742,7 @@ class Tour:
                 """Chữ đứng ngay trước link trên cùng dòng: nhãn hay câu dẫn cho biết link làm gì."""
                 i = body.find(f"]({h})")
                 x = re.sub(r"\[[^\]]*\]\([^)]*\)", "", body[body.rfind("\n", 0, max(i, 0)) + 1:max(i, 0)])
-                x = re.sub(r"\s+", " ", x[:x.rfind("[")] if "[" in x else x).strip(" |·•-")[-70:]
+                x = re.sub(r"\s+", " ", x[:x.rfind("[")] if "[" in x else x).strip(" |·•-")[-70:].strip()
                 return f' (after the words "{x}")' if len(x) > 2 else ""
             mine, names, alike = {urllib.parse.urljoin(q.url, r["_href"]) for t in q.tables for r in t if "_href" in r}, {}, {}
             for text, h in q.links:
