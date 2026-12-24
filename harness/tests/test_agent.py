@@ -24,9 +24,10 @@ class Box:
     """Container giả: giải mã script harness gửi vào rồi trả đầu ra định sẵn."""
 
     def __init__(self, card=None, check=None, bash=None):
-        self.card = card or {"card": "khảo sát", "scans": [], "gui": "", "web": False}
+        self.card = card or {"card": "khảo sát", "scans": [], "gui": "", "site": ""}
         self.check = check or {"bad": [], "files": ["/app/output/a.json"], "show": ["/app/output/a.json (2b)\n{}"], "writes": []}
         self.bash, self.scripts, self.cmds = bash or (lambda s: ("ok", 0)), [], []
+        self.pages = lambda w: json.dumps({"ask": []} if w[0] != "card" else {"card": "WEB SITE", "scans": []})
         self.screen = lambda s: json.dumps({"shot": "final", "w": 1280, "h": 720, "b64": "QUJD"})
 
     async def upload_file(self, src, dst):
@@ -46,6 +47,8 @@ class Box:
     def answer(self, s):
         if "probe.py check" in s:
             return json.dumps(self.check, ensure_ascii=False), 0
+        if "probe.py site" in s:
+            return self.pages(s.split("probe.py site ")[1].split()), 0
         if "probe.py" in s:
             return json.dumps(self.card, ensure_ascii=False), 0
         if "pages.py" in s:
@@ -161,7 +164,7 @@ class LoopTest(Base):
 
     def test_failed_screen_action_beside_finish_is_noticed(self):
         """Kết quả của `gui` là danh sách có ảnh; lỗi nằm trong phần chữ."""
-        box, n = Box(card={"card": "x", "scans": [], "gui": "http", "web": False}), []
+        box, n = Box(card={"card": "x", "scans": [], "gui": "http", "site": ""}), []
 
         def screen(s):
             n.append(s)
@@ -204,11 +207,37 @@ class LoopTest(Base):
         self.assertNotIn("KH-2", said)
 
     def test_zero_web_writes_are_reported(self):
-        self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [], "gui": "", "web": True}))
+        self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [], "gui": "", "site": "http://x/"}))
         self.assertIn("Web writes sent through the `web` module: none", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
 
+    def test_only_chosen_addresses_are_opened_by_the_survey(self):
+        """Model chọn mục nào thì mã mở đúng mục đó; trả lời hỏng, hỏi hỏng hay treo thì không mở gì và lượt vẫn chạy tiếp."""
+        site = {"card": "x", "scans": [], "gui": "", "site": "http://x/"}
+        for answer, opened in ((reply('{"open": [1, 3, 9]}'), ["open", "1,3"]), (reply("Mở hết 1, 2, 3"), None), (reply('{"open": []}'), None), (error(400, "hỏng"), None)):
+            with self.subTest(str(opened)):
+                self.tearDown(), self.setUp()
+                box, sent = Box(card=site), []
+
+                def pages(w):
+                    sent.append(w)
+                    return json.dumps({"card": "TRANG", "scans": []} if w[0] == "card" else {"ask": ["a", "b", "c"] if w[0] == "start" else []})
+                box.pages = pages
+                r = self.run_one([answer, reply("", [FINISH])], box)
+                self.assertEqual((r.err, r.ctx.metadata["outcome"]), (None, "finished"))
+                self.assertEqual(sent, [["start"], *([opened] if opened else []), ["card"]])
+                self.assertIn("TRANG", self.gw.bodies[1]["messages"][1]["content"])
+
+    def test_dead_site_keeps_the_file_part_of_the_survey(self):
+        box = Box(card={"card": "PHẦN TỆP", "scans": [], "gui": "", "site": "http://x/"})
+        box.pages = lambda w: "\n[TIMEOUT after 80s]"
+        self.run_one([reply("", [FINISH])], box)
+        b = self.gw.bodies[0]["messages"]
+        self.assertIn("PHẦN TỆP", b[1]["content"])
+        self.assertIn("was not surveyed", b[1]["content"])
+        self.assertIn("WEB SITE: use the `web` module", b[0]["content"])
+
     def test_line_separator_inside_json_survives(self):
-        r = self.run_one([reply("", [FINISH])], Box(card={"card": "trước\u2028sau", "scans": [], "gui": "", "web": False}))
+        r = self.run_one([reply("", [FINISH])], Box(card={"card": "trước\u2028sau", "scans": [], "gui": "", "site": ""}))
         self.assertIn("trước", r.raw)
         self.assertNotIn("survey failed", r.raw)
 
@@ -219,7 +248,7 @@ class LoopTest(Base):
         self.assertIn("read_pages", self.gw.bodies[1]["messages"][-1]["content"])
 
     def test_x11_command_that_touches_the_screen_returns_the_picture(self):
-        box = Box(card={"card": "x", "scans": [], "gui": "x11", "web": False})
+        box = Box(card={"card": "x", "scans": [], "gui": "x11", "site": ""})
         shots = iter(["QUJD", "QUJD", "WFla", "WFla", "WFla"])
         box.screen = lambda s: json.dumps({"shot": "final", "w": 1280, "h": 720, "b64": next(shots)})
         self.run_one([reply("", [("bash", {"command": "xdotool click 1"})]), reply("", [("bash", {"command": "xdotool key a"})]), reply("", [("bash", {"command": "ls"})]), reply("", [FINISH])], box)
@@ -227,7 +256,7 @@ class LoopTest(Base):
         self.assertEqual(kinds, ["str", "list", "str"])       # màn hình không đổi thì không gửi lại ảnh cũ
 
     def test_actions_with_a_lost_quote_are_repaired_and_other_damage_is_reported(self):
-        box = Box(card={"card": "khảo sát", "scans": [], "gui": "http", "web": False})
+        box = Box(card={"card": "khảo sát", "scans": [], "gui": "http", "site": ""})
         r = self.run_one([reply("", [("gui", {"actions": '[{"type": "fill", "x": 43, y": 505, "text": "a, x: b"}, {"type": "shot"}]'})]), reply("", [("gui", {"actions": '[{"type": "click", "x": 43'})]), reply("", [FINISH])], box)
         hits = [re.search(r"echo (\S+) \| base64 -d > /tmp/\.hx/g\d+\.json", x) for x in box.scripts]
         sent = [json.loads(base64.b64decode(m[1])) for m in hits if m]
@@ -498,7 +527,7 @@ class FailureTest(Base):
     def test_page_that_was_never_rendered_is_reported(self):
         def f(body):
             return reply("", [FINISH]) if body.get("tools") else reply("=== [1]\nđọc được")
-        r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png", "/app/files/ket.png"], "gui": "", "web": False}))
+        r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png", "/app/files/ket.png"], "gui": "", "site": ""}))
         self.assertIn("NOT READ: /app/files/ket.png", r.raw)
         self.assertIn("đọc được", r.raw)
 
@@ -516,7 +545,7 @@ class FailureTest(Base):
             return types.SimpleNamespace(id="r", usage=None, model="m", choices=[types.SimpleNamespace(finish_reason="stop", message=types.SimpleNamespace(content="\n".join(f"=== [{i + 1}]\nchữ" for i in range(len(names))), reasoning_content=None, tool_calls=None))])
         real = llm.LLM.chat
         with mock.patch.object(llm.LLM, "chat", chat):
-            r = self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [f"/app/files/{i}.png" for i in range(7)], "gui": "", "web": False}))
+            r = self.run_one([reply("", [FINISH])], Box(card={"card": "x", "scans": [f"/app/files/{i}.png" for i in range(7)], "gui": "", "site": ""}))
         self.assertIsNone(r.err)
         self.assertNotIn("NOT READ:", r.raw)
         self.assertEqual({m for m, *_ in seen}, {"v-pro"})
@@ -533,7 +562,7 @@ class FailureTest(Base):
             reads.append(1)
             return ("slow", 1.6, reply("=== [1]\nmuộn"))
         with mock.patch.object(llm.asyncio, "wait_for", lambda c, t: real(c, t / 100)):
-            r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png"], "gui": "", "web": False}))
+            r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png"], "gui": "", "site": ""}))
         self.assertEqual((r.err, r.ctx.metadata["outcome"], len(reads)), (None, "finished", 3))
         self.assertIn("NOT READ: /app/files/1.png", r.raw)
         self.assertNotIn("muộn", r.raw)
@@ -545,7 +574,7 @@ class FailureTest(Base):
             n = sum(p["type"] == "image_url" for p in body["messages"][1]["content"])
             return error(400, "bad picture") if n > 5 else reply("\n".join(f"=== [{i + 1}]\ntrang {i + 1}" for i in range(n)))
         items = [f"/app/files/{i}.png" for i in range(12)]
-        r = self.run_one([read], Box(card={"card": "x", "scans": items, "gui": "", "web": False}))
+        r = self.run_one([read], Box(card={"card": "x", "scans": items, "gui": "", "site": ""}))
         self.assertIsNone(r.err)
         self.assertIn("trang 1", r.raw)
 
@@ -558,7 +587,7 @@ class FailureTest(Base):
                 return reply("=== [1]\nđủ một\n=== [2]\nđủ hai\n=== [3]\ncụt lủn", finish="length")
             return reply("\n".join(f"=== [{i + 1}]\nđọc lại {i + 1}" for i in range(n)))
         items = [f"/app/files/{i}.png" for i in range(4)]
-        r = self.run_one([read], Box(card={"card": "x", "scans": items, "gui": "", "web": False}))
+        r = self.run_one([read], Box(card={"card": "x", "scans": items, "gui": "", "site": ""}))
         self.assertIn("đủ hai", r.raw)
         self.assertIn("đọc lại 2", r.raw)
         self.assertNotIn("cụt lủn", next(s["message"] for s in r.traj["steps"] if "TASK" in s["message"]))
@@ -568,7 +597,7 @@ class FailureTest(Base):
             return reply("", [FINISH]) if body.get("tools") else error(503)
         self.ps.append(mock.patch.object(llm.Limiter, "failed", lambda s: None))
         self.ps[-1].start()
-        r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png"], "gui": "", "web": False}))
+        r = self.run_one([f], Box(card={"card": "x", "scans": ["/app/files/1.png"], "gui": "", "site": ""}))
         self.assertIsNone(r.err)
         self.assertIn("NOT READ: ", r.raw)
 

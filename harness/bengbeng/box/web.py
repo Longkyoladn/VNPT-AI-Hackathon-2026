@@ -2,12 +2,12 @@
 
 from web import *
 p = get("/path?x=1")      p.text (compact text with links, tables, forms)  p.tables  p.forms  p.links  p.json  p.html
-rows = crawl("/path")     all rows of a paginated list as dicts (HTML table, or JSON {items, next...}); "_href" = row link
+rows = crawl("/path")     rows of a paginated list as dicts (HTML table, or JSON {items, next...}); "_href" = row link; the rest of the page goes to stderr
 recs = details(rows)      opens every row's page: each row dict plus "text", "fields", "tables", "files" (JSON API: details(rows, "/api/x/{id}"))
 submit(p.forms[0], {"field": "value"}, button="Lưu")   sends every current field value plus your changes; dry=True sends nothing and returns the request
 post_json("/api/x", {...})     download("/files/a.pdf", "/tmp/w/a.pdf")
 """
-import concurrent.futures as cf, html.parser, http.client, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
+import concurrent.futures as cf, html.parser, http.client, json, os, pickle, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 STATE = "/tmp/.hx/web.json"
 LEDGER = "/tmp/.hx/writes.jsonl"
@@ -210,6 +210,9 @@ class Page:
             p.feed(self.html)
             self.root = p.root
 
+    def __reduce__(self):
+        return Page, (self.status, self.url, self.ctype, self.body, self.reason)
+
     @property
     def text(self):
         if self.json is not None:
@@ -311,16 +314,35 @@ class _Redirect(urllib.request.HTTPRedirectHandler):
 _opener = urllib.request.build_opener(_Redirect)
 
 
+_cap = [None]          # chỉ khi khảo sát: (giây tối đa cho mỗi trang, thời điểm phải dừng cả lượt)
+
+
+def _read(r):
+    """Đọc có trần: trang nhỏ giọt mãi không xong thì bỏ, trang đứt giữa chừng không được coi là đã đọc."""
+    b, t = b"", time.time()
+    while c := r.read1(65536):
+        b += c
+        if time.time() - t > _cap[0][0]:
+            raise TimeoutError(f"still sending after {_cap[0][0]}s")
+    if len(b) < int(r.headers.get("content-length") or 0):
+        raise TimeoutError("cut before the end")
+    return b
+
+
 def _open(req, timeout=30):
     for i in range(3):
+        if _cap[0]:
+            timeout = min(_cap[0][0], _cap[0][1] - time.time())
+            if timeout < 0.5:
+                raise TimeoutError("survey time is up")
         try:
             r = _opener.open(req, timeout=timeout)
             _keep(r.headers)
-            return Page(r.status, r.url, r.headers.get("content-type", ""), r.read())
+            return Page(r.status, r.url, r.headers.get("content-type", ""), _read(r) if _cap[0] else r.read())
         except urllib.error.HTTPError as e:
             return Page(e.code, e.url, e.headers.get("content-type", ""), e.read(), str(e.reason or ""))
         except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError):
-            if req.get_method() != "GET" or i == 2:                       # không tự gửi lại lệnh ghi
+            if req.get_method() != "GET" or i == 2 or _cap[0]:            # không tự gửi lại lệnh ghi
                 raise
             time.sleep(0.5)
 
@@ -447,8 +469,8 @@ def post_json(path, obj, again=False):
     return _write(_url(path), json.dumps(obj, ensure_ascii=False).encode(), "application/json", obj, again)
 
 
-def crawl(path, limit=200):
-    """Every row of a paginated list. HTML: rows of the largest table on each page. JSON: the list under any key."""
+def _crawl(path, limit=200, get=get):
+    """HTML: rows of the largest table on each page. JSON: the list under any key."""
     p = get(path)
     if p.status != 200:
         raise RuntimeError(f"HTTP {p.status} for {path}: {p.text[:200]}")
@@ -499,8 +521,71 @@ def crawl(path, limit=200):
     return rows
 
 
-def details(rows, path=None, limit=500):
+def _left(p, rows, cap=700):
+    """Nguyên văn phần của trang không nằm trong các dòng đã trả: tổng, ghi chú, bảng khác, nút, link."""
+    if p.json is not None:
+        short = lambda x: {k: short(v) for k, v in x.items()} if isinstance(x, dict) else f"<{len(x)} items>" if isinstance(x, list) and len(x) > 3 else x
+        s = json.dumps(short(p.json), ensure_ascii=False)
+    else:
+        key = lambda r: json.dumps(r, sort_keys=True, ensure_ascii=False)
+        mine = {key(r) for r in rows}
+        tabs = [t for t in p.root.find("table") if [r for r in t.find("tr") if [c for c in r.kids if isinstance(c, Node) and c.tag in ("td", "th")]]]
+        drop = {id(n) for n in p.root.find("nav", "aside", "script", "style", "head")} | {id(r) for t, x in zip(tabs, p.tables) if x and not t.find("table") and all(key(r) in mine for r in x) for r in t.find("tr")}
+
+        def strip(n):
+            m = Node(n.tag, n.attrs.items())
+            m.kids = [k if isinstance(k, str) else strip(k) for k in n.kids if isinstance(k, str) or id(k) not in drop]
+            return m
+        s = _tidy(_render(strip(p.root)))
+    return s if len(s) <= cap else s[:cap // 2] + " ...[cut]... " + s[-(cap // 2):]
+
+
+REST = "/tmp/w/crawl.txt"
+_notes = [0, 0]        # số ký tự, số dòng đã in ra stderr trong tiến trình này
+
+
+def _note(path, pages, rows):
+    """Nói phần nào của trang không có trong các dòng trả về. Vòng lặp gọi crawl nhiều lần thì chỉ vài lần đầu in đủ, sau đó in một dòng; bản đủ luôn ở REST, để không đẩy kết quả thật ra khỏi đầu ra."""
+    head = f"crawl {path}: {len(rows)} rows from {len(pages)} page(s)"
+    try:
+        first, last = [_left(p, rows) for p in (pages[0], pages[-1])]
+        more = last if pages[0].json is not None else first
+        if more is first and len(pages) > 1:
+            new = [l for l in last.split("\n") if l not in first]
+            more += ("\nonly on the last page: " + " / ".join(new)[:200]) if new else ""
+        text = f"[{head}. Also on that page, not in the rows:\n{more}]"
+    except Exception as ex:
+        text = f"[{head}. The rest of the page could not be shown ({type(ex).__name__}).]"
+    with open(REST, "a", encoding="utf-8") as f:
+        f.write(text + "\n")
+    if _notes[0] + len(text) > 2200:
+        text = f"[{head}; rest of the page in {REST}]" if _notes[1] < 12 else f"[later crawl notes are only in {REST}]" if _notes[1] == 12 else ""
+        _notes[1] += 1
+    else:
+        _notes[0] += len(text)
+    if text:
+        print(text, file=sys.stderr)
+
+
+def crawl(path, limit=200):
+    """Rows of a paginated list, as far as this function can follow it. What else the page says (totals, other tables, buttons, links) is printed to stderr: read it to see whether rows are missing."""
+    pages = []
+    rows = _crawl(path, limit, lambda p, params=None: pages.append(get(p, params)) or pages[-1])
+    _note(path, pages, rows)
+    return rows
+
+
+def details(rows, path=None, limit=500, soft=None):
     """Open the page of every row (or path string) and return one dict per record: the row plus path, text, fields {label: value}, tables, files."""
+    def safe(r):
+        if soft is None:
+            return one(r)
+        try:
+            return one(r)
+        except Exception as ex:                                              # khảo sát: một trang hỏng không làm mất các trang khác
+            soft.append(f"{r.get('_href') or path.format(**r)}: {type(ex).__name__} {str(ex)[:80]}")
+            return {}
+
     def one(r):
         u = path.format(**r) if path else r if isinstance(r, str) else r.get("_href", "")
         d = dict(r) if isinstance(r, dict) else {}
@@ -526,7 +611,7 @@ def details(rows, path=None, limit=500):
             d.update(fields=f, tables=p.tables)
         return d
     with cf.ThreadPoolExecutor(6) as ex:
-        out = list(ex.map(one, rows[:limit]))
+        out = list(ex.map(safe, rows[:limit]))
     texts = [set(d["text"].split("\n")) for d in out if d.get("status") == 200]
     if len(texts) > 2:                                                       # thanh điều hướng lặp ở mọi trang: bỏ
         nav = {l for l in set.intersection(*texts) if re.fullmatch(r"(\s*\[[^\]]*\]\([^)]*\)[\s|·•-]*)+", l)}
@@ -538,12 +623,14 @@ def details(rows, path=None, limit=500):
 
 def _brief(p, cap):
     s = re.sub(r"(\n[^\n]*\|[^\n]*){7,}", lambda m: "\n".join(m[0].split("\n")[:5]) + f"\n... ({m[0].count(chr(10)) - 4} more rows)", p.text)
-    return s if len(s) <= cap else s[:cap] + " ..."
+    return s if len(s) <= cap + 250 else s[:cap] + " ...[cut]... " + s[-200:]          # cuối trang hay có tổng số và phân trang
 
 
-FEW = 45          # danh sách ngắn hơn mức này thì mở hết trang chi tiết và cho model xem
-MID = 420         # danh sách cỡ này được tải nền vào SITE, chỉ cho xem một mẫu
+FEW = 45          # danh sách ngắn hơn mức này thì cho model xem các trang chi tiết đã mở
+MID = 420         # danh sách cỡ này được tải vào SITE, chỉ cho xem một mẫu
 SITE = "/tmp/w/site.json"
+TOUR = "/tmp/.hx/tour.pkl"
+PAGE_S, TOUR_S, PAGES = 6, 40, 14
 
 
 def _show(recs, cap):
@@ -568,138 +655,235 @@ def _acts(u):
     return bool(ACTION.search(u)) and bool(re.search(r"\d|[?&]\w+=", u.split("//")[-1].partition("/")[2]))
 
 
-def _is_nav(u):
-    return not re.search(r"logout|dang-xuat|thoat|xoa|delete|huy|/files?/", u, re.I) and not FILE.search(u) and not _acts(u)
+PAGED = re.compile(r"[?&](?:p|pg|page|trang|so_trang)=(\d+)")
 
 
-def site_map(cap=5500, detail_cap=9000):
-    """Read-only tour: every navigation target; every detail page of short lists, one sample for long ones. Returns (text, records)."""
-    out, recs, rest, t0, p = [], [], [], time.time(), get(_S["base"])
-    if p.status != 200:
-        return f"GET {_S['base']} -> HTTP {p.status} {p.text[:200]}", []
-    scripts = [n.attrs["src"] for n in p.root.find("script") if n.attrs.get("src")]
-    if len(p.text) < 120 and scripts and not p.links:
-        return _spa_map(scripts, cap, detail_cap)
-    base = urllib.parse.urldefrag(p.url)[0]
-    host, todo, pages = urllib.parse.urlsplit(p.url).netloc, [], [(base, p)]
-    seen, rowlinks = {base}, set()
-    for u, q in pages:                                                       # hai tầng điều hướng, tối đa 14 trang
-        rl = {urllib.parse.urljoin(q.url, r["_href"]) for t in q.tables for r in t if "_href" in r}
-        rowlinks |= rl
-        for _, h in q.links:
-            v = urllib.parse.urldefrag(urllib.parse.urljoin(q.url, h))[0]
-            w = urllib.parse.urlsplit(v)
-            if w.netloc == host and v not in seen and v not in rl and _is_nav(v) and len(pages) < 14 and not re.search(r"[?&](p|pg|page|trang|sort|sap_xep)=", v):
-                seen.add(v)
-                g = get(v)
-                if g.status == 200 and "html" in g.ctype:
-                    pages.append((v, g))
-    for u, q in pages:
-        out.append(f"== {u} '{q.title}'\n{_brief(q, 1100 if u == base else 800)}" if u == base else f"== {u} '{q.title}'\n{_brief(q, 800)}".replace(_tidy("".join(_render(n) for n in q.root.find("nav", "aside"))) + "\n", ""))
-        rows = [r for t in q.tables for r in t if "_href" in r and _is_nav(r["_href"])]
-        if not rows:
-            continue
-        more = [h for _, h in q.links if re.search(r"[?&](p|pg|page|trang|so_trang)=\d+", h)]
-        last = max([int(re.search(r"[?&](?:p|pg|page|trang|so_trang)=(\d+)", h)[1]) for h in more] or [1])
-        small = last * len(rows) <= MID and time.time() - t0 < 12
-        if more and small:
-            rows = crawl(u)
-        got = details([r for r in rows if urllib.parse.urljoin(q.url, r["_href"]) not in {urllib.parse.urljoin(q.url, d["path"]) for d in recs + rest}][:MID if small else 1])
-        got = [{**d, "list": u} for d in got if d.get("status") == 200]
+class Tour:
+    """Khảo sát chỉ đọc theo lượt. Mã chỉ tự mở trang gốc mà đề cho; từ đó nó liệt kê những gì có thể mở tiếp, model chọn, mã mở đúng những mục được chọn.
+
+    GET hay link trong menu không chứng minh là an toàn, nên không có gì được mở chỉ vì nó trông giống một link điều hướng. Mỗi trang có trần thời gian riêng,
+    trang hỏng được ghi vào `notes` và không làm mất phần đã đọc."""
+
+    def __init__(self):
+        self.used, self.recs, self.rest, self.notes, self.asked, self.offer = 0.0, [], [], [], set(), []
+        self.js, self.api, self.items, self.lists = "", {}, {}, {}      # items: các dòng của mỗi endpoint dạng danh sách; lists: ghi chú về danh sách đã mở
+        p = get(_S["base"])                                                  # trang gốc: chờ và gửi lại như bình thường
+        self.base = urllib.parse.urldefrag(p.url)[0]
+        self.pages = [(self.base, p)]
+        self.bad = f"GET {_S['base']} -> HTTP {p.status} {p.text[:200]}" if p.status != 200 else ""
+        src = [n.attrs["src"] for n in p.root.find("script") if n.attrs.get("src")]
+        self.spa = not self.bad and len(p.text) < 120 and bool(src) and not p.links
+        if self.spa:                                                         # mã phía khách mà trình duyệt cũng phải tải để hiện trang
+            got = [self.read(x) for x in src]
+            self.js = "\n".join(g.html for g in got if g)
+            open("/tmp/w/app.js", "w", encoding="utf-8").write(self.js)
+
+    def timed(f):
+        def g(self, *a):
+            t0, _cap[0] = time.time(), (PAGE_S, time.time() + TOUR_S - self.used)
+            try:
+                return f(self, *a)
+            finally:
+                _cap[0], self.used = None, self.used + time.time() - t0
+        return g
+
+    def read(self, u):
+        own = _cap[0] is None
+        _cap[0] = _cap[0] or (PAGE_S, time.time() + TOUR_S)
+        try:
+            p = get(u)
+            if p.status == 200:
+                return p
+            self.notes.append(f"{u}: HTTP {p.status}")
+        except Exception as ex:
+            self.notes.append(f"{u}: {type(ex).__name__} {str(ex)[:80]}")
+        finally:
+            _cap[0] = None if own else _cap[0]
+
+    # ---- liệt kê
+    def choices(self):
+        """Những gì có thể mở tiếp và chưa được hỏi. Chỉ đọc các trang đã có, không gửi gì."""
+        self.offer = []
+        if not self.bad and self.used < TOUR_S - 3:
+            (self._api if self.spa else self._links)()
+        self.offer = self.offer[:60]
+        self.asked |= {o["key"] for o in self.offer}
+        return [o["say"] for o in self.offer]
+
+    def add(self, key, say, **kw):
+        if key not in self.asked and all(o["key"] != key for o in self.offer):
+            self.offer.append({"key": key, "say": say[:330], **kw})
+
+    def _links(self):
+        host = urllib.parse.urlsplit(self.base).netloc
+        have = {u for u, _ in self.pages} | {urllib.parse.urljoin(self.base, d["path"]) for d in self.recs + self.rest}
+        short = lambda v: v.split(host, 1)[-1]
+        for u, q in self.pages:
+            rows = [r for t in q.tables for r in t if "_href" in r and self.may(r["_href"])]
+            mine, names, alike = {urllib.parse.urljoin(q.url, r["_href"]) for t in q.tables for r in t if "_href" in r}, {}, {}
+            for text, h in q.links:
+                v = urllib.parse.urldefrag(urllib.parse.urljoin(q.url, h))[0]
+                names.setdefault(v, text)
+                if urllib.parse.urlsplit(v).netloc == host and v not in have and v not in mine and self.may(v) and not re.search(r"[?&](p|pg|page|trang|so_trang|sort|sap_xep)=", v):
+                    alike.setdefault(re.sub(r"\d+", "#", v), {})[v] = text
+            for k, g in alike.items():
+                if len(g) > 3:                                               # danh sách không nằm trong bảng
+                    self.add(f"{u} {k}", f"the {len(g)} records linked from {short(u)}: " + ", ".join(f'"{t[:40]}" {short(v)}' for v, t in list(g.items())[:3]), rows=[{"link": t, "_href": v} for v, t in g.items()], page=u)
+                elif len(self.pages) < PAGES:
+                    for v, t in g.items():
+                        self.add(v, f'the page "{t[:60]}" {short(v)}', url=v)
+            if rows:
+                more = max([int(m[1]) for _, h in q.links if (m := PAGED.search(h))] or [1])
+                eg = [f'"{names.get(v, "")[:40]}" {short(v)}' for v in list(dict.fromkeys(urllib.parse.urljoin(q.url, r["_href"]) for r in rows))[:3]]
+                self.add(f"{u} rows", f"the {len(rows)} records in the table on {short(u)}{f' (and its other pages, about {more} in all)' if more > 1 else ''}: " + ", ".join(eg), rows=rows, page=u, more=more)
+
+    @staticmethod
+    def may(u):
+        return not re.search(r"logout|dang-xuat|thoat", u, re.I) and not FILE.search(u) and not _acts(u)
+
+    def _api(self):
+        code = lambda x, n=2: " ... ".join(re.sub(r"\s+", " ", self.js[max(0, m.start() - 50):m.start()].split("\n")[-1] + self.js[m.start():m.end() + 40].split("\n")[0]).strip() for m in list(re.finditer(re.escape(x), self.js))[:n])
+        for m in re.finditer(r"""["'`](/[\w./-]*api[\w./-]*?/[\w-]+)["'`]""", self.js):
+            if m[1] not in self.api:
+                self.add(m[1], f"GET {m[1]} , in the client code: {code(m[1])}", url=m[1])
+        for e, rows in self.items.items():
+            if "id" in rows[0]:
+                self.add(e + "/<id>", f"the {len(rows)} full records behind {e}, each with GET {e}/<id>; in the client code: {code(e + '/', 2) or '(this address does not appear)'}", rows=rows, page=e)
+
+    # ---- mở
+    @timed
+    def open(self, nums):
+        for o in [self.offer[i] for i in nums if 0 <= i < len(self.offer)]:
+            if "rows" in o:
+                self._records(o)
+            elif self.spa:
+                g = self.read(o["url"])
+                self.api[o["url"]] = g
+                j = g.json if g else None
+                items = next((v for v in j.values() if isinstance(v, list) and v and isinstance(v[0], dict)), None) if isinstance(j, dict) else j
+                if items and isinstance(items, list) and isinstance(items[0], dict):
+                    total = next((v for k, v in j.items() if re.search(r"total|count", k, re.I) and isinstance(v, int)), None) if isinstance(j, dict) else None
+                    if isinstance(j, dict) and any(k.lower().startswith("next") and j[k] for k in j) and (total or 9999) <= MID:
+                        items = self._all(o["url"]) or items
+                    self.items[o["url"]] = items
+            elif len(self.pages) < PAGES and (g := self.read(o["url"])) and "html" in g.ctype:
+                self.pages.append((o["url"], g))
+
+    def _all(self, u):
+        try:
+            return _crawl(u)
+        except Exception as ex:
+            self.notes.append(f"{u}, its other pages: {type(ex).__name__} {str(ex)[:80]}")
+
+    def _records(self, o):
+        """Mở trang chi tiết của một danh sách được chọn; danh sách quá dài thì chỉ mở một mẫu."""
+        u, rows, more = o["page"], o["rows"], o.get("more", 1)
+        if more > 1 and more * len(rows) <= MID:
+            rows = [r for r in self._all(u) or rows if "_href" in r and self.may(r["_href"])]
+        have = {urllib.parse.urljoin(self.base, d["path"]) for d in self.recs + self.rest}
+        rows = [r for r in rows if self.spa or urllib.parse.urljoin(u, r["_href"]) not in have]
+        small = more * len(rows) <= MID if more > 1 and rows is o["rows"] else len(rows) <= MID
+        lost = []
+        got = [{**d, "list": u} for d in details([r if self.spa else {**r, "_href": urllib.parse.urljoin(u, r["_href"])} for r in rows][:MID if small else 1], u + "/{id}" if self.spa else None, soft=lost) if d.get("status") == 200]
+        for d in got:
+            d["path"] = d["path"].split(urllib.parse.urlsplit(self.base).netloc, 1)[-1]
+        if lost:
+            self.notes.append(f"{len(lost)} of the {len(rows)} records of {u}: {lost[0]}")
         if len(rows) > FEW or not small:
-            out.append(f"({f'{len(rows)} rows in total, all their detail pages are saved in {SITE}' if small else f'long list, about {last * len(rows)} rows'}; one sample shown)")
-            rest += got[1:]
+            self.lists[u + " "] = f"({f'{len(got)} detail pages of this list are saved in {SITE}' if small else f'long list, about {more * len(rows)} rows'}; one sample shown)"
+            self.rest += got[1:]
             got = got[:1]
-        recs += got
-    text = "\n".join(out)
-    text = text if len(text) <= cap else text[:cap] + " ...[cut]"
-    if recs:
-        json.dump(recs + rest, open(SITE, "w", encoding="utf-8"), ensure_ascii=False)
-        text += f"\n\nDETAIL PAGES ALREADY OPENED ({len(recs) + len(rest)}; saved in {SITE} as a list of dicts with path, list, fields, tables, text, files):\n" + "\n".join(_show(recs, detail_cap))
-    return text, recs
+        self.recs += got
 
-
-def _spa_map(scripts, cap, detail_cap):
-    out, recs, rest = [], [], []
-    js = "\n".join(get(x).html for x in scripts)
-    open("/tmp/w/app.js", "w", encoding="utf-8").write(js)
-    out.append("This site is a single-page app backed by a JSON API; its client code is saved in /tmp/w/app.js. Use get(...).json, crawl(...), details(rows, \"/api/.../{id}\"), post_json(...).")
-    seen = []
-    for m in re.finditer(r"""["'`](/[\w./-]*api[\w./-]*?/[\w-]+)["'`]""", js):
-        if m[1] not in seen:
-            seen.append(m[1])
-    shown, live = 0, []
-    for e in seen:
-        r = get(e)
-        if r.status not in (403, 404):
-            live.append(e)
-        if r.status == 200 and r.json is not None and shown < 9:
-            j, shown = r.json, shown + 1
-            items = next((v for v in j.values() if isinstance(v, list) and v and isinstance(v[0], dict)), None) if isinstance(j, dict) else j
-            if items and isinstance(items[0], dict):
-                paged = isinstance(j, dict) and any(k.lower().startswith("next") and j[k] for k in j)
-                total = next((v for k, v in j.items() if re.search(r"total|count", k, re.I) and isinstance(v, int)), None) if isinstance(j, dict) else None
-                rows = crawl(e) if paged and (total or 9999) <= MID else items
-                paged = paged and rows is items
-                meta = {k: v for k, v in j.items() if v is not items} if isinstance(j, dict) else {}
-                full = len(rows) <= FEW and not paged
-                x = f"GET {e} -> {json.dumps(meta, ensure_ascii=False)}, "
-                x += f"all {len(rows)} items:\n" + "\n".join(json.dumps(i, ensure_ascii=False)[:260] for i in rows[:12]) + ("\n..." if len(rows) > 12 else "") if full \
-                    else f"many items, items[0]={json.dumps(items[0], ensure_ascii=False)[:450]}"
-                if "id" in items[0]:
-                    one = get(f"{e}/{urllib.parse.quote(str(items[0]['id']))}")
-                    if one.status == 200 and one.json is not None:
-                        x += f"\nGET {e}/<id> gives the full record"
-                        got = [{**d, "list": e} for d in details(rows[:1] if paged else rows, e + "/{id}") if d.get("status") == 200]
-                        recs += got if full else got[:1]
-                        if not full:
-                            x += f" (all {len(rows)} full records are saved in {SITE}; one sample shown)" if not paged else f" (long list, total {total or '?'}; one sample shown)"
-                            rest += got[1:]
+    # ---- văn bản cho model
+    def card(self, cap=5500, detail_cap=9000):
+        if self.bad:
+            return self.bad, []
+        out = self._api_text() if self.spa else []
+        for u, q in [] if self.spa else self.pages:
+            t = f"== {u} '{q.title}'\n{_brief(q, 1100 if u == self.base else 800)}"
+            if u != self.base:
+                t = t.replace(_tidy("".join(_render(n) for n in q.root.find("nav", "aside"))) + "\n", "")
+            out.append((u, t + ("\n" + self.lists[u + " "] if u + " " in self.lists else "")))
+        text, hid = "", []
+        for u, t in out:                                                     # cắt theo trang, trang nào không hiện thì nói tên
+            if len(text) + len(t) <= cap or not text:
+                text += t[:cap] + "\n"
             else:
-                x = f"GET {e} -> {json.dumps(j, ensure_ascii=False)[:900]}"
-            out.append(x)
-    lines, posts = js.splitlines(), {}
-    for i, l in enumerate(lines):                                            # lệnh ghi: đường dẫn và tên trường của hộp thoại gần nhất
-        for m in re.finditer(r"""api\(([`"'])(/[^`"']+)\1\s*,""", l):
-            res = re.sub(r"\$\{[^}]*\}+", "<id>", m[2])
-            if not any(res == e or res.startswith(e + "/") for e in live):
+                hid.append(u)
+        text = text.rstrip() + ("\nRead but not shown here for lack of room (open them with get): " + ", ".join(hid) if hid else "")
+        if self.spa:
+            text += self._posts()
+        if self.recs:
+            json.dump(self.recs + self.rest, open(SITE, "w", encoding="utf-8"), ensure_ascii=False)
+            text += (f"\n\nDETAIL {'RECORDS ALREADY FETCHED' if self.spa else 'PAGES ALREADY OPENED'} ({len(self.recs) + len(self.rest)}; saved in {SITE} as a list of dicts with path, list, "
+                     + ("full record under 'json'" if self.spa else "fields, tables, text, files") + "):\n" + "\n".join(_show(self.recs, detail_cap)))
+        if self.notes:
+            text += "\n\nNOT READ BY THIS SURVEY:\n- " + "\n- ".join(x[:200] for x in self.notes[:12]) + (f"\n- and {len(self.notes) - 12} more" if len(self.notes) > 12 else "")
+        return text, self.recs
+
+    def _api_text(self):
+        out = [("", 'This site is a single-page app backed by a JSON API; its client code is saved in /tmp/w/app.js. Use get(...).json, crawl(...), details(rows, "/api/.../{id}"), post_json(...).')]
+        for e, g in self.api.items():
+            if not g or g.json is None:
                 continue
-            near = "\n".join(lines[max(0, i - 9):i + 1])
-            near = near[max(near.rfind("dialog("), near.rfind("confirmAction("), 0):]
-            posts.setdefault(res, list(dict.fromkeys(re.findall(r'name: "(\w+)"', near))))
-    text = "\n".join(out)
-    text = text if len(text) <= cap else text[:cap] + " ...[cut]"
-    if posts:
-        text += ("\nWrite calls in the client code (POST JSON; check field names and options in app.js before use):\n"
-                 + "\n".join(f"POST {k} fields={v}" for k, v in posts.items()))
-    if recs:
-        json.dump(recs + rest, open(SITE, "w", encoding="utf-8"), ensure_ascii=False)
-        text += f"\n\nDETAIL RECORDS ALREADY FETCHED ({len(recs) + len(rest)}; saved in {SITE} as a list of dicts, full record under 'json'):\n" + "\n".join(_show(recs, detail_cap))
-    return text, recs
+            j, rows = g.json, self.items.get(e)
+            if rows is None:
+                out.append((e, f"GET {e} -> {json.dumps(j, ensure_ascii=False)[:900]}"))
+                continue
+            first = next((v for v in j.values() if isinstance(v, list) and v and isinstance(v[0], dict)), j) if isinstance(j, dict) else j
+            meta = {k: v for k, v in j.items() if v is not first} if isinstance(j, dict) else {}
+            whole = len(rows) > len(first) or not any(k.lower().startswith("next") and v for k, v in meta.items())
+            x = f"GET {e} -> {json.dumps(meta, ensure_ascii=False)[:400]}, "
+            x += f"all {len(rows)} items:\n" + "\n".join(json.dumps(i, ensure_ascii=False)[:260] for i in rows[:12]) + ("\n..." if len(rows) > 12 else "") if len(rows) <= FEW and whole \
+                else f"{'' if whole else 'first '}{len(rows)} items, items[0]={json.dumps(rows[0], ensure_ascii=False)[:450]}"
+            out.append((e, x + ("\n" + self.lists[e + " "] if e + " " in self.lists else "")))
+        return out
+
+    def _posts(self):
+        """Lệnh ghi thấy trong mã phía khách: đường dẫn và tên trường của hộp thoại gần nhất."""
+        lines, posts, live = self.js.splitlines(), {}, [e for e, g in self.api.items() if g]
+        for i, l in enumerate(lines):
+            for m in re.finditer(r"""api\(([`"'])(/[^`"']+)\1\s*,""", l):
+                res = re.sub(r"\$\{[^}]*\}+", "<id>", m[2])
+                if not any(res == e or res.startswith(e + "/") for e in live):
+                    continue
+                near = "\n".join(lines[max(0, i - 9):i + 1])
+                near = near[max(near.rfind("dialog("), near.rfind("confirmAction("), 0):]
+                posts.setdefault(res, list(dict.fromkeys(re.findall(r'name: "(\w+)"', near))))
+        return ("\nWrite calls in the client code (POST JSON; check field names and options in app.js before use):\n" + "\n".join(f"POST {k} fields={v}" for k, v in posts.items())) if posts else ""
+
+    def save(self):
+        with open(TOUR, "wb") as f:
+            pickle.dump(self, f)
+        return self
 
 
-def fetch_files(recs, folder="/tmp/w/dl", limit=120):
-    """Tải các tệp đính kèm của những trang đã mở. Trả {đường dẫn cục bộ: đường dẫn trên web}."""
+def fetch_files(recs, folder="/tmp/w/dl", limit=120, seconds=30):
+    """Tải các tệp đính kèm của những trang đã mở. Trả {đường dẫn cục bộ: đường dẫn trên web} và các tệp không tải được."""
     os.makedirs(folder, exist_ok=True)
-    out, urls = {}, list(dict.fromkeys(f for d in recs for f in d.get("files", [])))[:limit]
+    out, urls, lost, end = {}, list(dict.fromkeys(f for d in recs for f in d.get("files", []))), [], time.time() + seconds
+    urls, lost = urls[:limit], urls[limit:]
     for u in urls:
         name = re.sub(r"[^\w.-]", "_", urllib.parse.unquote(urllib.parse.urlsplit(u).path.rstrip("/").split("/")[-1])) or "file"
         dest = f"{folder}/{name}"
         if dest in out:
             dest = f"{folder}/{len(out)}_{name}"
+        _cap[0] = (15, end)
         try:
             p = get(u)
             if p.status == 200 and "html" not in p.ctype:
                 open(dest, "wb").write(p.body)
                 out[dest] = u
+            else:
+                lost.append(u)
         except Exception:
-            continue
-    return out
+            lost.append(u)
+        finally:
+            _cap[0] = None
+    return out, lost
 
 
 if __name__ == "__main__":
-    if sys.argv[1:2] == ["map"]:
-        print(site_map()[0])
-    else:
-        for a in sys.argv[1:]:
-            print(get(a).text)
+    for a in sys.argv[1:]:
+        print(get(a).text)

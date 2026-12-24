@@ -1,5 +1,6 @@
 """Khảo sát môi trường bằng mã, trước lời gọi model đầu tiên. In một JSON:
-{"card": văn bản, "scans": [mục ảnh/trang không có lớp chữ], "gui": "x11"|"http"|"", "web": bool, "outputs": [...]}.
+{"card": văn bản, "scans": [mục ảnh/trang không có lớp chữ], "gui": "x11"|"http"|"", "site": địa chỉ hoặc "", "outputs": [...]}.
+Trang web được khảo sát ở các lần gọi riêng (`site`), nên trang treo không làm mất phần tệp.
 
 Chỉ xem /app và dịch vụ mà đề nêu. Lưu hash tệp nguồn để kiểm tra cuối bài.
 """
@@ -170,7 +171,7 @@ def main(instr):
         names = [f"{os.path.basename(p)} ({os.path.getsize(p)}b)" for p in ps]
         out.append(f"{d}/: " + (", ".join(names) if len(names) <= 45 else ", ".join(names[:30]) + f", ... +{len(names) - 30} more"))
     show_docs(seen, instr, out, scans, 13000)
-    docs, gui, web = list(seen), "", False
+    docs, gui, site = list(seen), "", ""
     urls = [u.rstrip(".,;:)`'\"") for u in re.findall(r"https?://[A-Za-z0-9_.-]+(?::\d+)?[^\s`)\]*,;\"'<>]*", instr)]
     sess = next((p for p in files if os.path.basename(p) == ".session"), None) or next((p for p in files if re.search(r"session|cookie", os.path.basename(p), re.I)), None)
     tok = next((p for p in files if re.search(r"gui.*token|token.*gui", os.path.basename(p), re.I)), None)
@@ -190,22 +191,39 @@ def main(instr):
             out.append(f"(X11 display not ready: {err})")
     if not gui and urls:
         import web as w
-        ck = open(sess).read().strip() if sess else ""
-        w.config(urls[0], ck)
-        try:
-            m, recs = w.site_map()
-            web = True
-            out.append(f"WEB SITE {urls[0]} (read-only tour, session cookie already configured in the `web` module and for curl):\n{m}")
-            got = w.fetch_files(recs)
-            if got:
-                out.append(f"ATTACHMENTS of these pages, downloaded: " + ", ".join(f"{k} (from {v})" for k, v in list(got.items())[:60]))
-                docs += list(got)
-                show_docs(list(got), instr, out, scans, 7000)
-        except Exception as ex:
-            out.append(f"(web tour of {urls[0]} failed: {type(ex).__name__} {ex})")
+        site = urls[0]
+        w.config(site, open(sess).read().strip() if sess else "")
     outs = sorted({x.rstrip(".,;:/") for x in re.findall(r"/app/output/[\w./<>-]*", instr)} - {"/app/output"})
     json.dump(docs, open("/tmp/.hx/docs.json", "w"))
-    print(json.dumps({"card": "\n".join(out), "scans": scans, "gui": gui, "web": web, "outputs": outs}, ensure_ascii=False))
+    print(json.dumps({"card": "\n".join(out), "scans": scans, "gui": gui, "site": site, "outputs": outs}, ensure_ascii=False))
+
+
+def site(step, instr, nums=""):
+    """Khảo sát trang web, mỗi lần gọi một bước: `start` mở trang gốc, `open` mở các mục được chọn, `card` in kết quả. Hai bước đầu trả {"ask": [mục có thể mở tiếp]}."""
+    import pickle, web as w
+    if step == "start":
+        t = w.Tour()
+    else:
+        with open(w.TOUR, "rb") as f:
+            t = pickle.load(f)
+    if step == "open":
+        t.open([int(x) - 1 for x in nums.split(",") if x])
+    if step != "card":
+        ask = t.choices()
+        t.save()
+        return print(json.dumps({"ask": ask}, ensure_ascii=False))
+    out, scans = [], []
+    text, recs = t.card()
+    out.append(f"WEB SITE {w._S['base']} (read-only survey, session cookie already configured in the `web` module and for curl):\n{text}")
+    got, lost = w.fetch_files(recs)
+    if got:
+        out.append("ATTACHMENTS of these pages, downloaded: " + ", ".join(f"{k} (from {v})" for k, v in list(got.items())[:60]))
+        show_docs(list(got), instr, out, scans, 7000)
+    if lost:
+        out.append(f"ATTACHMENTS NOT DOWNLOADED ({len(lost)}): " + ", ".join(lost[:20]))
+    docs = json.load(open("/tmp/.hx/docs.json")) + list(got)
+    json.dump(docs, open("/tmp/.hx/docs.json", "w"))
+    print(json.dumps({"card": "\n".join(out), "scans": scans}, ensure_ascii=False))
 
 
 def sources(task, changed=()):
@@ -258,5 +276,7 @@ def check(task=None):
 if __name__ == "__main__":
     if sys.argv[1] == "check":
         check(sys.argv[2] if len(sys.argv) > 2 else None)
+    elif sys.argv[1] == "site":
+        site(sys.argv[2], open("/tmp/.hx/task.md", encoding="utf-8").read(), *sys.argv[3:])
     else:
         main(open(sys.argv[1], encoding="utf-8").read())

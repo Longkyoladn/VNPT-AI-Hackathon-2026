@@ -22,13 +22,20 @@ WEB = """
 WEB SITE: use the `web` module from Python instead of a browser (cookie and base address are already configured):
 from web import *
 p = get("/path"); p.status; p.text (compact text: links as [text](href), form fields as {name=current value}); p.tables (list of tables, each a list of row dicts keyed by header; "_href" is the row link); p.forms; p.links; p.json; p.html
-rows = crawl("/path")  -> all rows across all pages of a list (dicts keyed by header)
+rows = crawl("/path")  -> the rows of a list across the pages it can follow (dicts keyed by header); what else the page says (totals, other tables, buttons) is printed: compare the number of rows with it
 recs = details(rows)   -> opens every row's page in parallel; each dict = the row plus "text", "fields" ({label: value}), "tables", "files". JSON API: details(rows, "/api/x/{id}") puts the record under "json"
 Take data from "tables", "fields" or JSON, not by regex on text.
 q = submit(p.forms[i], {"field": "value"}, button="label")  -> posts all current field values plus your changes, like a browser; print(q.status, q.text[:600]) to see the outcome. With dry=True nothing is sent and the request is returned
 post_json("/api/...", {...}); download("/files/x.pdf", "/tmp/w/x.pdf")
 Lists show only summaries: check the detail page of every record in scope and its attachments (the survey may have opened them already). Print forms with print(p.forms) before submitting. Read-only exploration of all relevant records belongs in one script.
 After a write, read the answer page: some sites ask for confirmation on a second form before anything is saved; then submit that form too. Try one record first, check its new state, then loop over the rest."""
+
+SCOUT = """You help a read-only survey of a web site before a worker starts the task below. You are given numbered items that the survey found but has not opened. Opening an item sends one plain GET request per address with the signed-in session, and the worker then sees the content.
+
+Pick every item that may hold something the task needs: rules, announcements, lists, records, their history, notes and attachments. When unsure whether a page is useful, pick it.
+Never pick an address when its text or its form suggests that opening it does something (approves, cancels, sends, receives, starts, finishes, syncs, resets, marks, switches a mode, signs out, exports) or when you cannot tell what opening it does. An address is not safe because it is in a menu or because it is a link. A list with a cautious name such as "to be approved" is still a list; the address of an action on one record is not. The worker can open anything you leave out, deliberately, later.
+
+Answer with one JSON object and nothing else: {"open": [numbers]}"""
 
 GUI = """
 DESKTOP SCREEN: use the gui tool. Coordinates are normalised 0-1000 in both directions (x: left to right, y: top to bottom), not pixels. Send a list of actions per call; a screenshot follows the last action. Add {"type":"shot"} between actions to capture intermediate screens, for example scroll, shot, scroll, shot, to read a long page in one call. Chain only actions whose targets you already know; when a click opens a new screen you have not seen, end the list there and look.

@@ -5,12 +5,13 @@ import contextlib
 import io
 import json
 import os
+import pickle
 import subprocess as sp
 import sys
 import threading
 import time
 import unittest
-import unittest.mock
+import unittest.mock as mock
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -70,6 +71,49 @@ class Site(BaseHTTPRequestHandler):
             p = int(q.get("page", 1))
             rows = "".join(f"<tr><td>X-{i}</td></tr>" for i in ((1, 2, 3, 4) if p == 1 else (5,)))
             return self.send(f"<table><tr><th>Mã</th></tr>{rows}</table><table><tr><th>Ghi chú</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table><a href='/hai-bang?page=2'>2</a>")
+        nav = lambda *a: "<nav>" + "".join(f"<a href='{x}'>{x.strip('/')}</a>" for x in a) + "</nav>"
+        if u.path == "/tram":
+            return self.send(nav("/treo", "/nho-giot", "/dut", "/khong-co", "/phieu", "/phe-duyet"))
+        if u.path == "/treo":
+            return time.sleep(6)
+        if u.path == "/dut":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.send_header("Content-Length", "900")
+            self.end_headers()
+            self.wfile.write(b"<p>nua trang")
+            self.close_connection = True
+            return
+        if u.path == "/nho-giot":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html")
+            self.end_headers()
+            try:
+                for _ in range(30):
+                    self.wfile.write(b"<p>x</p>")
+                    time.sleep(0.2)
+            except OSError:
+                pass
+            return
+        if u.path == "/cham":
+            return self.send(nav(*[f"/cham/{c}" for c in "abcdefgh"]))
+        if u.path.startswith("/cham/"):
+            time.sleep(1)
+            return self.send(f"<p>trang chậm {'0abcdefgh'.index(u.path[-1])}</p>")
+        if u.path == "/the":
+            return self.send("".join(f"<div class=card><h3><a href='/phieu/{i}'>P-{i}</a></h3></div>" for i in range(1, 7)))
+        if u.path == "/tong":
+            p = int(q.get("page", 1))
+            return self.send(f"<p>Tổng: 57 đơn</p><table><tr><th>Mã</th></tr>{'<tr><td>T-1</td></tr><tr><td>T-2</td></tr>' if p == 1 else '<tr><td>T-3</td></tr>'}</table><table><tr><th>Kho</th></tr><tr><td>Kho Bắc</td></tr></table>"
+                             "<a href='/tong?page=2'>2</a><a href='/tong/cu'>Xem 54 đơn cũ</a>" + ("<p>chốt sổ ngày 5</p>" if p == 2 else ""))
+        if u.path == "/spa":
+            return self.send("<div id=app></div><script src='/app.js'></script>")
+        if u.path == "/app.js":
+            return self.send('const l = await api("/api/don");\nconst d = await api(`/api/don/${id}`);\nawait api("/api/dong-bo");\ndialog("Duyệt", [{name: "ly_do"}]);\nawait api(`/api/don/${id}/duyet`, {ly_do});', kind="application/javascript")
+        if u.path == "/api/don":
+            return self.send(json.dumps({"items": [{"id": i, "ma": f"D-{i}"} for i in (1, 2, 3)], "total": 3}), kind="application/json")
+        if u.path.startswith("/api/don/"):
+            return self.send(json.dumps({"id": int(u.path[9:]), "ghi_chu": "chi tiết " + u.path[9:]}), kind="application/json")
         if u.path == "/tai-len":
             return self.send('<form method="post" enctype="multipart/form-data"><input name="ten"><input type="file" name="tep"><button>Gửi</button></form>')
         if u.path.startswith("/files/"):
@@ -93,6 +137,18 @@ class Site(BaseHTTPRequestHandler):
         if self.path.endswith("/loi"):
             return self.send("<p class='error'>Sai trạng thái</p>", 422)
         self.send("", 303, Location="/admin", Set_Cookie="session=moi; Path=/")
+
+
+def tour(pick=lambda says: range(len(says))):
+    """Khảo sát với người chọn giả: mặc định chọn mọi mục được đưa ra."""
+    t, asked = web.Tour(), []
+    while says := t.choices():
+        asked += says
+        t.save()
+        with open(web.TOUR, "rb") as f:                                      # mỗi bước là một tiến trình riêng
+            t = pickle.load(f)
+        t.open(list(pick(says)))
+    return (*t.card(), asked, t)
 
 
 class WebTest(unittest.TestCase):
@@ -121,9 +177,19 @@ class WebTest(unittest.TestCase):
         self.assertIn("Loại", d[0]["text"])
 
     def test_tour_is_read_only_and_never_logs_out(self):
-        text, recs = web.site_map()
+        text, recs, asked, _ = tour()
         self.assertEqual(len(recs), 25)
         self.assertFalse([h for h in HITS if h[0] == "POST" or "dang-xuat" in h[1]])
+        self.assertIn('"P-001" /phieu/1', " ".join(asked))
+
+    def test_only_the_given_address_is_opened_until_somebody_chooses(self):
+        text, recs, asked, _ = tour(lambda says: [])
+        self.assertEqual([h[1] for h in HITS], ["/admin"])
+        self.assertIn("/phieu", " ".join(asked))
+        HITS.clear()
+        text, recs, asked, _ = tour(lambda says: [i for i, x in enumerate(says) if x.startswith("the page")])
+        self.assertEqual({h[1].split("?")[0] for h in HITS}, {"/admin", "/phieu"})       # danh sách được mở, bản ghi thì không
+        self.assertEqual(recs, [])
 
     def test_submit_sends_all_fields_once(self):
         f = web.get("/phieu/4").forms[0]
@@ -199,13 +265,78 @@ class WebTest(unittest.TestCase):
 
     def test_tour_does_not_open_action_links(self):
         web.config(f"http://127.0.0.1:{self.srv.server_port}/hanh-dong", "session=cu")
-        text, recs = web.site_map()
+        text, recs, _, _ = tour()
         self.assertFalse([h for h in HITS if h[1].endswith("/duyet")])
         self.assertTrue([h for h in HITS if h[1] == "/phe-duyet"])
         self.assertEqual([r["path"] for r in recs], ["/phieu/1", "/phieu/2"])
 
     def test_crawl_follows_the_same_table(self):
         self.assertEqual([r["Mã"] for r in web.crawl("/hai-bang")], ["X-1", "X-2", "X-3", "X-4", "X-5"])
+
+    def test_one_hanging_page_does_not_lose_the_rest(self):
+        """Trang treo, trang nhỏ giọt và trang đứt giữa chừng: phần còn lại vẫn được đọc, chỗ thiếu được nói ra."""
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/tram", "session=cu")
+        t0 = time.time()
+        with mock.patch.object(web, "PAGE_S", 1.0):
+            text, recs, _, t = tour()
+        self.assertLess(time.time() - t0, 12)
+        self.assertIn("danh sách phê duyệt", text)
+        self.assertEqual(len(recs), 25)
+        left = text.split("NOT READ BY THIS SURVEY:")[1]
+        for x in ("/treo", "/nho-giot", "/dut", "/khong-co"):
+            self.assertIn(x, left)
+        self.assertIsNone(web._cap[0])                                       # lệnh của model sau đó không bị trần này
+
+    def test_total_time_is_bounded_and_the_rest_is_named(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/cham", "session=cu")
+        t0 = time.time()
+        with mock.patch.object(web, "TOUR_S", 5):
+            text, recs, _, t = tour()
+        self.assertLess(time.time() - t0, 8)
+        self.assertIn("survey time is up", text)
+        self.assertIn("trang chậm 1", text)
+
+    def test_cards_without_a_table_are_records_too(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/the", "session=cu")
+        text, recs, asked, _ = tour()
+        self.assertEqual([r["path"] for r in recs], [f"/phieu/{i}" for i in range(1, 7)])
+        self.assertIn("the 6 records linked from /the", asked[0])
+
+    def test_pages_without_room_are_named(self):
+        t = web.Tour()
+        t.pages += [(f"http://x/{i}", web.Page(200, f"http://x/{i}", "text/html", f"<p>{'dài ' * 180}</p>".encode())) for i in range(9)]
+        text = t.card()[0]
+        self.assertIn("Read but not shown here for lack of room", text)
+        self.assertIn("http://x/8", text)
+
+    def test_single_page_app(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/spa", "session=cu")
+        text, recs, asked, _ = tour(lambda says: [i for i, x in enumerate(says) if "dong-bo" not in x])
+        self.assertEqual(len(recs), 3)
+        self.assertEqual(recs[2]["json"]["ghi_chu"], "chi tiết 3")
+        self.assertIn("all 3 items", text)
+        self.assertIn("POST /api/don/<id>/duyet", text)
+        self.assertFalse([h for h in HITS if "dong-bo" in h[1]])
+        self.assertIn("/api/dong-bo", " ".join(asked))
+
+    def run_py(self, code):
+        r = sp.run(["python3", "-c", "from web import *\n" + code], capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=os.path.dirname(web.__file__)), cwd="/tmp")
+        return r.stdout, r.stderr
+
+    def test_what_crawl_leaves_out_is_said_beside_the_rows(self):
+        out, err = self.run_py("import json; print(json.dumps(crawl('/tong')))")
+        self.assertEqual(len(json.loads(out)), 3)                            # đầu ra chuẩn vẫn là JSON sạch
+        self.assertIn("3 rows from 2 page(s)", err)
+        for x in ("Tổng: 57 đơn", "Xem 54 đơn cũ", "Kho Bắc"):
+            self.assertIn(x, err)
+        self.assertNotIn("T-1", err)
+        self.assertIn("chốt sổ ngày 5", err)                                 # chỉ có ở trang cuối
+
+    def test_many_crawls_do_not_flood_the_output(self):
+        out, err = self.run_py("[crawl('/tong') for _ in range(60)]; print('KET QUA')")
+        self.assertLess(len(err), 4000)
+        self.assertEqual(open(web.REST, encoding="utf-8").read().count("[crawl /tong: 3 rows"), 60)
+        self.assertIn(web.REST, err)
 
     def test_upload(self):
         open("/tmp/w/hồ sơ.txt", "w", encoding="utf-8").write("nội dung tệp")
@@ -262,7 +393,7 @@ class ToolsTest(unittest.TestCase):
 
     def test_one_bad_page_does_not_lose_the_others(self):
         import pages
-        with unittest.mock.patch.object(pages, "draw", side_effect=lambda j: 1 / 0 if j[1] == 2 else {"label": pages.label_of(j)}):
+        with mock.patch.object(pages, "draw", side_effect=lambda j: 1 / 0 if j[1] == 2 else {"label": pages.label_of(j)}):
             open("/tmp/w/q.pdf", "wb").write(pdf(3))
             rows = list(pages.render(["/tmp/w/q.pdf"]))
         self.assertEqual([r.get("error", "ok")[:4] for r in rows[1:]], ["ok", "Zero", "ok"])
@@ -281,7 +412,7 @@ class ToolsTest(unittest.TestCase):
         def go(*acts):
             did.clear()
             out = io.StringIO()
-            with unittest.mock.patch.object(gui, "backend", Fake), unittest.mock.patch.object(gui.time, "sleep"), contextlib.redirect_stdout(out):
+            with mock.patch.object(gui, "backend", Fake), mock.patch.object(gui.time, "sleep"), contextlib.redirect_stdout(out):
                 gui.main(list(acts))
             return [json.loads(x) for x in out.getvalue().splitlines()]
         r = go({"type": "click", "x": 100, "y": 100}, {"type": "click", "x": 1180, "y": 360})
@@ -337,10 +468,10 @@ class ToolsTest(unittest.TestCase):
                 n.append(1)
                 if len(n) < 3:
                     raise ConnectionRefusedError("từ chối")
-        with unittest.mock.patch.object(gui, "backend", Late), unittest.mock.patch.object(probe.time, "sleep"):
+        with mock.patch.object(gui, "backend", Late), mock.patch.object(probe.time, "sleep"):
             self.assertEqual(probe.screen({"kind": "x11"}), "")
             self.assertEqual(len(n), 3)
-        with unittest.mock.patch.object(gui, "backend", side_effect=OSError("hỏng")), unittest.mock.patch.object(probe.time, "sleep"):
+        with mock.patch.object(gui, "backend", side_effect=OSError("hỏng")), mock.patch.object(probe.time, "sleep"):
             self.assertIn("hỏng", probe.screen({"kind": "x11"}))
 
     def test_probe_and_check(self):
@@ -355,7 +486,7 @@ class ToolsTest(unittest.TestCase):
         d = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "/tmp/.hx/task.md")[0])
         self.assertIn("hidden", d["card"])
         self.assertIn("Đỗ", d["card"])
-        self.assertEqual((d["gui"], d["web"], d["outputs"]), ("", False, ["/app/output/kq.json"]))
+        self.assertEqual((d["gui"], d["site"], d["outputs"]), ("", "", ["/app/output/kq.json"]))
         open("/app/output/kq.json", "w").write("{hỏng")
         open("/app/files/b.csv", "a").write("x")
         open("/app/files/moi.txt", "w").write("x")
