@@ -120,6 +120,8 @@ class Site(BaseHTTPRequestHandler):
                              "<a href='/tong?page=2'>2</a><a href='/tong/cu'>Xem 54 đơn cũ</a>" + ("<p>chốt sổ ngày 5</p>" if p == 2 else ""))
         if u.path == "/spa":
             return self.send("<div id=app></div><script src='/app.js'></script>")
+        if u.path == "/spa2":
+            return self.send("<h1>Kho</h1><div id=app></div><script>fetch('/api/don').then(r => r.json()); const x = id => fetch(`/api/don/${id}`)</script>")
         if u.path == "/app.js":
             return self.send('const l = await api("/api/don");\nconst d = await api(`/api/don/${id}`);\nawait api("/api/dong-bo");\ndialog("Duyệt", [{name: "ly_do"}]);\nawait api(`/api/don/${id}/duyet`, {ly_do});', kind="application/javascript")
         if u.path == "/api/link":
@@ -360,6 +362,11 @@ class WebTest(unittest.TestCase):
         self.assertIn("POST /api/don/<id>/duyet", text)
         self.assertFalse([h for h in HITS if "dong-bo" in h[1]])
         self.assertIn("/api/dong-bo", " ".join(asked))
+
+    def test_app_written_inside_the_page(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/spa2", "session=cu")
+        text, recs, asked, _ = tour()
+        self.assertEqual(len(recs), 3)
 
     def run_py(self, code):
         r = sp.run(["python3", "-c", "from web import *\n" + code], capture_output=True, text=True, env=dict(os.environ, PYTHONPATH=os.path.dirname(web.__file__)), cwd="/tmp")

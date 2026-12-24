@@ -688,10 +688,11 @@ class Tour:
         self.pages = [(self.base, p)]
         self.bad = f"GET {_S['base']} -> HTTP {p.status} {p.text[:200]}" if p.status != 200 else ""
         src = [n.attrs["src"] for n in p.root.find("script") if n.attrs.get("src")]
-        self.spa = not self.bad and len(p.text) < 120 and bool(src) and not p.links
+        inline = ["".join(k for k in n.kids if isinstance(k, str)) for n in p.root.find("script") if not n.attrs.get("src")]
+        self.spa = not self.bad and len(p.text) < 120 and bool(src or "".join(inline).strip()) and not p.links
         if self.spa:                                                         # mã phía khách mà trình duyệt cũng phải tải để hiện trang
             got = [self.read(x) for x in src]
-            self.js = "\n".join(g.html for g in got if g)
+            self.js = "\n".join([g.html for g in got if g] + inline)
             open("/tmp/w/app.js", "w", encoding="utf-8").write(self.js)
 
     def timed(f):
