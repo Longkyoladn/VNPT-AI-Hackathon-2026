@@ -804,7 +804,7 @@ class Tour:
         u, rows, more = o["page"], o["rows"], o.get("more", 1)
         if more > 1 and more * len(rows) <= MID:
             rows = [r for r in self._all(u) or rows if "_href" in r and self.may(r["_href"])]
-        have = {urllib.parse.urljoin(self.base, d["path"]) for d in self.recs + self.rest}
+        have, whole = {urllib.parse.urljoin(self.base, d["path"]) for d in self.recs + self.rest}, len(rows)
         rows = [r for r in rows if self.spa or urllib.parse.urljoin(u, r["_href"]) not in have]
         small = more * len(rows) <= MID if more > 1 and rows is o["rows"] else len(rows) <= MID
         lost = []
@@ -814,7 +814,7 @@ class Tour:
         if lost:
             self.notes.append(f"{len(lost)} of the {len(rows)} records of {u}: {lost[0]}")
         if len(rows) > FEW or not small:
-            self.lists[u + " "] = f"({f'{len(got)} detail pages of this list are saved in {SITE}' if small else f'long list, about {more * len(rows)} rows'}; one sample shown)"
+            self.lists[u + " "] = f"({f'{whole} rows in total, {len(got)} detail pages saved in {SITE}' if small else f'long list, about {more * len(rows)} rows'}; one sample shown)"
             self.rest += got[1:]
             got = got[:1]
         self.recs += got
