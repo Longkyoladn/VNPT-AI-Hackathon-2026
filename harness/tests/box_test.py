@@ -111,6 +111,8 @@ class Site(BaseHTTPRequestHandler):
             return self.send("<div id=app></div><script src='/app.js'></script>")
         if u.path == "/app.js":
             return self.send('const l = await api("/api/don");\nconst d = await api(`/api/don/${id}`);\nawait api("/api/dong-bo");\ndialog("Duyệt", [{name: "ly_do"}]);\nawait api(`/api/don/${id}/duyet`, {ly_do});', kind="application/javascript")
+        if u.path == "/api/link":
+            return self.send('[{"id": 1}]', kind="application/json", X_Total_Count="45")
         if u.path == "/api/don":
             return self.send(json.dumps({"items": [{"id": i, "ma": f"D-{i}"} for i in (1, 2, 3)], "total": 3}), kind="application/json")
         if u.path.startswith("/api/don/"):
@@ -332,6 +334,8 @@ class WebTest(unittest.TestCase):
             self.assertIn(x, err)
         self.assertNotIn("T-1", err)
         self.assertIn("chốt sổ ngày 5", err)                                 # chỉ có ở trang cuối
+        out, err = self.run_py("print(len(crawl('/api/link')))")
+        self.assertIn("X-Total-Count: 45", err)
 
     def test_many_crawls_do_not_flood_the_output(self):
         out, err = self.run_py("[crawl('/tong') for _ in range(60)]; print('KET QUA')")

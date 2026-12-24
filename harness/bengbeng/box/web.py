@@ -201,7 +201,7 @@ class Form:
 class Page:
     def __init__(self, status, url, ctype, body, reason=""):
         self.status, self.url, self.ctype, self.body, self.reason = status, url, ctype, body, reason
-        self.json, self.root = None, Node("root")
+        self.json, self.root, self.paging = None, Node("root"), ""          # paging: header phân trang của máy chủ, nếu có
         self.html = body.decode("utf-8", "replace") if not re.search(r"pdf|image|octet|zip", ctype) else ""
         if "json" in ctype:
             self.json = json.loads(self.html or "null")
@@ -338,7 +338,9 @@ def _open(req, timeout=30):
         try:
             r = _opener.open(req, timeout=timeout)
             _keep(r.headers)
-            return Page(r.status, r.url, r.headers.get("content-type", ""), _read(r) if _cap[0] else r.read())
+            p = Page(r.status, r.url, r.headers.get("content-type", ""), _read(r) if _cap[0] else r.read())
+            p.paging = "; ".join(f"{k}: {v}" for k, v in r.headers.items() if re.match(r"(link|content-range|x-.*(total|page|count|next).*)$", k, re.I))[:400]
+            return p
         except urllib.error.HTTPError as e:
             return Page(e.code, e.url, e.headers.get("content-type", ""), e.read(), str(e.reason or ""))
         except (urllib.error.URLError, http.client.HTTPException, ConnectionError, TimeoutError):
@@ -553,6 +555,8 @@ def _note(path, pages, rows):
         if more is first and len(pages) > 1:
             new = [l for l in last.split("\n") if l not in first]
             more += ("\nonly on the last page: " + " / ".join(new)[:200]) if new else ""
+        more += f"\nresponse headers: {pages[-1].paging}" if pages[-1].paging else ""
+        more += "\nNo table rows were found, but the page has scripts: the data may be inside p.html or be loaded by them." if not rows and pages[0].root.find("script") else ""
         text = f"[{head}. Also on that page, not in the rows:\n{more}]"
     except Exception as ex:
         text = f"[{head}. The rest of the page could not be shown ({type(ex).__name__}).]"
