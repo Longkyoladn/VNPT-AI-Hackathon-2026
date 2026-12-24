@@ -21,7 +21,7 @@ read_pages transcribes many pages or pictures in one go through a separate reade
 WEB = """
 WEB SITE: use the `web` module from Python instead of a browser (cookie and base address are already configured):
 from web import *
-p = get("/path"); p.status; p.text (compact text: links as [text](href), form fields as {name=current value}); p.tables (list of tables, each a list of row dicts keyed by header; "_href" is the row link); p.forms; p.links; p.json; p.html
+p = get("/path"); p.status; p.text (compact text: links as [text](href), form fields as {name=current value}); p.tables (list of tables, each a list of row dicts keyed by header; "_href" is the row link); p.forms; p.links (list of pairs (text, href)); p.json; p.html
 rows = crawl("/path")  -> the rows of a list across the pages it can follow (dicts keyed by header); what else the page says (totals, other tables, buttons) is printed: compare the number of rows with it
 recs = details(rows)   -> opens every row's page in parallel; each dict = the row plus "text", "fields" ({label: value}), "tables", "files". JSON API: details(rows, "/api/x/{id}") puts the record under "json"
 Take data from "tables", "fields" or JSON, not by regex on text.
