@@ -323,6 +323,9 @@ class WebTest(unittest.TestCase):
         text, recs, asked, _ = tour(lambda says: [i for i, x in enumerate(says) if "+7" not in x])
         self.assertEqual(sum("+7" in x for x in asked), 1)
         self.assertFalse([h for h in HITS if "gh=" in h[1]])
+        left = text.split("NOT OPENED BY THIS SURVEY")[1]                    # model chính được biết mục nào bị để lại, để không mở nhầm cho biết
+        self.assertIn("+7", left)
+        self.assertNotIn("NOT OPENED BY THIS SURVEY", tour()[0])
 
     def test_the_words_before_a_link_go_with_it(self):
         web.config(f"http://127.0.0.1:{self.srv.server_port}/sao", "session=cu")

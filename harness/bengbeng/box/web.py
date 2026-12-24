@@ -680,6 +680,7 @@ class Tour:
 
     def __init__(self):
         self.used, self.recs, self.rest, self.notes, self.asked, self.offer = 0.0, [], [], [], set(), []
+        self.said, self.took = {}, set()                                # mọi mục đã đưa ra để chọn, và những mục được chọn
         self.js, self.api, self.items, self.lists = "", {}, {}, {}      # items: các dòng của mỗi endpoint dạng danh sách; lists: ghi chú về danh sách đã mở
         p, hops = get(_S["base"]), 0                                         # trang gốc: chờ và gửi lại như bình thường
         while p.forward and hops < 3 and urllib.parse.urlsplit(p.forward).netloc == urllib.parse.urlsplit(p.url).netloc and p.forward != p.url:
@@ -726,6 +727,7 @@ class Tour:
             (self._api if self.spa else self._links)()
         self.offer = self.offer[:60]
         self.asked |= {o["key"] for o in self.offer} | {u for o in self.offer for u in o.get("urls", ())}      # địa chỉ đã được hỏi một lần thì không hỏi lại qua trang khác
+        self.said |= {o["key"]: o["say"] for o in self.offer}
         return [o["say"] for o in self.offer]
 
     def add(self, key, say, **kw):
@@ -780,6 +782,7 @@ class Tour:
     @timed
     def open(self, nums):
         for o in [self.offer[i] for i in nums if 0 <= i < len(self.offer)]:
+            self.took.add(o["key"])
             if "rows" in o:
                 self._records(o)
             elif self.spa:
@@ -844,6 +847,9 @@ class Tour:
             json.dump(self.recs + self.rest, open(SITE, "w", encoding="utf-8"), ensure_ascii=False)
             text += (f"\n\nDETAIL {'RECORDS ALREADY FETCHED' if self.spa else 'PAGES ALREADY OPENED'} ({len(self.recs) + len(self.rest)}; saved in {SITE} as a list of dicts with path, list, "
                      + ("full record under 'json'" if self.spa else "fields, tables, text, files") + "):\n" + "\n".join(_show(self.recs, detail_cap)))
+        if left := [s if len(s) <= 130 else s[:130] + "..." for k, s in self.said.items() if k not in self.took]:
+            text += ("\n\nNOT OPENED BY THIS SURVEY (opening one of these may do something, not only show something; open it only if the task needs it):\n- "
+                     + "\n- ".join(left[:12]) + (f"\n- and {len(left) - 12} more" if len(left) > 12 else ""))
         if self.notes:
             text += "\n\nNOT READ BY THIS SURVEY:\n- " + "\n- ".join(x[:200] for x in self.notes[:12]) + (f"\n- and {len(self.notes) - 12} more" if len(self.notes) > 12 else "")
         return text, self.recs
