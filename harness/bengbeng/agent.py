@@ -103,7 +103,7 @@ class Run:
                                session=str(agent.session_id or ""), tools=prompts.tools(False), secret=conn.api_key or "")
         self.llm = LLM(conn.resolved_base_url, conn.api_key, str(agent.session_id or id(self)), self._on_call)
         self.messages: list[dict] = []
-        self.step = self.n = self.shots = 0
+        self.step = self.n = self.shots = self.touched = 0      # touched: số lần thao tác trên màn hình có thể đổi dữ liệu
         self.gui = ""
         self.reviewed = 0
         self.card = ""
@@ -588,6 +588,7 @@ class Run:
                     except ValueError:                                       # model đánh rơi dấu nháy mở của tên khóa: vá đúng chỗ đó, hỏng kiểu khác thì vẫn báo lỗi
                         acts = json.loads(re.sub(r'([{,]\s*)(type|x|y|to_x|to_y|text|url|keys|repeat|dy|seconds|nth|box|grid)":', r'\1"\2":', acts))
                 self.n += 1
+                self.touched += any(isinstance(x, dict) and str(x.get("type") or x.get("action")) not in ("shot", "screenshot", "scroll", "wait", "goto") for x in acts)
                 rows = await self.sh_json(self.put_json(f"/tmp/.hx/g{self.n}.json", acts) + f"python3 {BOX}/gui.py /tmp/.hx/g{self.n}.json", 120)
                 parts = []
                 shots = [r for r in rows if "shot" in r]
@@ -656,7 +657,7 @@ class Run:
         again, news = self.reviewed >= 2, bool(wrong or facts) and (wrong, facts) != self.told
         settled = not wrong and (not facts or facts == self.told[1])
         self.told = (wrong, facts)
-        mark = r.get("digest")
+        mark = f"{r['digest']}/{self.touched}" if "digest" in r else None          # dữ liệu sau màn hình không đọc được bằng mã, nên tính theo thao tác
         moved = self.audited in ("ok", "doubts", "unclear") and mark not in (None, self.mark) and self.audits < 2             # model đã sửa sau lần soát: bản mới chưa ai xem
         retry = self.audited.startswith("failed:") and self.audited != "failed:cut" and self.audits < 2          # lần soát trước hỏng vì gateway
         need = ((not self.audited or retry or moved) and (not wrong or again) and (not facts or settled or bool(wrong) and again)      # sự kiện mới thì để model xem trước

@@ -395,6 +395,17 @@ class FinishTest(Base):
         r, m = self.go(fix, World(full), verdict="- a: is 1, should be 7, because x")          # người soát vẫn chê: không soát lần ba, không tự nhận là sạch
         self.assertEqual((m["verified"], len(self.seen())), ("unverified", 2))
 
+    def test_screen_repair_after_doubts_is_examined_again(self):
+        """Dữ liệu nằm sau màn hình: mã không đọc được, nhưng đã bấm thêm thì bản soát cũ hết giá trị; chỉ nhìn thêm thì không."""
+        full = self.GOOD | {"/app/output/loi.csv": ""}
+        for act, n, says in (("click", 2, "checked"), ("scroll", 1, "unverified")):
+            with self.subTest(act):
+                self.tearDown(), self.setUp()
+                v = iter(["- order 3: is open, should be closed, because x", "OK"])
+                fix = [reply("", [FINISH]), reply("", [("gui", {"actions": [{"type": act, "x": 1, "y": 1, "dy": 3}]}), FINISH]), reply("", [FINISH])]
+                r, m = self.go(fix, World(full, card={"card": "x", "scans": [], "gui": "http", "site": ""}), verdict=lambda b: reply(next(v)))
+                self.assertEqual((m["verified"], len(self.seen())), (says, n))
+
     def test_unchanged_answer_after_doubts_is_not_examined_twice(self):
         r, m = self.go([reply("", [FINISH])], World(self.GOOD | {"/app/output/loi.csv": ""}), verdict="- a: is 1, should be 7, because x")
         self.assertEqual((m["verified"], len(self.seen()), m["reviewed"]), ("unverified", 1, 2))
