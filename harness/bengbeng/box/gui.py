@@ -15,8 +15,8 @@ PLAIN = {"next": "pagedown", "prior": "pageup", "return": "enter", "escape": "es
 class X11:
     name = "x11"
 
-    def __init__(self):
-        os.environ.setdefault("DISPLAY", ":99")
+    def __init__(self, display=""):
+        os.environ["DISPLAY"] = display or os.environ.get("DISPLAY") or ":99"
 
     def x(self, *a, **k):
         r = sp.run(["xdotool", *map(str, a)], capture_output=True, timeout=30, **k)
@@ -130,7 +130,7 @@ class Http:
 
 def backend():
     c = json.load(open(CFG))
-    return Http(c["base"], open(c["token_file"]).read().strip()) if c["kind"] == "http" else X11()
+    return Http(c["base"], open(c["token_file"]).read().strip()) if c["kind"] == "http" else X11(c.get("display"))
 
 
 def size(png):

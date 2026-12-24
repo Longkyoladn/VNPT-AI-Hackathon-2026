@@ -175,13 +175,14 @@ class LoopTest(Base):
         self.assertEqual(r.ctx.metadata["reviewed"], 2)
         self.assertIn("A command sent together with this finish call failed", r.raw)
 
-    def test_broken_final_check_is_said_and_still_audited(self):
+    def test_broken_final_check_is_said_and_never_called_checked(self):
+        """Không đọc được trạng thái cuối thì người soát cũng không có gì để soát: model tự kiểm tra lại, và lượt không được ghi là đã soát (V2.1 ghi "checked")."""
         box = Box()
         box.check = None
         real = box.answer
         box.answer = lambda s: ("Traceback", 1) if "probe.py check" in s else real(s)
         r = self.run_one([reply("", [FINISH])], box)
-        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"]), ("finished", "ok"))
+        self.assertEqual((r.ctx.metadata["outcome"], r.ctx.metadata["audit"], r.ctx.metadata["verified"], r.ctx.metadata["reviewed"]), ("finished", "", "unverified", 2))
         self.assertIn("could not read the final state", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
         self.assertNotIn("NOT PRESENT", json.dumps(self.gw.bodies[-1], ensure_ascii=False))
 
@@ -212,8 +213,8 @@ class LoopTest(Base):
 
     def test_only_chosen_addresses_are_opened_by_the_survey(self):
         """Model chọn mục nào thì mã mở đúng mục đó; trả lời hỏng, hỏi hỏng hay treo thì không mở gì và lượt vẫn chạy tiếp."""
-        site = {"card": "x", "scans": [], "gui": "", "site": "http://x/"}
-        for answer, opened in ((reply('{"open": [1, 3, 9]}'), ["open", "1,3"]), (reply("Mở hết 1, 2, 3"), None), (reply('{"open": []}'), None), (error(400, "hỏng"), None)):
+        site, reply_none = {"card": "x", "scans": [], "gui": "", "site": "http://x/"}, reply('{"open": []}')
+        for answer, opened in ((reply('{"open": [3, 1]}'), ["open", "1,3", "-"]), (reply('{"open": [1, 3, 9]}'), None), (reply("Mở hết 1, 2, 3"), None), (reply_none, None), (error(400, "hỏng"), None)):
             with self.subTest(str(opened)):
                 self.tearDown(), self.setUp()
                 box, sent = Box(card=site), []
@@ -224,7 +225,7 @@ class LoopTest(Base):
                 box.pages = pages
                 r = self.run_one([answer, reply("", [FINISH])], box)
                 self.assertEqual((r.err, r.ctx.metadata["outcome"]), (None, "finished"))
-                self.assertEqual(sent, [["start"], *([opened] if opened else []), ["card"]])
+                self.assertEqual(sent, [["start"], *([opened] if opened else []), ["card", "-", "-" if opened or answer == reply_none else "1,2,3"]])      # trả lời hỏng thì cả ba mục được báo là chưa ai cân nhắc
                 self.assertIn("TRANG", self.gw.bodies[1]["messages"][1]["content"])
 
     def test_dead_site_keeps_the_file_part_of_the_survey(self):

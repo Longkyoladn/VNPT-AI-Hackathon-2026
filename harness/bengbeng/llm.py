@@ -43,6 +43,10 @@ class ContextOverflow(Exception):
     """Đầu vào vượt ngữ cảnh của model."""
 
 
+class ModelConfigError(Exception):
+    """VNPTAI_MODELS không cho biết chắc tên của model cần gọi. Ném trước khi gửi request nào."""
+
+
 class Limiter:
     """Không quá `rpm` request trong mọi cửa sổ `window` giây, tính chung mọi nhiệm vụ của tiến trình.
 
@@ -179,10 +183,24 @@ def budget() -> Budget:
     return _budget
 
 
-def model_names() -> dict[str, str]:
-    """{'v-pro': '<tên đầy đủ>', ...} lấy từ VNPTAI_MODELS, không viết cứng tên."""
-    names = [n.strip() for n in os.environ.get("VNPTAI_MODELS", "").split(",") if n.strip()]
-    return {n.split("/")[-1]: n for n in names}
+def model_names(extra: str = "") -> list[str]:
+    """Các tên model được cấp, theo VNPTAI_MODELS, không viết cứng tên. `extra`: tên mà Harbor truyền cho lượt, chỉ dùng khi biến môi trường trống."""
+    names = [n.strip().strip("\"'") for n in re.split(r"[,;\n]", os.environ.get("VNPTAI_MODELS", ""))]
+    return list(dict.fromkeys(n for n in names if n)) or [n for n in [extra.strip()] if n]
+
+
+def pick_model(short: str, names: list[str], given: str = "") -> str:
+    """Tên đầy đủ của model `short` ("v-pro"). Thử lần lượt: đúng phần sau dấu /, giống khi bỏ dấu ngăn cách, có chứa (vnpt-v-pro-1). Không có hay có từ hai tên khác nhau
+    thì báo lỗi cấu hình thay vì lấy đại một model khác; `given`, tên mà Harbor truyền cho lượt, phân định khi nó là một trong các tên đó."""
+    key = lambda x: re.sub(r"[^a-z0-9]", "", x.lower())
+    last = lambda n: n.rstrip("/").split("/")[-1]
+    for same in (lambda n: last(n) == short, lambda n: key(last(n)) == key(short), lambda n: key(short) in key(last(n))):
+        hit = [n for n in names if same(n)]
+        if len(hit) == 1 or given in hit:
+            return given if given in hit else hit[0]
+        if hit:
+            raise ModelConfigError(f"{short!r} matches several names in VNPTAI_MODELS: {', '.join(hit)}")
+    raise ModelConfigError(f"no model {short!r} in VNPTAI_MODELS: {', '.join(names) or '(empty)'}")
 
 
 def estimate_tokens(messages: list, tools: list | None = None) -> int:
@@ -222,10 +240,11 @@ class LLM:
     MAX_DOWN = 14             # mất kết nối, 502-504: chờ gateway sống lại gần tới hết giờ của lượt, thay vì bỏ lượt sau vài giây
     NO_QUOTA = re.compile(r"quota|credit|budget|billing|insufficient|hết hạn mức", re.I)     # 429 vì hết token: gửi lại vô ích
 
-    def __init__(self, base_url: str, api_key: str, task: str, on_call=None):
+    def __init__(self, base_url: str, api_key: str, task: str, on_call=None, model_id: str = ""):
         self.client = openai.AsyncOpenAI(base_url=base_url, api_key=api_key, max_retries=0, timeout=120)
         self.task, self.on_call = task, on_call or (lambda row: None)
-        self.models = model_names()
+        self.names, self.given = model_names(model_id), model_id.strip()
+        self.good = 0                                    # số lời gọi đã thành công: khóa và tên model chắc chắn từng dùng được
         self.pending: openai.APIError | None = None      # lỗi gateway gần nhất chưa được một lời gọi thành công nào xóa
         self.pending_since = 0.0                         # lúc chuỗi lỗi đó bắt đầu
 
@@ -238,7 +257,23 @@ class LLM:
         await self.client.close()
 
     def resolve(self, short: str) -> str:
-        return self.models.get(short) or next(iter(self.models.values()))
+        return pick_model(short, self.names, self.given)
+
+    @staticmethod
+    def _checked(r):
+        """Câu trả lời 200 mà nơi gọi dùng được: có message, số token là số hoặc không có. Trang HTML, JSON cụt, null hay thiếu trường thành EmptyReply để được gửi lại như mọi lỗi khác của gateway."""
+        c = getattr(r, "choices", None)
+        m = getattr(c[0], "message", None) if isinstance(c, list) and c else None
+        if m is None:
+            raise EmptyReply(f"HTTP 200 without a model message: {str(r)[:120]!r}")
+        u = getattr(r, "usage", None)
+        r.usage = u if all(isinstance(getattr(u, k, None), int) for k in ("prompt_tokens", "completion_tokens")) else None
+        for o, k in ((r, "id"), (r, "model"), (c[0], "finish_reason"), (m, "content"), (m, "tool_calls")):
+            if not hasattr(o, k):
+                setattr(o, k, None)
+        m.content = m.content if isinstance(m.content, str) or m.content is None else json.dumps(m.content, ensure_ascii=False)
+        m.tool_calls = [t for t in m.tool_calls or [] if isinstance(getattr(getattr(t, "function", None), "name", None), str)] or None
+        return r
 
     async def chat(self, model: str, messages: list, *, deadline: float, tools: list | None = None, think: str = "off",
                    max_tokens: int = 4096, temperature: float | None = None, tool_choice: str | None = None,
@@ -250,7 +285,7 @@ class LLM:
         name = self.resolve(model)
         body: dict = {"model": name, "messages": messages, "max_tokens": max_tokens, "stream": False}
         body["temperature"] = temperature if temperature is not None else (0.6 if think != "off" else 0.2)
-        if "pro" in name.split("/")[-1]:
+        if "pro" in model:                                                   # cách bật suy luận theo loại model đã yêu cầu, không theo cách đội cấp key đặt tên
             if think != "off":
                 body["reasoning_effort"] = think if think in ("low", "medium", "xhigh") else "medium"
         else:
@@ -272,10 +307,9 @@ class LLM:
             try:
                 cut = max(5.0, min(hang_cuts[min(hangs, len(hang_cuts) - 1)], deadline - t0))
                 r = await asyncio.wait_for(self.client.chat.completions.create(**body, timeout=httpx.Timeout(cut, connect=min(cut, 10.0))), cut + 3)      # timeout của SDK tính từng lần đọc; đây là trần của cả lời gọi
-                u = r.usage
+                unsure = guess
+                u = getattr(self._checked(r), "usage", None)
                 sure, unsure = (u.prompt_tokens + u.completion_tokens, 0) if u else (0, guess)
-                if not r.choices or r.choices[0].message is None:
-                    raise EmptyReply("response without choices")
             except openai.APIStatusError as e:
                 code = e.status_code
                 unsure = 0 if code in (400, 401, 403, 404) else guess       # 429, 5xx: gateway không nói có trừ quota không
@@ -299,12 +333,15 @@ class LLM:
                     await self._backoff(other, deadline)
                 else:
                     raise
-            except EmptyReply as e:
+            except (EmptyReply, json.JSONDecodeError, openai.APIResponseValidationError) as e:
+                unsure = guess
+                e = e if isinstance(e, EmptyReply) else EmptyReply(f"HTTP 200 with an unreadable body: {type(e).__name__}")
                 self.on_call(row | {"status": None, "error": f"EmptyReply: {e}", "sec": round(time.monotonic() - t0, 2), "unverified_tokens": unsure})
                 other += 1
                 lim.failed()
                 if other >= (attempts or self.MAX_OTHER):
-                    raise
+                    raise e
+                await self._backoff(other, deadline)
             except (openai.APIConnectionError, asyncio.TimeoutError) as e:   # gồm cả APITimeoutError
                 if not isinstance(e, openai.APIConnectionError):
                     e = openai.APITimeoutError(request=httpx.Request("POST", str(self.client.base_url)))
@@ -315,7 +352,7 @@ class LLM:
                 self._fail(err)
                 other += 1
                 lim.failed()
-                slow = isinstance(e, openai.APITimeoutError) and not isinstance(e.__cause__, httpx.ConnectTimeout)      # không nối được máy chủ là mất mạng, không phải treo
+                slow = isinstance(e, openai.APITimeoutError) and type(e.__cause__).__name__ != "ConnectTimeout"      # không nối được máy chủ là mất mạng, không phải treo; so bằng tên vì SDK mới dùng httpx2 thay cho httpx
                 hangs += slow
                 if other >= (timeout_tries if slow and timeout_tries else attempts or (self.MAX_OTHER if slow else self.MAX_DOWN)):
                     raise err from e
@@ -328,7 +365,7 @@ class LLM:
                 self.on_call(row | {"status": None, "error": "Cancelled", "sec": round(time.monotonic() - t0, 2), "unverified_tokens": unsure})
                 raise
             else:
-                self.pending = None
+                self.pending, self.good = None, self.good + 1
                 lim.ok()
                 if u and u.completion_tokens >= 150:
                     _speeds.append(u.completion_tokens / max(0.5, time.monotonic() - t0 - 1.5))

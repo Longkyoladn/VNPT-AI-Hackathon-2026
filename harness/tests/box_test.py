@@ -235,7 +235,7 @@ class WebTest(unittest.TestCase):
         f = web.get("/phieu/6").forms[0]
         f.action = f.action.replace("duyet", "loi")
         self.assertEqual(web.submit(f, button="Duyệt").status, 422)
-        self.assertEqual(json.loads(open(web.LEDGER, encoding="utf-8").read())["status"], 422)
+        self.assertEqual(json.loads(open(web.LEDGER, encoding="utf-8").read().splitlines()[-1])["status"], 422)
 
     def posts(self):
         return [h for h in HITS if h[0] == "POST"]
@@ -257,7 +257,7 @@ class WebTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "may have been applied"):
             web.post_json("/api/mat", {"a": 1})
         self.assertEqual(len(self.posts()), 1)
-        self.assertIsNone(json.loads(open(web.LEDGER, encoding="utf-8").read())["status"])
+        self.assertIsNone(json.loads(open(web.LEDGER, encoding="utf-8").read().splitlines()[-1])["status"])
 
     def test_partial_success_is_shown_and_not_sent_again(self):
         code = "from web import *\npost_json('/api/mot-phan', {'a': 1})\nprint('{}')"
@@ -316,7 +316,7 @@ class WebTest(unittest.TestCase):
         web.config(f"http://127.0.0.1:{self.srv.server_port}/the", "session=cu")
         text, recs, asked, _ = tour()
         self.assertEqual([r["path"] for r in recs], [f"/phieu/{i}" for i in range(1, 7)])
-        self.assertIn("the 6 addresses of the same form linked from /the", asked[0])
+        self.assertIn('the 6 addresses of one form labelled like "P-1" linked from /the', asked[0])
 
     def test_what_was_refused_is_not_asked_again_from_another_page(self):
         web.config(f"http://127.0.0.1:{self.srv.server_port}/gia-han", "session=cu")
@@ -537,7 +537,7 @@ class ToolsTest(unittest.TestCase):
         wb.save("/app/files/a.xlsx")
         open("/app/files/b.csv", "wb").write("mã,tên\n1,Đỗ\n".encode("utf-8-sig"))
         open("/tmp/.hx/task.md", "w", encoding="utf-8").write("Đọc /app/files/a.xlsx rồi ghi /app/output/kq.json")
-        d = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "/tmp/.hx/task.md")[0])
+        d = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "/tmp/.hx/task.md")[0].splitlines()[-1])
         self.assertIn("hidden", d["card"])
         self.assertIn("Đỗ", d["card"])
         self.assertEqual((d["gui"], d["site"], d["outputs"]), ("", "", ["/app/output/kq.json"]))
@@ -597,7 +597,7 @@ class ToolsTest(unittest.TestCase):
         os.makedirs("/app/files", exist_ok=True)
         open("/app/files/dai.csv", "w", encoding="utf-8").write("ma,ten\n" + "".join(f"KH-{i:03d},Tên số {i}\n" for i in range(200)))
         open("/tmp/.hx/task.md", "w", encoding="utf-8").write("Đọc /app/files/dai.csv")
-        d = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "/tmp/.hx/task.md")[0])
+        d = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "/tmp/.hx/task.md")[0].splitlines()[-1])
         self.assertNotIn("KH-150", d["card"])
         c = json.loads(self.sh("python3", "/tmp/.hx/probe.py", "check", "/tmp/.hx/task.md")[0])
         self.assertIn("KH-150", c["sources"])

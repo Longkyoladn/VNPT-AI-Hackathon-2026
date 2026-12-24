@@ -24,6 +24,11 @@ def error(status, message="mock", headers=None):
     return {"_status": status, "_headers": headers or {}, "error": {"message": message, "code": status}}
 
 
+def raw(body, kind="application/json"):
+    """Câu trả lời 200 có thân tùy ý: trang HTML của proxy, JSON cụt, null."""
+    return {"_raw": body, "_type": kind}
+
+
 class Gateway:
     """script: danh sách phản hồi (dict), "drop" để cắt kết nối, ("slow", giây, dict) để trả chậm, hoặc hàm (body) -> một trong các dạng đó.
     Hết danh sách thì lặp lại phần tử cuối."""
@@ -56,11 +61,12 @@ class Gateway:
                         return
                     x = dict(x)
                     status, headers = x.pop("_status", 200), x.pop("_headers", {})
-                    b = json.dumps(x).encode()
+                    kind = x.pop("_type", "application/json")
+                    b = x["_raw"].encode() if "_raw" in x else json.dumps(x).encode()
                     self.send_response(status)
                     for k, v in headers.items():
                         self.send_header(k, v)
-                    self.send_header("Content-Type", "application/json")
+                    self.send_header("Content-Type", kind)
                     self.send_header("Content-Length", str(len(b)))
                     self.end_headers()
                     self.wfile.write(b)

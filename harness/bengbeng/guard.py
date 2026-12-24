@@ -27,3 +27,50 @@ def heavy_install(script: str) -> str:
         return ""
     return (f"[not run: installing {', '.join(hit)} takes minutes of the 600 seconds, so the harness refuses it; nothing in this script was executed. "
             "To read pictures or scanned pages use the read_pages tool (many pages, returns text) or view (look yourself, crop to enlarge). Run the rest of the script without that installation.]")
+
+
+_SEE = {"cat", "head", "tail", "ls", "grep", "egrep", "fgrep", "zgrep", "rg", "find", "wc", "sort", "uniq", "cut", "tr", "nl", "tac", "column", "paste", "comm", "join", "awk", "sed", "jq", "echo", "printf", "date", "cd", "pwd", "stat", "file", "du", "md5sum",
+        "sha256sum", "diff", "cmp", "pdftotext", "pdfinfo", "pdfimages", "zcat", "true", "test", "[", "[[", "sleep", "tree", "basename", "dirname", "realpath", "which", "for", "done", "fi", "esac", "}", "seq", "set", "export", "identify", "xxd", "od", "strings"}
+_PYWRITE = re.compile(r"""open\((?:[^()\n]|\([^()\n]*\))*["'][rb+t]*[wax+]|\bmode\s*=|\bfile\s*=(?!\s*sys\.std)|\.(?:write\w*|save|dump|touch|unlink|rename|replace\w*\(\s*[\w.]*path|mkdir|rmdir|chmod|extract\w*|commit|execute\w*|to_\w+)\s*\((?!\s*["'][^"']*["']\s*,)|\bos\.(?!path|listdir|walk|environ|getcwd|stat|scandir|sep)
+                          |\b(?:subprocess|shutil|sqlite3|socket|requests|httpx|aiohttp|urllib|http|web|gui|importlib|playwright|selenium|pyautogui|pexpect)\b|\b(?:exec|eval|compile|__import__)\s*\(""", re.X)
+_PYREAD = set("json csv re os sys glob pathlib collections datetime math itertools statistics decimal functools operator string textwrap unicodedata openpyxl docx pandas numpy fitz pdfplumber pypdf PyPDF2 PIL io zipfile xml lxml bs4 html hashlib base64 time calendar bisect heapq difflib typing dataclasses fractions pprint locale struct zoneinfo yaml pptx __future__".split())
+_IMPORT = re.compile(r"(?m)(?:^|;)[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import|import[ \t]+([^\n;#]+))")
+_HEREDOC = re.compile(r"^(?P<cmd>[^\n]*?)<<-?[ \t]*(['\"]?)(?P<tag>\w+)\2(?P<rest>[^\n]*)\n(?P<body>.*?)^[ \t]*(?P=tag)[ \t]*$", re.S | re.M)
+_HTTP = re.compile(r"\bcurl\b[^\n]*(?:\s-\w*[dFXT]\b|\s--(?:data|form|json|request|upload))|\bwget\b[^\n]*--(?:post|method|body)|\b(?:requests|httpx|aiohttp|urllib|http\.client|playwright|selenium|socket)\b|/dev/tcp/")
+
+
+def reads_only(script: str) -> bool:
+    """Đoạn lệnh chắc chắn chỉ đọc. Danh sách cho phép, không phải danh sách cấm: có gì lạ thì trả False.
+
+    Dùng ở hai chỗ mà đoán nhầm "có thể ghi" chỉ tốn thêm một lượt: không chạy tiếp sau một lệnh vừa hỏng, và biết bài đã đổi từ sau lần soát."""
+    s, codes = script, []
+
+    def heredoc(m):
+        py = re.search(r"\bpython[\d.]*(?:\s+-\w+)*\s*-?\s*$", m["cmd"])
+        codes.append(m["body"] if py else "")
+        return (m["cmd"][:py.start()] + "echo " if py else m["cmd"]) + m["rest"]
+    s = _HEREDOC.sub(heredoc, s)
+    s = re.sub(r"""\bpython[\d.]*\s+-c\s+("(?:[^"\\]|\\.)*"|'[^']*')""", lambda m: codes.append(m[1]) or "echo", s, flags=re.S)
+    used = {n.split()[0].split(".")[0] for c in codes for m in _IMPORT.finditer(c.strip("\"'")) for n in (m[1] or m[2]).split(",") if n.strip()}
+    if any(_PYWRITE.search(c) for c in codes) or used - _PYREAD:           # thư viện lạ có thể là tệp model tự viết để gọi trang
+        return False
+    bare = re.sub(r"""'[^']*'|"(?:[^"\\`$]|\\.|\$(?!\())*\"""", "''", re.sub(r"\\\n", " ", s))               # chữ trong nháy không phải lệnh
+    bare = re.sub(r"(?m)(^|\s)#.*$", "", re.sub(r"\d?>&\d|&?\d?>>?\s*/dev/null", "", bare))
+    if re.search(r">|<\(", re.sub(r"\[\[.*?\]\]|\(\(.*?\)\)", "", bare)):
+        return False
+    for part in re.split(r"&&|\|\||[;|&\n(){]|\$\(|`", bare):
+        w = re.sub(rf"^\s*{_PRE}", "", part).split()
+        if not w or re.fullmatch(r"[A-Za-z_]\w*=\S*|\d+|\)", w[0]):
+            continue
+        if w[0].rsplit("/", 1)[-1] not in _SEE:
+            return False
+        if w[0] == "find" and re.search(r"-(?:delete|exec|ok|fprint|fls)", part) or w[0] == "sed" and re.search(r"\s-\w*i|--in-place", part) or w[0] == "sort" and re.search(r"\s-\w*o|--output", part):
+            return False
+        if w[0] == "pdftotext" and w[-1] != "-" or w[0] == "pdfimages" and "-list" not in w:
+            return False
+    return not re.search(r"\b(?:awk|sed)\b[^\n]*(?:system\(|\bw\s+/|print[^\n]*>)", s)
+
+
+def direct_http(script: str) -> bool:
+    """Lệnh gửi được dữ liệu tới trang web mà không qua `web`, nên không có trong sổ lệnh ghi."""
+    return bool(_HTTP.search(re.sub(r"\\\n", " ", script)))

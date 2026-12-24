@@ -29,7 +29,7 @@ q = submit(p.forms[i], {"field": "value"}, button="label")  -> posts all current
 post_json("/api/...", {...}); download("/files/x.pdf", "/tmp/w/x.pdf")
 Lists show only summaries: check the detail page of every record in scope and its attachments (the survey may have opened them already). Print forms with print(p.forms) before submitting. Read-only exploration of all relevant records belongs in one script.
 After a write, read the answer page: some sites ask for confirmation on a second form before anything is saved; then submit that form too. Try one record first, check its new state, then loop over the rest.
-Opening a page can also change data on some sites (a menu entry that closes a period, a link that takes a number). Do not open an address named after an operation just to look around; open it only if the task asks for that operation."""
+Opening a page can also change data on some sites (a menu entry that closes a period, a link that takes a number). Reading such an address with get() already is opening it. Do not open an address named after an operation just to look around; open it only if the task asks for that operation."""
 
 SCOUT = """You help a read-only survey of a web site before a worker starts the task below. You are given numbered items that the survey found but has not opened. Opening an item sends one plain GET request per address with the signed-in session, and the worker then sees the content.
 

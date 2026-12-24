@@ -5,6 +5,7 @@
 !harness/tests/test_llm.py
 !harness/tests/test_agent.py
 !harness/tests/test_verdict.py
+!harness/tests/test_v3.py
 !harness/README.md
 !harness/requirements.lock
 !docker/README.md

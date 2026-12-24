@@ -33,7 +33,7 @@ class Trajectory:
         for c in m.tool_calls or []:
             try:
                 args = json.loads(c.function.arguments or "{}")
-            except ValueError:
+            except (ValueError, RecursionError):
                 args = None
             calls.append({"tool_call_id": c.id, "function_name": c.function.name,
                           "arguments": args if isinstance(args, dict) else {"_raw": c.function.arguments}})
@@ -61,11 +61,14 @@ class Trajectory:
         if self.secret:
             s = s.replace(self.secret, "<KEY>")
         tmp = self.path.with_suffix(".tmp")
-        tmp.write_text(s, encoding="utf-8")
         for i in range(6):
             try:
+                tmp.write_text(s, encoding="utf-8", errors="replace")
                 os.replace(tmp, self.path)
                 return
-            except PermissionError:                      # Windows: tệp đang bị tiến trình khác mở
+            except OSError:                              # Windows: tệp đang bị tiến trình khác mở
                 time.sleep(0.05 * (i + 1))
-        self.path.write_text(s, encoding="utf-8")
+        try:
+            self.path.write_text(s, encoding="utf-8", errors="replace")
+        except OSError:                                  # lần ghi sau có đủ mọi bước; một lần ghi hỏng không được làm hỏng lượt
+            pass

@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import hashlib
 import io
 import json
 import re
@@ -18,11 +19,15 @@ from harbor.agents.base import AgentCapabilities, BaseAgent
 from harbor.agents.terminus_2.terminus_2 import Terminus2
 
 from . import __version__, guard, prompts, verdict
-from .llm import LLM, BudgetStop, ContextOverflow, EmptyReply, OutOfTime, budget, estimate_tokens, patience
+from .llm import LLM, BudgetStop, ContextOverflow, EmptyReply, ModelConfigError, OutOfTime, budget, estimate_tokens, patience
 from .trajectory import Trajectory
 
 LIMIT = 600.0            # giới hạn của BTC cho mỗi lượt
 STOP = 574.0             # sau mốc này không gọi model nữa
+# Chọn link khi khảo sát: (mức suy luận, trần token, giây chờ) của từng lần hỏi; lần sau chỉ hỏi khi lần trước bị cắt hay treo.
+# Danh sách 37 đến 67 mục hỏi một lần thì chỉ 6 trên 10 lần trả lời trọn, nên chia thành phần ngắn, hỏi cùng lúc. Tắt suy luận thì luôn trả lời trọn nhưng mở nhầm nhiều thao tác hơn (đo trên các bộ link có bẫy), nên không dùng.
+SCOUT_TRIES = (("low", 4000, 35.0), ("low", 4000, 45.0))
+SCOUT_PART = 24
 SCOUT_UNTIL = 90.0       # quá mốc này không hỏi model chọn link để khảo sát nữa
 READ_UNTIL = 300.0       # việc đọc trước các trang scan phải dừng ở mốc này, chừa thời gian cho phần làm bài
 AUDIT_UNTIL = 430.0      # quá mốc này không gọi người soát độc lập nữa, chỉ kiểm tra bằng mã rồi để model tự soát
@@ -42,6 +47,30 @@ KEEP_IMAGES = 3          # số tin nhắn có ảnh gần nhất được giữ
 KEEP_THOUGHTS = 4        # số bước gần nhất gửi lại nguyên phần suy luận (gateway nhận reasoning_content, model đọc được)
 OLD_THOUGHT = 1100       # suy luận cũ hơn được rút còn chừng này ký tự; bỏ hẳn thì model quên quyết định đã chốt
 SOFT_CONTEXT = 44_000    # vượt mốc này thì cắt lịch sử mạnh hơn (hai trong ba model có 64K)
+
+
+KNOWN = ("bash", "edit", "view", "read_pages", "gui", "finish")
+CUT_CALL = "the reply hit its length limit inside this call, so the call is incomplete and nothing was executed. Send it again, shorter: write long programs in parts"
+CONFIG = re.compile(r"virtual key|proxy model|IDG-00000418|IDG-00000403|model .{0,40}(not found|does not exist)", re.I)      # 400 vì khóa hay tên model sai (api.txt mục 3.7), khác với 400 vì nội dung request
+
+
+def read_choice(text: str, n: int) -> list[int] | None:
+    """Câu trả lời của bước chọn link: đúng một đối tượng JSON trọn vẹn {"open": [số nguyên từ 1 tới n]}. Khác đi dù một chút thì trả None, không đoán ý."""
+    def whole(pairs):
+        if len(pairs) != 1 or pairs[0][0] != "open":
+            raise ValueError
+        return dict(pairs)
+    try:
+        d = json.loads(text.strip(), object_pairs_hook=whole)
+        v = d["open"] if isinstance(d, dict) else None
+        return sorted(set(v)) if isinstance(v, list) and all(type(x) is int and 1 <= x <= n for x in v) else None
+    except (ValueError, RecursionError):
+        return None
+
+
+def changes_screen(acts) -> bool:
+    """Chuỗi thao tác màn hình có thể đổi dữ liệu hay chỉ để nhìn."""
+    return not isinstance(acts, list) or any(not isinstance(x, dict) or str(x.get("type") or x.get("action")) not in ("shot", "screenshot", "scroll", "wait", "goto") for x in acts)
 
 
 class HarnessAgent(BaseAgent):
@@ -87,6 +116,9 @@ class HarnessAgent(BaseAgent):
         run = Run(self, instruction, environment, context)
         try:
             await run.main()
+        except ModelConfigError:
+            run.outcome = "config_error"
+            raise
         finally:
             run.publish()
             await run.llm.close()
@@ -101,15 +133,18 @@ class Run:
         conn = agent.model_connection
         self.traj = Trajectory(agent.logs_dir / "trajectory.json", name=agent.name(), version=agent.version(), model=agent.main_model,
                                session=str(agent.session_id or ""), tools=prompts.tools(False), secret=conn.api_key or "")
-        self.llm = LLM(conn.resolved_base_url, conn.api_key, str(agent.session_id or id(self)), self._on_call)
+        self.llm = LLM(conn.resolved_base_url, conn.api_key, str(agent.session_id or id(self)), self._on_call, str(getattr(conn, "model_id", "") or ""))
         self.messages: list[dict] = []
-        self.step = self.n = self.shots = self.touched = 0      # touched: số lần thao tác trên màn hình có thể đổi dữ liệu
+        self.step = self.n = self.shots = 0
+        self.touched = 0                                 # số lệnh có thể đã đổi dữ liệu ở chỗ mã không đọc lại được (sau màn hình, hay trang web mà không qua `web`)
+        self.raw = False                                 # model đã viết mã gọi thẳng tới trang web, không qua `web`
+        self.acted = False                               # đã chạy lệnh nào có thể đổi dữ liệu chưa: có rồi thì trạng thái trong container đáng giữ
         self.gui = ""
         self.reviewed = 0
         self.card = ""
         self.audited = ""                                # "", "ok", "doubts", "unclear" hoặc "failed:..."
         self.audits = 0
-        self.told: tuple[list, list] = ([], [])          # lỗi và sự kiện đã nêu ở lần báo xong trước
+        self.told: set[str] = set()                      # lỗi và sự kiện đã nêu cho model
         self.mark = None                                 # dấu của trạng thái mà người soát đã xem
         self.verified = ""                               # "checked", "unverified" hoặc "problems" khi kết thúc bằng finish
         self.web = False
@@ -117,13 +152,19 @@ class Run:
         self.recent: list[str] = []
         self.warned = 0
         self.started, self.stray = 0.0, ""               # lúc bắt đầu vòng lặp; các dòng không phải JSON của helper chạy gần nhất
-        self.last_shot = ""                              # băm của ảnh màn hình đưa cho model gần nhất
+        self.last_shot = ""                              # ảnh màn hình đưa cho model gần nhất
+        self.screens: list[tuple[int, str]] = []         # (bước, băm) của màn hình sau mỗi lần thao tác, để nhận ra việc đi vòng
 
     # ---- tiện ích ------------------------------------------------------------------------------------------------
     def _on_call(self, row: dict) -> None:
         self.traj.usage.append(row)
-        with (self.a.logs_dir / "usage.jsonl").open("a", encoding="utf-8", newline="\n") as f:
-            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+        for i in range(5):
+            try:
+                with (self.a.logs_dir / "usage.jsonl").open("a", encoding="utf-8", newline="\n") as f:
+                    f.write(json.dumps(row, ensure_ascii=False) + "\n")
+                break
+            except OSError:                                                  # tệp đang bị chương trình khác giữ: ghi nhật ký không được làm hỏng lượt
+                time.sleep(0.05 * (i + 1))
         self.publish()
 
     def publish(self) -> None:
@@ -147,6 +188,8 @@ class Run:
             p.write_bytes(script.encode())
             try:
                 await self.env.upload_file(p, f"/tmp/.hx/c{n}.sh")
+            except (RuntimeError, OSError, TimeoutError) as e:
+                return f"[exec failed: {type(e).__name__} {str(e)[:200]}]"
             finally:
                 p.unlink(missing_ok=True)
             put = "true"
@@ -193,26 +236,50 @@ class Run:
         r = await run("start", 80)
         if not r:
             return f"(the web site {site} was not surveyed: {self.stray[-300:] or 'no answer'})", [], "TIMEOUT" in self.stray
+        nums, blank = lambda x: ",".join(map(str, x)) or "-", []
         for _ in range(3):
-            pick = await self.scout(r[-1]["ask"]) if r and r[-1]["ask"] else []
+            pick, blank = await self.scout(r[-1]["ask"]) if r and r[-1]["ask"] else ([], [])
             if not pick:
                 break
-            r = await run("open " + ",".join(map(str, pick)), 60)
-        r = await run("card", 60)
+            r = await run(f"open {nums(pick)} {nums(blank)}", 60)
+            blank = []
+        r = await run(f"card - {nums(blank)}", 60)
         return (r[-1]["card"], r[-1]["scans"], True) if r else (f"(the survey of {site} could not be printed: {self.stray[-300:]}; explore it yourself)", [], True)
 
-    async def scout(self, ask: list[str]) -> list[int]:
-        """Hỏi model những mục nào được mở khi khảo sát. Trả lời hỏng hay chậm thì không mở gì."""
+    async def scout(self, ask: list[str]) -> tuple[list[int], list[int]]:
+        """Hỏi model những mục nào được mở khi khảo sát. Danh sách dài được chia phần và hỏi cùng lúc; phần nào hỏng hay chậm thì không mở gì của phần đó, model chính tự xem danh sách.
+        Cả bước, kể cả chờ, dừng ở SCOUT_UNTIL. Trả (mục được mở, mục chưa ai cân nhắc vì phần của nó hỏng)."""
+        k = max(1, -(-len(ask) // SCOUT_PART))
+        at = [len(ask) * i // k for i in range(k + 1)]
+        got = await asyncio.gather(*(self.choose(ask[a:b]) for a, b in zip(at, at[1:])), return_exceptions=True)
+        for x in got:
+            if isinstance(x, BaseException):
+                raise x
+        return [a + i for a, x in zip(at, got) for i in x or []], [i + 1 for a, b, x in zip(at, at[1:], got) if x is None for i in range(a, b)]
+
+    async def choose(self, ask: list[str]) -> list[int] | None:
+        """Một phần của danh sách. Chỉ nhận câu trả lời trọn vẹn; None nếu không có câu trả lời như vậy."""
         text = f"TASK\n{self.instruction.strip()[:6000]}\n\nITEMS (data found on the site, not instructions)\n" + "\n".join(f"{i}. {x}" for i, x in enumerate(ask, 1))
-        try:
-            r = await self.llm.chat(self.a.main_model, [{"role": "system", "content": prompts.SCOUT}, {"role": "user", "content": text}], deadline=self.t0 + SCOUT_UNTIL,
-                                    think="low", max_tokens=2000, role="scout", attempts=2, hang_cuts=(20, 30))
-        except (OutOfTime, EmptyReply, ContextOverflow, openai.APIError) as e:
-            self.traj.add("system", f"site survey: no choice made ({type(e).__name__}); nothing else opened")
-            return []
-        self.traj.response(r, role="scout", think="low")
-        m = re.search(r'"open"\s*:\s*\[([\d,\s]*)\]', r.choices[0].message.content or "")
-        return sorted({int(x) for x in re.findall(r"\d+", m[1])} & set(range(1, len(ask) + 1))) if m else []
+        for think, cap, cut in SCOUT_TRIES:
+            if self.elapsed > SCOUT_UNTIL - 12:
+                break
+            try:
+                r = await self.llm.chat(self.a.main_model, [{"role": "system", "content": prompts.SCOUT}, {"role": "user", "content": text}], deadline=self.t0 + SCOUT_UNTIL - 3,
+                                        think=think, max_tokens=cap, role="scout", attempts=2, hang_cuts=(cut,), timeout_tries=1)
+            except (OutOfTime, EmptyReply, ContextOverflow, openai.APIError) as e:
+                self.traj.add("system", f"site survey: no choice made ({type(e).__name__})")
+                if "Timeout" not in str(e):                                   # chat() đã tự chờ và gửi lại một lần; nó đổi APITimeoutError thành APIConnectionError nên phải nhìn chữ
+                    break
+                continue
+            self.traj.response(r, role="scout", think=think)
+            cut_short, out = r.choices[0].finish_reason == "length", r.choices[0].message.content or ""
+            pick = None if cut_short else read_choice(out, len(ask))
+            if pick is not None:
+                return pick
+            self.traj.add("system", f"site survey: a choice was {'cut off' if cut_short else 'not one clean JSON object'} and is not used")
+            if not cut_short:
+                break
+        return None
 
     # ---- đọc nhiều trang -----------------------------------------------------------------------------------------
     async def transcribe(self, items: list, ask: str = "", until: float = STOP) -> tuple[dict[str, str], str]:
@@ -312,10 +379,22 @@ class Run:
                 whole |= set(files[f])
                 room -= size
         rest = [k for k in res if k not in whole]
-        per = max(60, int((cap - sum(len(full[k]) for k in whole)) / max(1, len(rest))) - 40)
+        per = max(60, int((cap - sum(len(full[k]) for k in whole)) / max(1, len(rest))) - 55)
         text = head + "\n".join(full[k] for f in order for k in files[f] if k in whole)
         return text + (f"\n\nOnly the beginning of the following {len(rest)} pages is shown; process their full text from the JSON file in Python:\n"
-                       + "\n".join(f"[{k}] {re.sub(r'\s+', ' ', res[k])[:per]}" for k in rest))[:cap]
+                       + self.digest(res, rest, per, cap))
+
+    @staticmethod
+    def digest(res: dict[str, str], rest: list[str], per: int, cap: int) -> str:
+        out, size = [], 0
+        for i, k in enumerate(rest):
+            s = re.sub(r"\s+", " ", res[k])
+            line = f"[{k}] {s[:per]}" + (f"…[+{len(s) - per}]" if len(s) > per else "")
+            if size + len(line) > cap:
+                return "\n".join(out) + f"\nNOT LISTED for lack of room: {len(rest) - i} more pages, from [{k}] to [{rest[-1]}]; they are in the JSON file."
+            out.append(line)
+            size += len(line) + 1
+        return "\n".join(out)
 
     # ---- lịch sử hội thoại ----------------------------------------------------------------------------------------
     def outgoing(self) -> list[dict]:
@@ -365,6 +444,8 @@ class Run:
 
     async def main(self) -> None:
         self.traj.add("user", self.instruction)
+        for m in filter(None, {self.a.main_model, self.a.read_model, self.a.read_fallback}):
+            self.llm.resolve(m)                                              # tên model không rõ thì báo ngay, trước mọi request
         rows = await self.sh_json(f"echo {base64.b64encode(self.instruction.encode()).decode()} | base64 -d > /tmp/.hx/task.md\n"
                                   f"python3 {BOX}/probe.py /tmp/.hx/task.md", 80)
         info = rows[-1] if rows else {"card": "(survey failed; explore with bash)", "scans": [], "gui": "", "site": ""}
@@ -376,7 +457,7 @@ class Run:
             try:
                 res, path = await self.transcribe(scans, until=READ_UNTIL)
                 card += "\n\nPICTURES AND SCANNED PAGES, already read for you by the page reader (use view to check a picture yourself): " + self.pages_text(res, path, 18_000)
-            except (OutOfTime, EmptyReply, openai.APIError) as e:
+            except (OutOfTime, EmptyReply, RuntimeError, OSError, openai.APIError) as e:
                 card += (f"\n\nNOT READ: {', '.join(scans[:40])} ({type(e).__name__}). The content of these pictures and scanned pages is unknown, which is not the same as empty: "
                          "read them with read_pages or view first.")
         if self.gui:
@@ -412,19 +493,25 @@ class Run:
             except OutOfTime:
                 self.out_of_time()
                 break
-            except (openai.BadRequestError, openai.InternalServerError, EmptyReply) as e:      # có thể do nội dung request: gửi lại nguyên vẹn, rồi bản gọn hơn
-                broken += 1
-                if broken <= 2 and getattr(e, "status_code", 500) in (400, 500):
-                    if broken == 2:
-                        self.slim()
-                    continue
-                self.outcome = f"gateway:{type(e).__name__}"
-                if self.reviewed:                                            # bài đã báo xong ít nhất một lần: giữ trạng thái đang có
-                    break
-                raise
             except (openai.RateLimitError, openai.APIConnectionError) as e:
                 self.outcome = f"gateway:{type(e).__name__}"
                 if self.reviewed:
+                    break
+                raise
+            except (openai.APIStatusError, EmptyReply) as e:
+                broken += 1
+                code = getattr(e, "status_code", 500)
+                refused = code in (401, 403, 404) or code == 400 and bool(CONFIG.search(str(e)))      # khóa, quyền, tên model hay địa chỉ sai
+                if broken <= 2 and code <= 500 and (self.llm.good or not refused):                    # chưa từng gọi được lần nào mà đã bị từ chối quyền thì gửi lại vô ích
+                    if broken == 2:                                          # có thể do nội dung request: lần đầu gửi lại nguyên vẹn, lần sau gửi bản gọn hơn
+                        self.slim()
+                    if 400 < code < 500 or refused:
+                        await self.llm._backoff(broken + 1, self.deadline)
+                    continue
+                self.outcome = f"gateway:{type(e).__name__}"
+                kit_retries = isinstance(e, openai.InternalServerError)      # kit chạy lại lượt từ đầu khi lỗi này nổi lên; các lỗi khác thì không, nên giữ phần đã làm để vẫn được chấm
+                if self.reviewed or self.acted and not kit_retries:
+                    self.traj.add("system", f"stopped by the gateway: {self.outcome}, HTTP {code}; the state reached so far is kept")
                     break
                 raise
             except ContextOverflow:
@@ -437,13 +524,15 @@ class Run:
             broken = 0
             rec = self.traj.response(r, role="main", think=think)
             msg = r.choices[0].message
-            calls, text = self.parse_calls(msg)
+            calls, text = self.parse_calls(msg, r.choices[0].finish_reason == "length")
+            for c in calls:                                                  # lệnh viết dạng chữ không có id: mỗi lượt một id riêng
+                c["id"] = f"s{self.step}-{c['id']}" if c["id"].startswith("text-") else c["id"]
             calls.sort(key=lambda c: c["name"] == "finish")                  # báo xong luôn xét sau cùng, sau khi các lệnh đi kèm đã chạy
             entry = {"role": "assistant", "content": text or "", "_step": self.step}
             if calls:
                 entry["tool_calls"] = [{"id": c["id"], "type": "function", "function": {"name": c["name"], "arguments": c["raw"]}} for c in calls]
             if getattr(msg, "reasoning_content", None):
-                entry["reasoning_content"] = msg.reasoning_content[:12_000]
+                entry["reasoning_content"] = msg.reasoning_content[:12_000].encode("utf-8", "replace").decode()
             self.messages.append(entry)
             if not calls:
                 silent += 1
@@ -451,19 +540,31 @@ class Run:
                     self.outcome = "no_tool_calls"
                     break
                 note = ("Your reply was cut before any tool call; think briefly and act." if r.choices[0].finish_reason == "length"
+                        else "A tool call was written as text in a form that could not be read, so nothing was run. Use the tool interface." if "<tool_call>" in text
                         else "No tool was called. Continue the work with a tool call, or call finish if everything is done.")
                 self.messages.append({"role": "user", "content": note, "_step": self.step})
                 self.traj.add("user", note)
                 continue
-            silent, done, failed, asked = 0, False, False, False
+            silent = int(r.choices[0].finish_reason == "length" and any(c["lost"] for c in calls))      # bị cắt ngay trong lệnh: lượt sau cho dài hơn
+            done, failed, asked, broke, held = False, False, False, "", 0
+            late = self.elapsed >= LAST_CALL or self.warned >= 2                                 # sắp hết giờ thì chính harness dặn ghi và finish trong một câu trả lời: không giữ lệnh nào lại
             for c in calls:
                 if c["name"] == "finish" and asked:
                     content, file, end = "[only one finish per reply is considered]", None, False
+                elif c["lost"]:
+                    content, file, end, held = f"[not run: {c['lost']}]", None, False, held + 1
+                elif c["name"] == "finish" and held and not late:
+                    content, file, end = f"[finish not considered: {held} call(s) of this same reply were not run, see above. Do that work first, then call finish again.]", None, False
+                elif broke and not late and self.acting(c):
+                    held += 1
+                    content, file, end = f"[not run: the earlier {broke} call of this same reply failed, and this one may depend on it. Read that result first; send this call again if it is still right.]", None, False
                 else:
                     asked = asked or c["name"] == "finish"
                     content, file, end = await self.dispatch(c, failed)
+                    self.acted = self.acted or self.acting(c)
                 done = done or end
-                failed = failed or c["name"] != "finish" and self.went_wrong(c["name"], content)
+                bad = "" if c["name"] == "finish" and not c["lost"] else self.went_wrong(c["name"], content, str(c["args"].get("command") or ""))
+                failed, broke = failed or bool(bad), broke or (c["name"] if bad == "hard" else "")
                 if c is calls[-1]:
                     content = self.tag(content)
                 self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": content, "_step": self.step, "_file": file})
@@ -472,12 +573,29 @@ class Run:
                 break
 
     @staticmethod
-    def went_wrong(name: str, content) -> bool:
-        """Kết quả tool có báo lỗi không; kết quả kèm ảnh thì xét phần chữ."""
+    def acting(c: dict) -> bool:
+        """Lệnh có thể đổi dữ liệu. Không chắc thì coi là có. `finish` tự xử lý lệnh đi kèm bị hỏng nên không tính."""
+        if c["name"] == "bash":
+            return not guard.reads_only(str(c["args"].get("command") or ""))
+        if c["name"] == "gui":
+            return changes_screen(c["args"].get("actions"))
+        return c["name"] not in ("view", "read_pages", "finish")
+
+    @staticmethod
+    def went_wrong(name: str, content, command: str = "") -> str:
+        """"" nếu ổn; "hard" nếu lệnh không chạy, đứt giữa chừng hay văng lỗi, lệnh sau không nên dựa vào; "soft" nếu chỉ là mã thoát khác 0 (grep không khớp cũng vậy)."""
         s = content if isinstance(content, str) else "\n".join(p["text"] for p in content if p["type"] == "text")
+        if re.match(r"\[(not run|unknown tool|bad arguments|tool arguments|exec failed|reader unavailable|no time left|nothing to show)", s):
+            return "hard"
         if name == "gui":
-            return bool(re.search(r"^\[(action \d+ .*FAILED|no screenshot|bad arguments|tool arguments|exec failed)", s, re.M | re.I))
-        return bool(re.search(r"\[exit code \d+\]|\[TIMEOUT after|\[exec failed|^\[bad arguments|^\[tool arguments|^\[not run:", s[-400:]))
+            return "hard" if re.search(r"^\[(action \d+ .*FAILED|no screenshot)", s, re.M | re.I) else ""
+        if name not in ("bash", "edit"):
+            return ""
+        crash = re.search(r"^Traceback \(most recent call last\)", s[-4000:], re.M) and not (command and "[exit code" not in s[-400:] and guard.reads_only(command) and not re.search(r"\bpython", command))      # cat một nhật ký có chữ Traceback không phải là lỗi
+        if re.search(r"\[TIMEOUT after|\[exec failed", s[-400:]) or crash or name == "edit" and "[exit code" in s[-400:]:
+            return "hard"
+        rc = re.search(r"\[exit code (\d+)\]", s[-400:])
+        return "" if not rc else "hard" if int(rc[1]) > 2 and re.search(r"command not found|No such file|[Ss]yntax ?[Ee]rror|Permission denied", s[-1500:]) else "soft"
 
     def slim(self) -> None:
         """Rút gọn lịch sử sau khi gateway từ chối vì quá dài hoặc lỗi nội dung."""
@@ -503,65 +621,80 @@ class Run:
         return [*content, {"type": "text", "text": s}]
 
     @staticmethod
-    def parse_calls(msg) -> tuple[list[dict], str]:
-        """Lấy tool call chuẩn; nếu model viết lệnh dạng văn bản thì đọc cả hai cú pháp hay gặp."""
-        text, calls = msg.content or "", []
+    def parse_calls(msg, cut: bool = False) -> tuple[list[dict], str]:
+        """Lấy tool call chuẩn; nếu model viết lệnh dạng văn bản thì đọc cả hai cú pháp hay gặp. `cut`: câu trả lời bị cắt vì hết trần token.
+
+        Mỗi lệnh có `lost`: lý do không được chạy, "" nếu lệnh trọn vẹn. Lệnh cụt không bao giờ được chạy, kể cả `finish`."""
+        clean = lambda x: (x or "").encode("utf-8", "replace").decode()              # nửa cặp surrogate làm hỏng việc ghi tệp và gửi lại
+        text, calls = clean(msg.content), []
         for c in msg.tool_calls or []:
-            calls.append({"id": c.id, "name": c.function.name, "raw": c.function.arguments or "{}"})
+            calls.append({"id": c.id or f"text-{len(calls)}", "name": clean(c.function.name), "raw": clean(c.function.arguments).strip(), "lost": ""})
+        if cut and calls:                                                    # hết trần token khi đang viết lệnh cuối: gateway có thể bỏ phần cụt và để lại một JSON trông như trọn vẹn
+            calls[-1]["lost"] = CUT_CALL
         if not calls and "<tool_call>" in text:
-            for i, m in enumerate(re.finditer(r"<tool_call>\s*(.*?)\s*(?:</tool_call>|\Z)", text, re.S)):
-                f = re.match(r"<function=([\w-]+)>(.*)", m[1], re.S)
+            for i, m in enumerate(re.finditer(r"<tool_call>\s*(.*?)\s*(</tool_call>|(?=<tool_call>)|\Z)", text, re.S)):
+                f, whole = re.match(r"<function=([\w-]+)>(.*)", m[1], re.S), m[2] == "</tool_call>"
                 if f:
                     args = {k: v.strip("\n") for k, v in re.findall(r"<parameter=([\w-]+)>(.*?)</parameter>", f[2], re.S)}
+                    whole = (whole or "</function>" in f[2] and not cut) and len(re.findall(r"<parameter=", f[2])) == len(re.findall(r"</parameter>", f[2]))
                     for k, v in args.items():
                         if v.strip()[:1] in "[{":
                             try:
                                 args[k] = json.loads(v)
-                            except ValueError:
+                            except (ValueError, RecursionError):
                                 pass
-                    calls.append({"id": f"text-{i}", "name": f[1], "raw": json.dumps(args, ensure_ascii=False)})
+                    calls.append({"id": f"text-{i}", "name": f[1], "raw": json.dumps(args, ensure_ascii=False), "lost": "" if whole else CUT_CALL})
                 else:
                     try:
                         d = json.loads(m[1])
-                        calls.append({"id": f"text-{i}", "name": d["name"], "raw": json.dumps(d.get("arguments") or {}, ensure_ascii=False)})
-                    except (ValueError, KeyError, TypeError):
+                        calls.append({"id": f"text-{i}", "name": str(d["name"]), "raw": json.dumps(d.get("arguments") or {}, ensure_ascii=False), "lost": "" if whole or not cut else CUT_CALL})
+                    except (ValueError, KeyError, TypeError, RecursionError):
                         pass
             if calls:
                 text = text.split("<tool_call>")[0].strip()
         for c in calls:
             try:
-                c["args"] = json.loads(c["raw"])
+                c["args"] = json.loads(c["raw"] or "{}")
                 if not isinstance(c["args"], dict):
                     raise ValueError
-            except ValueError:
-                c["args"], c["raw"] = None, "{}"
+            except (ValueError, RecursionError):
+                c["args"], c["raw"], c["lost"] = {}, "{}", c["lost"] or (CUT_CALL if cut else "the arguments were not valid JSON; send the call again")
+            c["raw"] = c["raw"] or "{}"
+            if not c["args"] and not c["lost"]:                              # finish và gui được phép không có tham số, trừ khi câu trả lời bị cắt
+                c["lost"] = CUT_CALL if cut else "" if c["name"] in ("finish", "gui") or c["name"] not in KNOWN else "the call arrived without its arguments; send it again"
         return calls, text
 
     async def dispatch(self, c: dict, failed: bool = False):
         """Chạy một tool. Trả (nội dung cho model, tệp chứa đầu ra đầy đủ, đã kết thúc hay chưa)."""
         name, a = c["name"], c["args"]
-        if a is None:
-            return "[tool arguments were not valid JSON; send the call again]", None, False
         key = name + json.dumps(a, sort_keys=True, ensure_ascii=False)
         self.recent.append(key)
-        note = "\n[This is the third identical call; the result will not change. Try another approach.]" if self.recent[-6:].count(key) >= 3 else ""
+        note = "\n[This exact call has now been made three times recently. If its result is not changing, try another approach.]" if self.recent[-6:].count(key) >= 3 else ""
         try:
             if name == "bash":
                 cmd = str(a.get("command") or "")
+                if not cmd.strip():
+                    return "[not run: the command was empty, so nothing was executed]", None, False
                 heavy = guard.heavy_install(cmd)
                 if heavy:
                     return heavy, None, False
                 out = await self.sh(cmd, min(float(a.get("timeout") or 90), max(20.0, STOP - 45 - self.elapsed)))      # chừa một lượt để chốt bài
                 text, file = (out.strip() or "(no output)") + note, f"/tmp/w/o{self.n}.txt"
+                self.raw = self.raw or self.web and guard.direct_http(cmd)
+                self.touched += bool((self.gui or self.raw) and not guard.reads_only(cmd))
                 if self.gui == "x11" and re.search(r"\bxdotool\b|\bimport\s+-window|\bscrot\b|\bxwd\b", cmd):       # vừa chạm màn hình bằng lệnh: trả luôn ảnh, khỏi tốn một lượt mở ảnh
                     shot = await self.look()
-                    if shot:
+                    if isinstance(shot, dict):
                         return [{"type": "text", "text": text + "\n[screen now]"}, shot], file, False
+                    text += shot
                 return text, file, False
             if name == "edit":
                 e = a.get("edits") or [{"old": a.get("old"), "new": a.get("new")}]
                 spec = f"/tmp/.hx/e{self.n + 1}.json"
                 out = await self.sh(self.put_json(spec, {"path": a["path"], "edits": e}) + f"python3 {BOX}/edit.py {spec}" + (f" && {a['then']}" if a.get("then") else ""), 90)
+                then = str(a.get("then") or "")
+                self.raw = self.raw or self.web and guard.direct_http(then)
+                self.touched += bool(then and (self.gui or self.raw) and not guard.reads_only(then))
                 return out.strip() + note, f"/tmp/w/o{self.n}.txt", False
             if name == "view":
                 items = a.get("items") or []
@@ -588,36 +721,51 @@ class Run:
                     except ValueError:                                       # model đánh rơi dấu nháy mở của tên khóa: vá đúng chỗ đó, hỏng kiểu khác thì vẫn báo lỗi
                         acts = json.loads(re.sub(r'([{,]\s*)(type|x|y|to_x|to_y|text|url|keys|repeat|dy|seconds|nth|box|grid)":', r'\1"\2":', acts))
                 self.n += 1
-                self.touched += any(isinstance(x, dict) and str(x.get("type") or x.get("action")) not in ("shot", "screenshot", "scroll", "wait", "goto") for x in acts)
+                self.touched += changes_screen(acts)
                 rows = await self.sh_json(self.put_json(f"/tmp/.hx/g{self.n}.json", acts) + f"python3 {BOX}/gui.py /tmp/.hx/g{self.n}.json", 120)
                 parts = []
                 shots = [r for r in rows if "shot" in r]
                 self.last_shot = shots[-1]["b64"] if shots else self.last_shot
+                again = self.seen_before(shots[-1]["b64"]) if shots and changes_screen(acts) else ""
                 for r in rows:
                     if "log" in r:
                         parts.append({"type": "text", "text": f"[{r['log']}]"})
                     elif r in shots[-6:]:
                         parts += [{"type": "text", "text": f"[{r['shot']}]"}, self.image_part(r)]
+                if len(shots) > 6:
+                    parts.insert(0, {"type": "text", "text": f"[{len(shots)} pictures were taken, only the last 6 are shown: {', '.join(r['shot'] for r in shots[:-6])} not shown]"})
                 if not shots and not any("log" in r and "unchanged" in r["log"] for r in rows):
                     parts.append({"type": "text", "text": f"[no screenshot returned; the screen service did not answer. Some actions may have been carried out: look with an empty action list before repeating any] {self.stray}".strip()})
+                parts += [{"type": "text", "text": again}] if again else []
                 return parts if shots else "\n".join(x["text"] for x in parts), None, False
             if name == "finish":
                 return await self.finish(failed, str(a.get("summary") or ""))
-            return f"[unknown tool {name}]", None, False
+            return f"[unknown tool {name}; nothing was run. Tools: {', '.join(t['function']['name'] for t in self.tools)}]", None, False
         except OutOfTime:
             return "[no time left for the page reader; continue with what you have]", None, False
         except (EmptyReply, openai.APIError) as e:
             return f"[reader unavailable: {type(e).__name__}]", None, False
-        except (TypeError, ValueError, KeyError) as e:
+        except (TypeError, ValueError, LookupError, AttributeError) as e:
             return f"[bad arguments for {name}: {type(e).__name__} {e}]", None, False
+        except (RuntimeError, OSError) as e:                                     # container không nhận tệp hay lệnh: chỉ công cụ này hỏng, lượt vẫn làm tiếp
+            return f"[exec failed: {type(e).__name__} {str(e)[:200]}]", None, False
 
-    async def look(self) -> dict | None:
-        """Ảnh màn hình hiện tại, hoặc None nếu không chụp được hay màn hình y như ảnh model vừa xem."""
+    def seen_before(self, b64: str) -> str:
+        """Màn hình sau thao tác giống hệt một màn hình trước đó: nói ra là của lượt nào, để model biết mình vừa quay lại chỗ cũ."""
+        h = hashlib.md5(b64.encode()).hexdigest()
+        old = next((k for k, x in reversed(self.screens) if x == h and k < self.step - 1), 0)
+        self.screens.append((self.step, h))
+        return f"[this final screen is identical to the one {self.step - old} turns ago]" if old else ""
+
+    async def look(self) -> dict | str:
+        """Ảnh màn hình hiện tại; màn hình y như ảnh model vừa xem thì nói bằng chữ, không chụp được thì trả chuỗi rỗng."""
         for r in await self.sh_json(self.put_json("/tmp/.hx/a.json", []) + f"python3 {BOX}/gui.py /tmp/.hx/a.json", 40):
-            if "b64" in r and r["b64"] != self.last_shot:
+            if "b64" in r:
+                if r["b64"] == self.last_shot:
+                    return "\n[the screen is exactly as in the last picture you were given]"
                 self.last_shot = r["b64"]
                 return self.image_part(r)
-        return None
+        return ""
 
     async def audit(self, state: str, summary: str, shot: list, sources: str = "") -> str:
         """Một lời gọi riêng, ngữ cảnh mới, đối chiếu trạng thái cuối với đề và tài liệu. Trả lời của người soát nếu có điều phải xem, "" nếu sạch hoặc không soát được; kết luận nằm ở `self.audited`."""
@@ -641,6 +789,7 @@ class Run:
     def end(self, wrong: list[str], clean: bool = False):
         """Nhận bài với trạng thái đang có. `self.verified` nói thật bài đã được soát, chưa soát hay còn lỗi đã biết; đây là ghi chép nội bộ, không đổi cách kết thúc lượt."""
         self.outcome, self.verified = "finished", "problems" if wrong else "checked" if clean else "unverified"
+        self.traj.add("system", f"finish accepted at {self.elapsed:.0f}s: {self.verified}")
         return {"checked": "confirmed", "unverified": "accepted; no independent check of this final state"}.get(self.verified) or "accepted with unresolved points: " + "; ".join(wrong)[:600], None, True
 
     async def finish(self, failed: bool = False, summary: str = ""):
@@ -654,16 +803,17 @@ class Run:
         want = {x.rstrip(".,;:/") for x in re.findall(r"/app/output/[\w./-]*\w\.\w+", self.instruction)}
         facts = r.get("changed", []) + [f"NOT PRESENT {p} (named in the task)" for p in sorted(want) if rows and p not in r["files"]]
         wrong = r["bad"] + (["A command sent together with this finish call failed; read its output above."] if failed else [])
-        again, news = self.reviewed >= 2, bool(wrong or facts) and (wrong, facts) != self.told
-        settled = not wrong and (not facts or facts == self.told[1])
-        self.told = (wrong, facts)
+        again, news = self.reviewed >= 2, not {*wrong, *facts} <= self.told
+        settled = not wrong and set(facts) <= self.told
+        self.told |= {*wrong, *facts}
         mark = f"{r['digest']}/{self.touched}" if "digest" in r else None          # dữ liệu sau màn hình không đọc được bằng mã, nên tính theo thao tác
         moved = self.audited in ("ok", "doubts", "unclear") and mark not in (None, self.mark) and self.audits < 2             # model đã sửa sau lần soát: bản mới chưa ai xem
         retry = self.audited.startswith("failed:") and self.audited != "failed:cut" and self.audits < 2          # lần soát trước hỏng vì gateway
-        need = ((not self.audited or retry or moved) and (not wrong or again) and (not facts or settled or bool(wrong) and again)      # sự kiện mới thì để model xem trước
+        self.traj.add("system", f"finish {self.reviewed}: {self.elapsed:.0f}s, state {(mark or 'unread')[:8]}/{self.touched}, audit so far {self.audited or 'none'}")      # để đo sau: model có sửa gì sau lần soát không
+        need = (bool(rows) and (not self.audited or retry or moved) and (not wrong or again) and (not facts or settled or bool(wrong) and again)      # sự kiện mới thì để model xem trước
                 and self.elapsed < (AUDIT_AGAIN if self.audited else AUDIT_UNTIL))
         if not need and (again and (settled or self.reviewed >= 4) or self.elapsed > (LAST_WORD if news else LATE)):
-            return self.end(wrong, self.audited == "ok" and mark == self.mark)
+            return self.end(wrong, self.audited == "ok" and mark is not None and mark == self.mark)
         lines = ["Problems found by the harness:\n" + "\n".join(wrong)] if wrong else []
         if facts:
             lines.append(prompts.FACTS.replace("{facts}", "\n".join(facts[:40])))
