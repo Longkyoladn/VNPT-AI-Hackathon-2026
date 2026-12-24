@@ -121,7 +121,7 @@ class Site(BaseHTTPRequestHandler):
         if u.path == "/spa":
             return self.send("<div id=app></div><script src='/app.js'></script>")
         if u.path == "/spa2":
-            return self.send("<h1>Kho</h1><div id=app></div><script>fetch('/api/don').then(r => r.json()); const x = id => fetch(`/api/don/${id}`)</script>")
+            return self.send("<nav><a href='#/don'>Đơn</a> <a href='#/noi-quy'>Nội quy và hướng dẫn dành cho nhân viên</a> <a href='javascript:void(0)'>Mở rộng danh mục bên trái</a></nav><h1>Kho</h1><div id=app></div><script>fetch('/api/don').then(r => r.json()); const x = id => fetch(`/api/don/${id}`)</script>")
         if u.path == "/app.js":
             return self.send('const l = await api("/api/don");\nconst d = await api(`/api/don/${id}`);\nawait api("/api/dong-bo");\ndialog("Duyệt", [{name: "ly_do"}]);\nawait api(`/api/don/${id}/duyet`, {ly_do});', kind="application/javascript")
         if u.path == "/api/link":

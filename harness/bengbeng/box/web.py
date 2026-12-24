@@ -689,7 +689,8 @@ class Tour:
         self.bad = f"GET {_S['base']} -> HTTP {p.status} {p.text[:200]}" if p.status != 200 else ""
         src = [n.attrs["src"] for n in p.root.find("script") if n.attrs.get("src")]
         inline = ["".join(k for k in n.kids if isinstance(k, str)) for n in p.root.find("script") if not n.attrs.get("src")]
-        self.spa = not self.bad and len(p.text) < 120 and bool(src or "".join(inline).strip()) and not p.links
+        away = [h for _, h in p.links if not h.lower().startswith("javascript:") and urllib.parse.urldefrag(urllib.parse.urljoin(p.url, h))[0] != self.base and self.may(h)]
+        self.spa = not self.bad and len(re.sub(r"\[[^\]]*\]\([^)]*\)", "", p.text)) < 120 and bool(src or "".join(inline).strip()) and not away      # menu của ứng dụng chỉ là neo trong trang
         if self.spa:                                                         # mã phía khách mà trình duyệt cũng phải tải để hiện trang
             got = [self.read(x) for x in src]
             self.js = "\n".join([g.html for g in got if g] + inline)
@@ -848,7 +849,7 @@ class Tour:
         return text, self.recs
 
     def _api_text(self):
-        out = [("", 'This site is a single-page app backed by a JSON API; its client code is saved in /tmp/w/app.js. Use get(...).json, crawl(...), details(rows, "/api/.../{id}"), post_json(...).')]
+        out = [("", 'This site is a single-page app backed by a JSON API; its client code is saved in /tmp/w/app.js. Use get(...).json, crawl(...), details(rows, "/api/.../{id}"), post_json(...).' + (f"\nThe page itself: {self.pages[0][1].text[:300]}" if self.pages[0][1].text.strip() else ""))]
         for e, g in self.api.items():
             if not g or g.json is None:
                 continue
