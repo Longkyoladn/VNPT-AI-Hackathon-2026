@@ -4,7 +4,7 @@ Trang web được khảo sát ở các lần gọi riêng (`site`), nên trang 
 
 Chỉ xem /app và dịch vụ mà đề nêu. Lưu hash tệp nguồn để kiểm tra cuối bài.
 """
-import collections, csv, glob, gzip, hashlib, io, json, os, re, subprocess as sp, sys, time, unicodedata, zipfile
+import collections, csv, glob, gzip, hashlib, html, io, json, os, re, subprocess as sp, sys, time, unicodedata, zipfile
 
 sys.path.insert(0, "/tmp/.hx")
 SKIP = {".session", ".gui_token"}
@@ -46,9 +46,33 @@ def pdf_info(p):
 
 
 def docx_text(p):
-    x = zipfile.ZipFile(p).read("word/document.xml").decode("utf8", "replace")
-    x = re.sub(r"</w:tc>", " | ", re.sub(r"</w:p>(?!</w:tc>)", "\n", x))
-    return re.sub(r"&amp;", "&", re.sub(r"<[^>]+>", "", x))
+    """Chữ của tệp Word. Chữ đã xóa (theo dõi thay đổi), gạch ngang và ẩn được đánh dấu thay vì trộn vào câu; kèm ghi chú, bình luận, đầu và chân trang."""
+    bare = lambda x: re.sub(r"<[^>]+>", "", x)
+
+    def run(m):
+        k = next((k for k, t in (("struck", "d?strike"), ("hidden", "vanish")) if re.search(rf'<w:{t}(?: w:val="(?!0|false|none|off)[^"]*")?\s*/>', m[0])), "")
+        return f"[{k}: {bare(m[0])}]" if k and re.search(r"<w:t[ >]", m[0]) else m[0]
+    z, out = zipfile.ZipFile(p), []
+    for n in sorted((n for n in z.namelist() if re.fullmatch(r"word/(document|header\d*|footer\d*|footnotes|endnotes|comments)\.xml", n)), key=lambda n: (n != "word/document.xml", n)):
+        raw = z.read(n).decode("utf8", "replace")
+        x = re.sub(r"<w:tabs>.*?</w:tabs>|<mc:Fallback>.*?</mc:Fallback>|<w:instrText\b.*?</w:instrText>|<w:[rp]PrChange\b.*?</w:[rp]PrChange>", "", raw, flags=re.S)
+        x = re.sub(r'<w:(footnote|endnote|comment)(?:Reference)?\b[^>]*?w:id="(\d+)"[^>]*>', r"[\1 \2] ", x)
+        x = re.sub(r'<w:sym\b[^>]*?w:char="(\w+)"[^>]*/>', r"<w:t>[symbol \1]</w:t>", x)
+        x = re.sub(r"<w:(?:tab|br|cr)\b[^>]*/>", " ", re.sub(r"<w:r[ >].*?</w:r>", run, x, flags=re.S))
+        x = re.sub(r"<w:(del|moveFrom)(?: [^>]*)?(?<!/)>(.*?)</w:\1>", lambda m: "[deleted: " + bare(m[2]) + "]", x, flags=re.S)
+        t = bare(re.sub(r"</w:tc>", " | ", re.sub(r"</w:p>(?!</w:tc>)", "\n", x)))
+        for k in ("deleted", "struck", "hidden"):                            # một cụm hay bị Word chẻ thành nhiều đoạn cùng kiểu
+            t = re.sub(rf"(\[{k}: [^\[\]]*)\](?:\[{k}: ([^\[\]]*)\])+", lambda m: m[1] + "".join(re.findall(rf"\[{k}: ([^\[\]]*)\]", m[0])[1:]) + "]", t)
+        t = html.unescape(t).strip()
+        if n == "word/document.xml":
+            out.append(("(automatic paragraph numbers exist but are not shown)\n" if "<w:numPr>" in raw else "") + t)
+        elif re.sub(r"\[\w+ \d+\]|\s", "", t):
+            out.append(f"--{n[5:-4]}--\n{t}")
+    return "\n".join(out)
+
+
+def clip45(s):
+    return s if len(s) <= 45 else s[:45] + f"…[+{len(s) - 45}]"
 
 
 def xlsx_text(p, rows=7):
@@ -62,17 +86,23 @@ def xlsx_text(p, rows=7):
         hid = [k for k, d in ws.row_dimensions.items() if d.hidden]
         if hid:
             head += f" hidden_rows={hid[:15]}"
+        hid = [f"{d.min}-{d.max}" for d in ws.column_dimensions.values() if d.hidden]
+        if hid:
+            head += f" hidden_columns(by number)={hid[:15]}"
+        cut = [c.coordinate for r in ws.iter_rows() for c in r if c.value is not None and c.has_style and c.font.strike] if ws.max_row * ws.max_column < 60_000 else []
+        if cut:
+            head += f" struck_through={cut[:20]}{f' +{len(cut) - 20}' if len(cut) > 20 else ''}"
         com = [(c.coordinate, c.comment.text[:120]) for r in ws.iter_rows() for c in r if c.comment][:8]
         if com:
             head += f" comments={com}"
         out.append(head)
         n = 0
         for r in ws.iter_rows():
-            v = ["" if c.value is None else str(c.value)[:45] for c in r]
+            v = ["" if c.value is None else clip45(str(c.value)) for c in r]
             if any(v):
                 while v and not v[-1]:
                     v.pop()
-                out.append(f"    {r[0].row}: " + " | ".join(v[:24]))
+                out.append(f"    {r[0].row}: " + " | ".join(v[:24]) + (f" | …[+{len(v) - 24} more columns]" if len(v) > 24 else ""))
                 n += 1
                 if n >= rows and ws.max_row > rows + 4:
                     out.append(f"    ... to row {ws.max_row}")
@@ -92,7 +122,7 @@ def text_of(p):
 
 def show_docs(paths, instr, out, scans, budget, wide=False):
     """Nội dung các tệp đọc được, tệp nêu trong đề trước; ảnh và trang không có lớp chữ gom vào `scans`. `wide`: bản dài cho bước soát cuối."""
-    docs = []
+    docs, closed = [], []                                                    # closed: tệp nén, nhị phân, rỗng: không đọc, chỉ nêu tên
     pri = lambda p: (p not in instr and os.path.basename(p) not in instr, not re.search(r"\.(pdf|docx|txt|md)$", p, re.I), os.path.getsize(p))
     for p in sorted(paths, key=pri):
         e, body = os.path.splitext(p)[1].lower(), None
@@ -113,10 +143,12 @@ def show_docs(paths, instr, out, scans, budget, wide=False):
             elif e in (".xlsx", ".xlsm"):
                 body, cap = "workbook:\n" + xlsx_text(p, 150 if wide else 7), 9000 if wide else 2600
             elif e in (".gz", ".zip", ".tar", ".tgz", ".sqlite", ".db"):
+                closed.append(p)
                 continue
             else:
                 t, enc = text_of(p)
                 if "\0" in t[:2000] or not t.strip():
+                    closed.append(p)
                     continue
                 lines = t.splitlines()
                 small = wide or len(t) < 1500
@@ -136,6 +168,7 @@ def show_docs(paths, instr, out, scans, budget, wide=False):
                 continue
         budget -= len(b) + 60
         out.append(f"--- {p} : {b}")
+    skipped += closed
     if skipped:
         out.append("Not shown (open them yourself): " + ", ".join(skipped[:40]) + (f" +{len(skipped) - 40}" if len(skipped) > 40 else ""))
 

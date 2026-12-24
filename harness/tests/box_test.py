@@ -13,6 +13,7 @@ import time
 import unittest
 import unittest.mock as mock
 import urllib.parse
+import zipfile
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 sys.path[:0] = ["/tmp/.hx", "/tmp/.hx/openpyxl.pyz"]
@@ -500,6 +501,44 @@ class ToolsTest(unittest.TestCase):
         self.assertEqual(c["digest"], again["digest"])
         self.assertNotEqual(c["digest"], later["digest"])                                    # sửa tiếp trong tệp đã đổi cũng là trạng thái mới
         self.assertIn("changed by the worker, shown in their present state: /app/files/b.csv", later["sources"])
+
+    def test_word_file_keeps_old_and_new_apart(self):
+        import probe
+        r = lambda t, pr="": f"<w:r>{f'<w:rPr>{pr}</w:rPr>' if pr else ''}<w:t xml:space=\"preserve\">{t}</w:t></w:r>"
+        body = ("<w:p>" + r("Hạn mức ") + '<w:del w:id="1" w:author="a"><w:r><w:delText>5</w:delText></w:r><w:r><w:delText>00</w:delText></w:r></w:del><w:ins w:id="2">' + r("700") + "</w:ins>" + r(" đồng") + "</w:p>"
+                "<w:p>" + r("cũ 1", "<w:strike/>") + r("5%", '<w:strike w:val="true"/>') + r(" mới 20%", '<w:strike w:val="0"/>') + r("nháp", "<w:vanish/>") + '<w:r><w:footnoteReference w:id="3"/></w:r></w:p>'
+                "<w:tbl><w:tr><w:tc><w:p>" + r("A &lt; B") + "</w:p></w:tc><w:tc><w:p>" + r("x") + '</w:p></w:tc></w:tr></w:tbl><w:p><w:pPr><w:numPr><w:ilvl w:val=\"0\"/></w:numPr><w:rPr><w:del w:id="9"/></w:rPr></w:pPr>' + r("Khoản cuối")
+                + '<w:r><w:sym w:font="Wingdings" w:char="F0FE"/></w:r><w:r><w:instrText> PAGE </w:instrText></w:r></w:p>')
+        with zipfile.ZipFile("/tmp/w/a.docx", "w") as z:
+            z.writestr("word/document.xml", f"<w:document><w:body>{body}</w:body></w:document>")
+            z.writestr("word/footnotes.xml", '<w:footnotes><w:footnote w:id="3"><w:p>' + r("Không áp dụng cho kho B") + "</w:p></w:footnote></w:footnotes>")
+            z.writestr("word/header1.xml", "<w:hdr><w:p></w:p></w:hdr>")
+        t = probe.docx_text("/tmp/w/a.docx")
+        for x in ("Hạn mức [deleted: 500]700 đồng", "[struck: cũ 15%] mới 20%[hidden: nháp][footnote 3]", "A < B | x |", "Khoản cuối[symbol F0FE]", "[footnote 3] Không áp dụng cho kho B", "automatic paragraph numbers"):
+            self.assertIn(x, t)
+        self.assertNotIn("header1", t)
+        self.assertNotIn("PAGE", t)
+
+    def test_sheet_says_what_is_cut_hidden_or_struck(self):
+        import openpyxl, probe
+        from openpyxl.styles import Font
+        wb = openpyxl.Workbook()
+        ws = wb.active
+        ws.append(["x" * 60, "15", *range(30)])
+        ws["B1"].font = Font(strike=True)
+        ws.column_dimensions["C"].hidden = True
+        wb.save("/tmp/w/b.xlsx")
+        t = probe.xlsx_text("/tmp/w/b.xlsx")
+        for x in ("…[+15]", "struck_through=['B1']", "hidden_columns(by number)=['3-3']", "more columns]"):
+            self.assertIn(x, t)
+
+    def test_unread_files_are_named(self):
+        import probe
+        with zipfile.ZipFile("/tmp/w/c.zip", "w") as z:
+            z.writestr("a", "b")
+        out = []
+        probe.show_docs(["/tmp/w/c.zip"], "", out, [], 9000)
+        self.assertIn("/tmp/w/c.zip", out[-1])
 
     def test_check_gives_long_extracts_to_the_auditor(self):
         os.makedirs("/app/files", exist_ok=True)
