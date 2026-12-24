@@ -12,14 +12,12 @@ InternalServerError, APIConnectionError, RateLimitError):
 from __future__ import annotations
 
 import asyncio
-import contextlib
 import heapq
 import itertools
 import json
 import os
 import random
 import re
-import sqlite3
 import time
 from collections import deque
 from datetime import datetime, timezone
@@ -156,58 +154,6 @@ class Budget:
         self.used += confirmed + unsure
 
 
-class Ledger(Budget):
-    """Như Budget nhưng bền: một tệp SQLite dùng chung cho mọi tiến trình và mọi lần chạy lại.
-
-    Đã chi = số gateway xác nhận + ước tính của request không rõ có bị tính không + khoản giữ của request chưa có kết quả.
-    Tiến trình chết giữa chừng thì khoản giữ ở lại vĩnh viễn, tức là coi như đã tốn trọn.
-    """
-
-    SUM = "SELECT COALESCE(SUM(confirmed),0), COALESCE(SUM(unsure),0), COALESCE(SUM(held),0) FROM calls"
-
-    def __init__(self, path: str, cap: int):
-        super().__init__(cap)
-        self.path = path
-        with self._db() as db:
-            db.execute("CREATE TABLE IF NOT EXISTS calls (id INTEGER PRIMARY KEY, ts TEXT, pid INTEGER, note TEXT, held INTEGER, confirmed INTEGER DEFAULT 0, unsure INTEGER DEFAULT 0)")
-
-    @contextlib.contextmanager
-    def _db(self):
-        db = sqlite3.connect(self.path, timeout=20, isolation_level=None)
-        try:
-            db.execute("BEGIN IMMEDIATE")                                    # khóa ghi giữa các tiến trình cho tới COMMIT
-            yield db
-            db.execute("COMMIT")
-        finally:
-            db.close()                                                       # chưa COMMIT thì tự hủy
-
-    def totals(self) -> tuple[int, int, int]:
-        with self._db() as db:
-            return db.execute(self.SUM).fetchone()
-
-    def hold(self, n: int, note: str = ""):
-        try:
-            with self._db() as db:
-                c, u, h = db.execute(self.SUM).fetchone()
-                if self.cap and c + u + h + n > self.cap:
-                    raise BudgetStop(f"token cap {self.cap} reached: confirmed {c}, unsure {u}, in flight {h}, next request {n}")
-                t = db.execute("INSERT INTO calls (ts, pid, note, held) VALUES (?,?,?,?)",
-                               (datetime.now(timezone.utc).isoformat(timespec="milliseconds"), os.getpid(), note, n)).lastrowid
-        except sqlite3.Error as e:
-            raise BudgetStop(f"token ledger not writable: {e}") from e
-        self.held += n
-        return t, n
-
-    def settle(self, ticket, confirmed: int, unsure: int = 0) -> None:
-        t, n = ticket
-        super().settle(n, confirmed, unsure)
-        try:
-            with self._db() as db:
-                db.execute("UPDATE calls SET held=0, confirmed=?, unsure=? WHERE id=?", (confirmed, unsure, t))
-        except sqlite3.Error:                                                # không ghi được thì khoản giữ ở lại: thừa chứ không thiếu
-            pass
-
-
 _limiter: Limiter | None = None
 _budget: Budget | None = None
 _speeds: deque[float] = deque(maxlen=12)                                     # token ra mỗi giây của các câu trả lời gần nhất trong tiến trình
@@ -229,8 +175,7 @@ def limiter() -> Limiter:
 def budget() -> Budget:
     global _budget
     if _budget is None:
-        path, cap = os.environ.get("HARNESS_LEDGER"), int(os.environ.get("HARNESS_TOKEN_CAP", "0"))
-        _budget = Ledger(path, cap) if path else Budget(cap)
+        _budget = Budget(int(os.environ.get("HARNESS_TOKEN_CAP", "0")))
     return _budget
 
 

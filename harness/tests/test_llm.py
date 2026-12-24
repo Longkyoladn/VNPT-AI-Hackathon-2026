@@ -3,10 +3,6 @@ import asyncio
 import datetime as dt
 import email.utils
 import os
-import sqlite3
-import subprocess as sp
-import sys
-import tempfile
 import time
 import unittest
 from pathlib import Path
@@ -349,87 +345,9 @@ class ChatTest(unittest.TestCase):
         self.assertEqual(len(self.gw.bodies), 0)
         self.assertEqual(llm.budget().held, 0)
 
-
-RACER = """
-import sys
-from bengbeng import llm
-b, n = llm.Ledger(sys.argv[1], int(sys.argv[2])), 0
-print("ready", flush=True); sys.stdin.readline()
-for _ in range(60):
-    try:
-        t = b.hold(1000, sys.argv[3])
-    except llm.BudgetStop:
-        break
-    n += 1
-    if sys.argv[3] == "die" and n == 3:
-        import os; os._exit(9)
-    b.settle(t, 700, 0)
-print(n)
-"""
-
-
-class LedgerTest(unittest.TestCase):
-    def setUp(self):
-        self.d = tempfile.TemporaryDirectory()
-        self.path = str(Path(self.d.name) / "so.sqlite")
-
-    def tearDown(self):
-        self.d.cleanup()
-
-    def spawn(self, cap, name):
-        return sp.Popen([sys.executable, "-c", RACER, self.path, str(cap), name], stdin=sp.PIPE, stdout=sp.PIPE, text=True, cwd=Path(__file__).parent.parent)
-
-    def go(self, ps):
-        for p in ps:
-            p.stdout.readline()
-        for p in ps:
-            p.stdin.write("\n")
-            p.stdin.flush()
-        return [p.communicate(timeout=60)[0].strip() for p in ps]
-
-    def test_two_processes_race_for_the_last_tokens(self):
-        llm.Ledger(self.path, 0)
-        got = self.go([self.spawn(20_000, "a"), self.spawn(20_000, "b")])
-        c, u, h = llm.Ledger(self.path, 0).totals()
-        self.assertEqual((c, u, h), (700 * sum(map(int, got)), 0, 0))
-        self.assertLessEqual(c, 20_000)
-        self.assertGreater(c, 20_000 - 1000 - 700)
-
-    def test_crash_before_usage_keeps_the_hold_forever(self):
-        llm.Ledger(self.path, 0)
-        self.go([self.spawn(100_000, "die")])
-        b = llm.Ledger(self.path, 3000)                       # tiến trình mới mở lại cùng sổ
-        self.assertEqual(b.totals(), (1400, 0, 1000))
-        t = b.hold(600)
-        with self.assertRaises(llm.BudgetStop):
-            b.hold(1)
-        b.settle(t, 100, 50)
-        self.assertEqual(b.totals(), (1500, 50, 1000))
-
-    def test_unwritable_ledger_sends_nothing(self):
-        b = llm.Ledger(self.path, 0)
-        with mock.patch.object(sqlite3, "connect", side_effect=sqlite3.OperationalError("disk full")), self.assertRaises(llm.BudgetStop):
-            b.hold(10)
-
-    def test_every_call_goes_through_the_ledger(self):
-        with mock.patch.dict(os.environ, {"VNPTAI_MODELS": "mock/v-pro", "HARNESS_LEDGER": self.path, "HARNESS_TOKEN_CAP": "100000"}), \
-                mock.patch.object(llm.LLM, "_backoff", staticmethod(lambda n, d: asyncio.sleep(0))), mock.patch.object(llm.Limiter, "rejected", lambda s, r: None):
-            llm._limiter, llm._budget = llm.Limiter(1000, window=1), None
-            llm._limiter.GAP = 0
-            gw, rows = Gateway([error(429), "drop", reply("a", prompt=300, completion=40)]), []
-
-            async def go():
-                c = llm.LLM(gw.url, "k", "t", rows.append)
-                await c.chat("v-pro", MSG, deadline=time.monotonic() + 30)
-                await c.close()
-            try:
-                asyncio.run(go())
-                self.assertEqual(llm.budget().totals(), (340, sum(r.get("unverified_tokens") or 0 for r in rows), 0))
-                self.assertEqual(llm.budget().used, sum(llm.budget().totals()))
-            finally:
-                gw.close()
-                llm._limiter = llm._budget = None
-
-
-if __name__ == "__main__":
-    unittest.main()
+    def test_every_answer_and_loss_is_counted_once(self):
+        """Trần nằm trong bộ nhớ: harness không đọc hay ghi tệp nào trên máy ngoài logs_dir."""
+        llm._budget = llm.Budget(100_000)
+        with mock.patch.object(llm.Limiter, "rejected", lambda s, r: None):
+            self.call([error(429), "drop", reply("a", prompt=300, completion=40)])
+        self.assertEqual((llm.budget().used, llm.budget().held), (340 + sum(r.get("unverified_tokens") or 0 for r in self.rows), 0))

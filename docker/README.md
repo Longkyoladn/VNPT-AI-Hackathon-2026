@@ -44,7 +44,6 @@ Mọi giá trị mặc định trong mã là cấu hình dự thi, không cần 
 | `HARNESS_RPM` | 8 | Nhịp khởi điểm: số request mỗi 62 giây của cả tiến trình |
 | `HARNESS_RPM_MAX` | 14 | Trần khi tự nới nhịp |
 | `HARNESS_TOKEN_CAP` | 0 (không đặt) | Trần token; chạm trần thì không gửi thêm request |
-| `HARNESS_LEDGER` | trống | Đường dẫn sổ token SQLite dùng chung giữa nhiều tiến trình và nhiều lần chạy |
 
 ## Dựng lại từ mã nguồn
 

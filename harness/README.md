@@ -40,7 +40,6 @@ track2 batch run --batch-id <mã mới> --agent-import-path bengbeng.agent:Harne
 | `HARNESS_RPM` | 8 | Nhịp khởi điểm: số request tối đa mỗi 62 giây của cả tiến trình. Bị 429 hai lần liền thì hạ |
 | `HARNESS_RPM_MAX` | 14 | Trần khi tự nới nhịp. Chỉ nới từng bậc khi nhiệm vụ đang phải chờ nhịp và 150 giây liền không có 429 |
 | `HARNESS_TOKEN_CAP` | 0 (không đặt) | Trần token; chạm trần thì không gửi thêm request |
-| `HARNESS_LEDGER` | trống | Đường dẫn sổ token SQLite. Có sổ thì trần tính chung mọi tiến trình và mọi lần chạy lại |
 
 Tham số của lớp agent (`--ak tên=giá_trị`): `think` (mặc định `medium`), `gui_think` (mức suy luận riêng cho các bước màn hình, trống là theo `think`), `main_model`, `read_model` (mặc định `v-pro`), `read_fallback` (trống: không tự đổi model).
 
@@ -51,7 +50,7 @@ cd harness && python -m unittest tests.test_llm tests.test_agent tests.test_verd
 docker run --rm --network none -v "$PWD:/h:ro" <image env-base trong IMAGES.txt> bash /h/tests/box_test.sh
 ```
 
-`tests/synth/make.py` và `tests/synth/scenes.py` sinh 10 đề tổng hợp tự viết kèm bộ chấm. Chạy thử bằng `track2 run -p <thư mục đề>`. `tools/pace_sim.py` mô phỏng bộ giữ nhịp bằng đồng hồ ảo, `tools/ledger.py` xem sổ token.
+`tests/synth/make.py` và `tests/synth/scenes.py` sinh 10 đề tổng hợp tự viết kèm bộ chấm. Chạy thử bằng `track2 run -p <thư mục đề>`. `tools/pace_sim.py` mô phỏng bộ giữ nhịp bằng đồng hồ ảo.
 
 ## Thư viện bên thứ ba
 
