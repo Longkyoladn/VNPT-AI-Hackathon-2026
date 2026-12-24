@@ -249,7 +249,8 @@ class Page:
 
     @property
     def links(self):
-        return [(_plain(a), a.attrs["href"]) for a in self.root.find("a") if a.attrs.get("href")] + [(f"frame {a.attrs.get('name', '')}".strip(), a.attrs["src"]) for a in self.root.find("frame", "iframe") if a.attrs.get("src")]
+        on = [m[1] for a in self.root.find("meta") if a.attrs.get("http-equiv", "").lower() == "refresh" and (m := re.search(r"url\s*=\s*['\"]?([^'\"]+)", a.attrs.get("content", ""), re.I))]
+        return [("this page forwards here", x.strip()) for x in on] + [(_plain(a), a.attrs["href"]) for a in self.root.find("a") if a.attrs.get("href")] + [(f"frame {a.attrs.get('name', '')}".strip(), a.attrs["src"]) for a in self.root.find("frame", "iframe") if a.attrs.get("src")]
 
     @property
     def forms(self):
@@ -726,19 +727,26 @@ class Tour:
         short = lambda v: v.split(host, 1)[-1] or "/"
         for u, q in self.pages:
             rows = [r for t in q.tables for r in t if "_href" in r and self.may(r["_href"]) and one(urllib.parse.urljoin(q.url, r["_href"])) not in have | self.asked]
+            body = q.text
+
+            def near(h):
+                """Chữ đứng ngay trước link trên cùng dòng: nhãn hay câu dẫn cho biết link làm gì."""
+                i = body.find(f"]({h})")
+                x = re.sub(r"\[[^\]]*\]\([^)]*\)", "", body[body.rfind("\n", 0, max(i, 0)) + 1:max(i, 0)])
+                x = re.sub(r"\s+", " ", x[:x.rfind("[")] if "[" in x else x).strip(" |·•-")[-70:]
+                return f' (after the words "{x}")' if len(x) > 2 else ""
             mine, names, alike = {urllib.parse.urljoin(q.url, r["_href"]) for t in q.tables for r in t if "_href" in r}, {}, {}
             for text, h in q.links:
                 v = one(urllib.parse.urldefrag(urllib.parse.urljoin(q.url, h))[0])
                 names.setdefault(v, text)
                 if urllib.parse.urlsplit(v).netloc == host and v not in have | self.asked and v not in mine and self.may(v) and not re.search(r"[?&](p|pg|page|trang|so_trang|sort|sap_xep)=", v):
-                    alike.setdefault(re.sub(r"\d+", "#", v), {})[v] = text
+                    alike.setdefault(re.sub(r"\d+", "#", v), {}).setdefault(v, (text, near(h)))
             for k, g in alike.items():
                 if len(g) > 3:                                               # danh sách không nằm trong bảng
-                    self.add(f"{u} {k}", f"the {len(g)} addresses of the same form linked from {short(u)}, all of them: " + ", ".join(f'"{t[:40]}" {short(v)}' for v, t in list(g.items())[:3]), rows=[{"link": t, "_href": v} for v, t in g.items()], page=u, urls=list(g))
+                    self.add(f"{u} {k}", f"the {len(g)} addresses of the same form linked from {short(u)}, all of them: " + ", ".join(f'"{t[:40]}" {short(v)}' for v, (t, _) in list(g.items())[:3]) + next(iter(g.values()))[1], rows=[{"link": t, "_href": v} for v, (t, _) in g.items()], page=u, urls=list(g))
                 elif len(self.pages) < PAGES:
-                    for v, t in g.items():
-                        same = [x for x in have if x.split("?")[0] == v.split("?")[0]]
-                        self.add(v, f'the page "{t[:60]}" {short(v)}{" (a page already read, with other parameters)" if same else ""}', url=v)
+                    for v, (t, x) in g.items():
+                        self.add(v, f'the page "{t[:60]}" {short(v)}{x}', url=v)
             if rows:
                 more = max([int(m[1]) for _, h in q.links if (m := PAGED.search(h))] or [1])
                 eg = [f'"{names.get(v, "")[:40]}" {short(v)}' for v in list(dict.fromkeys(urllib.parse.urljoin(q.url, r["_href"]) for r in rows))[:3]]

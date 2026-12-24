@@ -75,6 +75,9 @@ class Site(BaseHTTPRequestHandler):
         nav = lambda *a: "<nav>" + "".join(f"<a href='{x}'>{x.strip('/')}</a>" for x in a) + "</nav>"
         if u.path == "/gia-han":
             return self.send("<table><tr><th>Mã</th><th></th></tr>" + "".join(f"<tr><td>S{i}<td><a href='/gia-han?gh={i}'>+7 ngày</a></tr>" for i in (1, 2)) + "</table>" + nav("/gia-han?sx=han"))
+        if u.path == "/sao":
+            return self.send("<html><head><meta http-equiv='Refresh' content='5; url=/moi'></head><body><p><a href='/lien-he'>Liên hệ</a> | <a href='/noi-quy'>Nội quy</a></p><p>Đang gọi số 8. <a href='/goi?so=9'>Tiếp</a></p><p>Mức hài lòng: "
+                             + " ".join(f"<a href='/hai-long?sao={i}'>{'★' * i}</a>" for i in range(1, 6)) + "</p></body></html>")
         if u.path == "/khung":
             return self.send("<html><frameset cols='20%,80%'><frame name=menu src='/kho/1'><frame name=chinh src='/phe-duyet'></frameset></html>")
         if u.path == "/":
@@ -316,6 +319,14 @@ class WebTest(unittest.TestCase):
         text, recs, asked, _ = tour(lambda says: [i for i, x in enumerate(says) if "+7" not in x])
         self.assertEqual(sum("+7" in x for x in asked), 1)
         self.assertFalse([h for h in HITS if "gh=" in h[1]])
+
+    def test_the_words_before_a_link_go_with_it(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/sao", "session=cu")
+        _, _, asked, _ = tour(lambda says: [])
+        self.assertIn('the page "Tiếp" /goi?so=9 (after the words "Đang gọi số 8.")', asked)
+        self.assertTrue([x for x in asked if "/hai-long?sao=1" in x and 'after the words "Mức hài lòng:"' in x])
+        self.assertIn('the page "Nội quy" /noi-quy', asked)
+        self.assertIn('the page "this page forwards here" /moi', asked)
 
     def test_old_pages_made_of_frames(self):
         web.config(f"http://127.0.0.1:{self.srv.server_port}/khung", "session=cu")
