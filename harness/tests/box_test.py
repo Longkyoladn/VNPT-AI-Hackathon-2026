@@ -73,6 +73,12 @@ class Site(BaseHTTPRequestHandler):
             rows = "".join(f"<tr><td>X-{i}</td></tr>" for i in ((1, 2, 3, 4) if p == 1 else (5,)))
             return self.send(f"<table><tr><th>Mã</th></tr>{rows}</table><table><tr><th>Ghi chú</th></tr><tr><td>a</td></tr><tr><td>b</td></tr></table><a href='/hai-bang?page=2'>2</a>")
         nav = lambda *a: "<nav>" + "".join(f"<a href='{x}'>{x.strip('/')}</a>" for x in a) + "</nav>"
+        if u.path == "/gia-han":
+            return self.send("<table><tr><th>Mã</th><th></th></tr>" + "".join(f"<tr><td>S{i}<td><a href='/gia-han?gh={i}'>+7 ngày</a></tr>" for i in (1, 2)) + "</table>" + nav("/gia-han?sx=han"))
+        if u.path == "/khung":
+            return self.send("<html><frameset cols='20%,80%'><frame name=menu src='/kho/1'><frame name=chinh src='/phe-duyet'></frameset></html>")
+        if u.path == "/":
+            return self.send("<table><tr><td><a href='/'>Trang chủ</a></td></tr></table>" + nav("/", "/phe-duyet"))
         if u.path == "/tram":
             return self.send(nav("/treo", "/nho-giot", "/dut", "/khong-co", "/phieu", "/phe-duyet"))
         if u.path == "/treo":
@@ -303,7 +309,25 @@ class WebTest(unittest.TestCase):
         web.config(f"http://127.0.0.1:{self.srv.server_port}/the", "session=cu")
         text, recs, asked, _ = tour()
         self.assertEqual([r["path"] for r in recs], [f"/phieu/{i}" for i in range(1, 7)])
-        self.assertIn("the 6 records linked from /the", asked[0])
+        self.assertIn("the 6 addresses of the same form linked from /the", asked[0])
+
+    def test_what_was_refused_is_not_asked_again_from_another_page(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/gia-han", "session=cu")
+        text, recs, asked, _ = tour(lambda says: [i for i, x in enumerate(says) if "+7" not in x])
+        self.assertEqual(sum("+7" in x for x in asked), 1)
+        self.assertFalse([h for h in HITS if "gh=" in h[1]])
+
+    def test_old_pages_made_of_frames(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}/khung", "session=cu")
+        text, recs, asked, _ = tour()
+        self.assertIn("frame chinh", " ".join(asked))
+        self.assertIn("danh sách phê duyệt", text)
+
+    def test_the_start_page_is_not_offered_again(self):
+        web.config(f"http://127.0.0.1:{self.srv.server_port}", "session=cu")
+        text, recs, asked, _ = tour()
+        self.assertEqual([x for x in asked if '" /' in x and x.endswith(" /")], [])
+        self.assertEqual([h[1] for h in HITS].count("/"), 1)
 
     def test_pages_without_room_are_named(self):
         t = web.Tour()

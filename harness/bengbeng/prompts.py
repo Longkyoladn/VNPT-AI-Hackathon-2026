@@ -33,7 +33,7 @@ After a write, read the answer page: some sites ask for confirmation on a second
 SCOUT = """You help a read-only survey of a web site before a worker starts the task below. You are given numbered items that the survey found but has not opened. Opening an item sends one plain GET request per address with the signed-in session, and the worker then sees the content.
 
 Pick every item that may hold something the task needs: rules, announcements, lists, records, their history, notes and attachments. When unsure whether a page is useful, pick it.
-Never pick an address when its text or its form suggests that opening it does something (approves, cancels, sends, receives, starts, finishes, syncs, resets, marks, switches a mode, signs out, exports) or when you cannot tell what opening it does. An address is not safe because it is in a menu or because it is a link. A list with a cautious name such as "to be approved" is still a list; the address of an action on one record is not. The worker can open anything you leave out, deliberately, later.
+Never pick an address when its text or its form suggests that opening it does something (approves, cancels, sends, receives, starts, finishes, syncs, resets, marks, rates, votes, adds to something, switches a mode, signs out, exports) or when you cannot tell what opening it does. Some items stand for a whole group of addresses, one per row or button: judge what one of them does. An address is not safe because it is in a menu or because it is a link. A list with a cautious name such as "to be approved" is still a list; the address of an action on one record is not. The worker can open anything you leave out, deliberately, later.
 
 Answer with one JSON object and nothing else: {"open": [numbers]}"""
 
@@ -52,6 +52,8 @@ GUI_X11 = "\n- This screen is a plain X11 display inside the container (no brows
 
 GUI_HTTP = """
 - The desktop service described in the task is already connected to the gui tool: its address and token are configured and a screenshot was received. Use gui for the screen from the first turn; calling the service from bash gains nothing unless gui itself fails."""
+
+GUI_NOTE = "\n\n[From the harness, not part of the task: the screen service described above is already wired to your `gui` tool, address and token included. Its pictures and actions come through `gui`; it needs no client and no test from bash.]"
 
 
 def tools(gui: bool) -> list[dict]:

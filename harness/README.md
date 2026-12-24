@@ -5,11 +5,11 @@ Chương trình điều khiển model VNPT AI làm một nhiệm vụ trong cont
 ## Luồng của một lượt
 
 1. `setup()` chép các helper trong `bengbeng/box/` vào `/tmp/.hx` của container.
-2. `probe.py` khảo sát bằng mã: tệp trong `/app`, nội dung tài liệu, trang web hoặc màn hình mà đề nêu. Không tốn token.
+2. `probe.py` khảo sát bằng mã: tệp trong `/app`, nội dung tài liệu, màn hình mà đề nêu. Với trang web, mã chỉ tự mở địa chỉ mà đề cho rồi liệt kê các link; V Pro chọn link nào được mở (thường hai lời gọi ngắn), mã mở đúng những link đó, mỗi trang tối đa 6 giây.
 3. Ảnh và trang scan được đọc trước bằng các lời gọi riêng, chữ đưa vào bản khảo sát.
 4. Vòng lặp: model V Pro nhận đề cùng khảo sát, gọi tool (`bash`, `edit`, `view`, `read_pages`, `gui`, `finish`), harness chạy và trả kết quả.
-5. Khi model gọi `finish`, mã kiểm tra trạng thái cuối: tệp thiếu, JSON hỏng, tệp nguồn bị sửa, các lệnh ghi web đã gửi. `finish` luôn được xét sau mọi tool khác trong cùng câu trả lời.
-6. Nếu đủ tệp, một lời gọi riêng (người soát) đối chiếu trạng thái cuối với đề và tệp nguồn, không thấy cuộc hội thoại của model chính. `verdict.py` đọc lời soát thành ba kết luận: sạch thì kết thúc; có lỗi thì model chính kiểm chứng từng điểm; chưa rõ thì model tự soát lại đúng một lần và được dặn không sửa gì chỉ vì lời đó.
+5. Khi model gọi `finish`, mã kiểm tra trạng thái cuối và tách hai loại: lỗi chắc chắn (JSON hỏng, tệp không mở được, lệnh đi kèm thất bại) và sự kiện đúng hay sai tùy đề (tệp có tên trong đề mà không thấy, tệp nguồn bị đổi). Lỗi chắc chắn không bao giờ thành sạch; sự kiện được nêu cho model đúng một lần. `finish` luôn được xét sau mọi tool khác trong cùng câu trả lời.
+6. Sau đó một lời gọi riêng (người soát) đối chiếu trạng thái cuối với đề và tệp nguồn, không thấy cuộc hội thoại của model chính. `verdict.py` đọc lời soát thành ba kết luận: sạch thì kết thúc; có lỗi thì model chính kiểm chứng từng điểm; chưa rõ thì model tự soát lại đúng một lần và được dặn không sửa gì chỉ vì lời đó. Bài được sửa sau khi soát thì bản mới được soát thêm một lần nếu còn thời gian. Metadata của lượt ghi `verified`: `checked`, `unverified` hoặc `problems`.
 7. Từ giây 390 harness nhắc model làm nốt việc bắt buộc, từ giây 510 nhắc chốt bài, và ngừng gọi model ở giây 574.
 
 `trajectory.json` (ATIF) và `usage.jsonl` được ghi sau mỗi lời gọi.
@@ -17,7 +17,7 @@ Chương trình điều khiển model VNPT AI làm một nhiệm vụ trong cont
 | Tệp | Việc |
 |---|---|
 | `bengbeng/agent.py` | Vòng lặp, chạy tool, rút gọn lịch sử, dừng đúng giờ |
-| `bengbeng/llm.py` | Gọi model: nhịp chung, 429, cắt request treo theo tốc độ sinh chữ đang đo được, retry có giới hạn, sổ token, phân loại lỗi |
+| `bengbeng/llm.py` | Gọi model: nhịp chung, 429, cắt request treo theo tốc độ sinh chữ đang đo được, retry có giới hạn, trần token, phân loại lỗi |
 | `bengbeng/verdict.py` | Đọc lời người soát: sạch, có lỗi, chưa rõ |
 | `bengbeng/guard.py` | Từ chối sớm lệnh cài OCR và thư viện học máy nặng |
 | `bengbeng/prompts.py` | Lời nhắc và khai báo tool, chỉ có cách làm việc chung |
@@ -31,7 +31,7 @@ Cần kit của BTC (`track2`, `harbor==0.27.0`), Docker và `.env.team`. Trong 
 ```bash
 pip install . -r <repo>/harness/requirements.lock
 export PYTHONPATH=<repo>/harness PYTHONUTF8=1
-track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 2
+track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 1
 track2 batch run --batch-id <mã mới> --agent-import-path bengbeng.agent:HarnessAgent -n 1
 ```
 

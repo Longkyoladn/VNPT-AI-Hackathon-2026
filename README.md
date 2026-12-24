@@ -37,7 +37,7 @@ Cần: kit của BTC, Docker, Python 3.13 và tệp `.env.team` tự tạo trong
 pip install . -r <repo>/harness/requirements.lock
 export PYTHONPATH=<repo>/harness PYTHONUTF8=1
 track2 doctor
-track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 2
+track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 1
 ```
 
 Kiểm thử không tốn token:

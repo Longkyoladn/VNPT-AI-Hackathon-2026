@@ -633,6 +633,41 @@ class ParallelTest(Base):
             self.assertLessEqual(sum(1 for x in sent if t - 1.98 < x <= t), 6)
 
 
+    def test_one_shared_key_with_bursts_drops_and_slow_answers(self):
+        """1, 2, 4 lượt cùng một khóa; gateway cho 10 request mỗi 2 giây, đôi lúc trả chậm hoặc đứt kết nối. Mỗi lệnh ghi phải chạy đúng một lần, đúng thứ tự, không lẫn lượt."""
+        for n in (1, 2, 4):
+            with self.subTest(n=n):
+                self.tearDown(), self.setUp()
+                llm._limiter = llm.Limiter(8, window=2)
+                llm._limiter.GAP = 0
+                seen, count = {}, [0]
+
+                def f(body):
+                    now = int(time.monotonic() / 2)
+                    seen[now] = seen.get(now, 0) + 1
+                    count[0] += 1
+                    if seen[now] > 10 or count[0] == 3:                      # hết quota của cửa sổ, và một đợt 429 bất chợt
+                        return error(429, headers={"Retry-After": "0.5"})
+                    if count[0] % 11 == 0:
+                        return "drop"
+                    if "independent examiner" in body["messages"][0]["content"]:
+                        return reply("OK")
+                    k = sum(m["role"] == "assistant" for m in body["messages"])
+                    who = re.search(r"NHIỆM VỤ (\d)", body["messages"][1]["content"])[1]
+                    return ("slow", 0.3 if count[0] % 5 == 0 else 0, reply("", [("bash", {"command": f"ghi {who}.{k}"})] if k < 4 else [FINISH]))
+                gw, boxes = Gateway([f]), [Box() for _ in range(n)]
+
+                async def go():
+                    return await asyncio.gather(*[self.one(gw, boxes[i], f"m{n}{i}", f"NHIỆM VỤ {i} /app/output/a.json") for i in range(n)])
+                with mock.patch.object(llm.random, "uniform", lambda a, b: 0.05):
+                    rs = asyncio.run(go())
+                gw.close()
+                for i, r in enumerate(rs):
+                    self.assertEqual((r.err, r.ctx.metadata["outcome"], r.ctx.metadata["verified"]), (None, "finished", "checked"))
+                    self.assertEqual([x for x in boxes[i].scripts if x.startswith("ghi ")], [f"ghi {i}.{k}" for k in range(4)])
+                self.assertGreater(sum(r.ctx.metadata["rejected_429"] for r in rs), 0)
+
+
 class HistoryTest(Base):
     def test_old_decisions_survive_in_short_form(self):
         first = "Máy số 7 hết hạn, không lập phiếu. " + "z" * 5000

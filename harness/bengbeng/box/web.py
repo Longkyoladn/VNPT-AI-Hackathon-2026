@@ -11,7 +11,7 @@ import concurrent.futures as cf, html.parser, http.client, json, os, pickle, re,
 
 STATE = "/tmp/.hx/web.json"
 LEDGER = "/tmp/.hx/writes.jsonl"
-VOID = {"input", "br", "img", "meta", "link", "hr", "col", "source", "wbr"}
+VOID = {"input", "br", "img", "meta", "link", "hr", "col", "source", "wbr", "frame", "area"}
 BLOCK = {"p", "div", "h1", "h2", "h3", "h4", "tr", "table", "form", "section", "main", "header", "footer", "nav", "aside", "ul", "ol", "li",
          "pre", "blockquote", "dl", "dt", "fieldset", "article", "label", "option", "thead", "tbody"}
 try:
@@ -112,6 +112,8 @@ def _render(n, show_links=True):
         return "\n" + "".join(k if isinstance(k, str) else _render(k) for k in n.kids) + "\n"
     if t == "img":
         return f"[img {n.attrs.get('alt', '')}]({n.attrs.get('src', '')[:120]})"
+    if t in ("frame", "iframe") and n.attrs.get("src") and show_links:       # trang kiểu cũ đặt cả nội dung trong khung
+        return f"\n[frame {n.attrs.get('name', '')}]({n.attrs['src']})\n"
     body = "".join(_render(k, show_links) for k in n.kids)
     if t == "a":
         h = n.attrs.get("href", "")
@@ -247,7 +249,7 @@ class Page:
 
     @property
     def links(self):
-        return [(_plain(a), a.attrs["href"]) for a in self.root.find("a") if a.attrs.get("href")]
+        return [(_plain(a), a.attrs["href"]) for a in self.root.find("a") if a.attrs.get("href")] + [(f"frame {a.attrs.get('name', '')}".strip(), a.attrs["src"]) for a in self.root.find("frame", "iframe") if a.attrs.get("src")]
 
     @property
     def forms(self):
@@ -711,7 +713,7 @@ class Tour:
         if not self.bad and self.used < TOUR_S - 3:
             (self._api if self.spa else self._links)()
         self.offer = self.offer[:60]
-        self.asked |= {o["key"] for o in self.offer}
+        self.asked |= {o["key"] for o in self.offer} | {u for o in self.offer for u in o.get("urls", ())}      # địa chỉ đã được hỏi một lần thì không hỏi lại qua trang khác
         return [o["say"] for o in self.offer]
 
     def add(self, key, say, **kw):
@@ -719,27 +721,28 @@ class Tour:
             self.offer.append({"key": key, "say": say[:330], **kw})
 
     def _links(self):
-        host = urllib.parse.urlsplit(self.base).netloc
-        have = {u for u, _ in self.pages} | {urllib.parse.urljoin(self.base, d["path"]) for d in self.recs + self.rest}
-        short = lambda v: v.split(host, 1)[-1]
+        host, one = urllib.parse.urlsplit(self.base).netloc, lambda v: v if urllib.parse.urlsplit(v).path else v + "/"
+        have = {one(u) for u, _ in self.pages} | {one(q.url) for _, q in self.pages} | {urllib.parse.urljoin(self.base, d["path"]) for d in self.recs + self.rest}
+        short = lambda v: v.split(host, 1)[-1] or "/"
         for u, q in self.pages:
-            rows = [r for t in q.tables for r in t if "_href" in r and self.may(r["_href"])]
+            rows = [r for t in q.tables for r in t if "_href" in r and self.may(r["_href"]) and one(urllib.parse.urljoin(q.url, r["_href"])) not in have | self.asked]
             mine, names, alike = {urllib.parse.urljoin(q.url, r["_href"]) for t in q.tables for r in t if "_href" in r}, {}, {}
             for text, h in q.links:
-                v = urllib.parse.urldefrag(urllib.parse.urljoin(q.url, h))[0]
+                v = one(urllib.parse.urldefrag(urllib.parse.urljoin(q.url, h))[0])
                 names.setdefault(v, text)
-                if urllib.parse.urlsplit(v).netloc == host and v not in have and v not in mine and self.may(v) and not re.search(r"[?&](p|pg|page|trang|so_trang|sort|sap_xep)=", v):
+                if urllib.parse.urlsplit(v).netloc == host and v not in have | self.asked and v not in mine and self.may(v) and not re.search(r"[?&](p|pg|page|trang|so_trang|sort|sap_xep)=", v):
                     alike.setdefault(re.sub(r"\d+", "#", v), {})[v] = text
             for k, g in alike.items():
                 if len(g) > 3:                                               # danh sách không nằm trong bảng
-                    self.add(f"{u} {k}", f"the {len(g)} records linked from {short(u)}: " + ", ".join(f'"{t[:40]}" {short(v)}' for v, t in list(g.items())[:3]), rows=[{"link": t, "_href": v} for v, t in g.items()], page=u)
+                    self.add(f"{u} {k}", f"the {len(g)} addresses of the same form linked from {short(u)}, all of them: " + ", ".join(f'"{t[:40]}" {short(v)}' for v, t in list(g.items())[:3]), rows=[{"link": t, "_href": v} for v, t in g.items()], page=u, urls=list(g))
                 elif len(self.pages) < PAGES:
                     for v, t in g.items():
-                        self.add(v, f'the page "{t[:60]}" {short(v)}', url=v)
+                        same = [x for x in have if x.split("?")[0] == v.split("?")[0]]
+                        self.add(v, f'the page "{t[:60]}" {short(v)}{" (a page already read, with other parameters)" if same else ""}', url=v)
             if rows:
                 more = max([int(m[1]) for _, h in q.links if (m := PAGED.search(h))] or [1])
                 eg = [f'"{names.get(v, "")[:40]}" {short(v)}' for v in list(dict.fromkeys(urllib.parse.urljoin(q.url, r["_href"]) for r in rows))[:3]]
-                self.add(f"{u} rows", f"the {len(rows)} records in the table on {short(u)}{f' (and its other pages, about {more} in all)' if more > 1 else ''}: " + ", ".join(eg), rows=rows, page=u, more=more)
+                self.add(f"{u} rows", f"the row links of the table on {short(u)}{f' and of its other pages, about {more} in all' if more > 1 else ''}, {len(rows)} on this page: " + ", ".join(eg), rows=rows, page=u, more=more, urls=[urllib.parse.urljoin(q.url, r["_href"]) for r in rows])
 
     @staticmethod
     def may(u):
@@ -752,7 +755,7 @@ class Tour:
                 self.add(m[1], f"GET {m[1]} , in the client code: {code(m[1])}", url=m[1])
         for e, rows in self.items.items():
             if "id" in rows[0]:
-                self.add(e + "/<id>", f"the {len(rows)} full records behind {e}, each with GET {e}/<id>; in the client code: {code(e + '/', 2) or '(this address does not appear)'}", rows=rows, page=e)
+                self.add(e + "/<id>", f"GET {e}/<id> for each of the {len(rows)} items of {e}; in the client code: {code(e + '/', 2) or '(this address does not appear)'}", rows=rows, page=e)
 
     # ---- mở
     @timed

@@ -1,4 +1,4 @@
-# Image vòng 2: Harbor + harness bengbeng. Dựng từ gốc repo: docker build -f docker/Dockerfile -t bengbeng-track2:2.0.0 .
+# Image vòng 2: Harbor + harness bengbeng. Dựng từ gốc repo: docker build -f docker/Dockerfile -t bengbeng-track2:2.1.0 .
 FROM python:3.13-slim-bookworm
 
 # Harbor gọi `docker compose` để dựng container của từng task, nên image cần docker CLI; daemon là của máy chạy, nối qua /var/run/docker.sock
