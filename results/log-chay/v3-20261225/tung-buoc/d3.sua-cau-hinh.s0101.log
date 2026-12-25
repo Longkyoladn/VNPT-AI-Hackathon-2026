@@ -1,0 +1,26 @@
+d3.sua-cau-hinh.s0101
+kết thúc: finished | 156 giây | người soát: ok | trạng thái: checked
+lời gọi được 12 | 429 1 | treo, lỗi 0 | token 209,331
+
+    7.3s  đọc ảnh: vào 1,305 ra 517 token, suy luận 0 ký tự
+   22.0s  đọc ảnh: vào 11,637 ra 4,089 token, suy luận 0 ký tự
+   26.2s  đọc ảnh: vào 11,477 ra 3,187 token, suy luận 0 ký tự
+   26.2s  đọc ảnh: vào 11,477 ra 3,170 token, suy luận 0 ký tự
+   35.9s  model chính: vào 12,766 ra 1,699 token, suy luận 5,006 ký tự
+                → bash(python; 472 ký tự) ⇒ 6,723 ký tự
+   39.2s  model chính: vào 17,024 ra 467 token, suy luận 176 ký tự
+                → bash(python; 1098 ký tự) ⇒ 5,804 ký tự
+   50.0s  model chính: vào 19,876 ra 258 token, suy luận 359 ký tự
+                → bash(python; 287 ký tự) ⇒ 214 ký tự  [exit 1; lỗi Python IndexError]
+   52.2s  model chính: vào 20,220 ra 146 token, suy luận 89 ký tự
+                → bash(python; 255 ký tự) ⇒ 2,638 ký tự
+   78.4s  model chính: vào 21,255 ra 3,956 token, suy luận 9,636 ký tự
+                → bash(python; 2016 ký tự) ⇒ 1,406 ký tự
+   83.3s  model chính: vào 22,446 ra 518 token, suy luận 1,243 ký tự
+                → bash(lệnh thường; 498 ký tự) ⇒ 1,027 ký tự
+   86.9s  model chính: vào 21,342 ra 552 token, suy luận 754 ký tự
+                → finish ⇒ 29 ký tự
+   87.9s        ! người soát: bị 429 sau 0 giây, lần thử 1
+   87.9s        = báo xong lần 1; kết quả soát tới lúc này: none
+  155.8s  người soát: vào 12,619 ra 7,328 token, suy luận 21,020 ký tự
+  155.8s        = chấp nhận bài: checked

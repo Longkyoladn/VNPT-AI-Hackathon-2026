@@ -1,0 +1,15 @@
+d3.don-thu-muc-chung.s0114
+kết thúc: finished | 36 giây | người soát: ok | trạng thái: checked
+lời gọi được 5 | 429 0 | treo, lỗi 0 | token 29,296
+
+    3.9s  model chính: vào 3,435 ra 309 token, suy luận 596 ký tự
+                → bash(lệnh thường; 79 ký tự) ⇒ 565 ký tự
+   11.4s  model chính: vào 4,164 ra 1,469 token, suy luận 608 ký tự
+                → bash(python; 3571 ký tự) ⇒ 1,530 ký tự  [exit 1; lỗi Python TypeError]
+   13.6s  model chính: vào 6,370 ra 300 token, suy luận 243 ký tự
+                → edit(1 chỗ) ⇒ 1,770 ký tự
+   16.1s  model chính: vào 7,710 ra 369 token, suy luận 493 ký tự
+                → finish ⇒ 28 ký tự
+   16.6s        = báo xong lần 1; kết quả soát tới lúc này: none
+   35.5s  người soát: vào 3,883 ra 1,287 token, suy luận 3,197 ký tự
+   35.6s        = chấp nhận bài: checked

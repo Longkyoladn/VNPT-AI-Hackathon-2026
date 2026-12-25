@@ -1,0 +1,30 @@
+d1.dieu-chinh-ton-kho.s0100
+kết thúc: finished | 210 giây | người soát: ok | trạng thái: checked
+lời gọi được 13 | 429 0 | treo, lỗi 0 | token 160,466
+
+   30.5s  chọn link: vào 2,014 ra 4,000 token, suy luận 15,938 ký tự | BỊ CẮT
+   30.5s        = khảo sát web: câu trả lời chọn link bị cắt hoặc sai dạng, không dùng
+   53.5s  chọn link: vào 2,014 ra 2,007 token, suy luận 7,178 ký tự
+   60.6s  chọn link: vào 975 ra 539 token, suy luận 2,170 ký tự
+   68.2s  model chính: vào 8,995 ra 494 token, suy luận 1,096 ký tự
+                → bash(web.get×1, python; 122 ký tự) ⇒ 3,603 ký tự
+                → bash(web.get×2, python; 244 ký tự) ⇒ 439 ký tự
+   81.8s  model chính: vào 10,939 ra 804 token, suy luận 1,048 ký tự
+                → bash(web.get×2, python; 1452 ký tự) ⇒ 2,896 ký tự
+   86.1s  model chính: vào 13,158 ra 331 token, suy luận 599 ký tự
+                → bash(web.details×1, python; 405 ký tự) ⇒ 2,054 ký tự
+  115.1s  model chính: vào 14,386 ra 1,222 token, suy luận 2,939 ký tự
+                → bash(lệnh thường; 112 ký tự) ⇒ 3,728 ký tự
+  125.1s  model chính: vào 16,854 ra 813 token, suy luận 492 ký tự
+                → bash(web.details×1, python; 1732 ký tự) ⇒ 252 ký tự  [exit 1]
+  132.6s  model chính: vào 16,719 ra 700 token, suy luận 176 ký tự
+                → bash(web.details×1, python; 1667 ký tự) ⇒ 1,124 ký tự
+  139.1s  model chính: vào 16,657 ra 527 token, suy luận 542 ký tự
+                → bash(web.post_json×2, web.get×1, python; 903 ký tự) ⇒ 340 ký tự  [exit 1; lỗi Python NameError]
+  146.1s  model chính: vào 16,782 ra 352 token, suy luận 382 ký tự
+                → bash(web.get×1, web.details×1, python; 677 ký tự) ⇒ 1,420 ký tự
+  160.3s  model chính: vào 16,118 ra 282 token, suy luận 143 ký tự
+                → finish ⇒ 29 ký tự
+  160.9s        = báo xong lần 1; kết quả soát tới lúc này: none
+  210.2s  người soát: vào 9,121 ra 3,663 token, suy luận 11,889 ký tự
+  210.2s        = chấp nhận bài: checked

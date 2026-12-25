@@ -1,0 +1,22 @@
+d4.hoa-don-viet-tay.s0100
+kết thúc: finished | 275 giây | người soát: ok | trạng thái: checked
+lời gọi được 7 | 429 0 | treo, lỗi 3 | token 34,359
+
+    3.6s  đọc ảnh: vào 1,591 ra 401 token, suy luận 0 ký tự
+    5.7s  model chính: vào 2,624 ra 283 token, suy luận 625 ký tự
+                → view(2 mục) ⇒ 105 ký tự
+                → bash(lệnh thường; 69 ký tự) ⇒ 1,543 ký tự
+   10.7s  model chính: vào 4,981 ra 670 token, suy luận 1,763 ký tự
+                → view(2 mục) ⇒ 125 ký tự
+   38.7s  model chính: vào 5,979 ra 906 token, suy luận 1,503 ký tự
+                → bash(python; 844 ký tự) ⇒ 337 ký tự  [lỗi Python TypeError]
+   39.2s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+   84.2s        ! model chính: treo hoặc mất kết nối sau 61 giây, lần thử 2
+  145.0s        ! model chính: treo hoặc mất kết nối sau 110 giây, lần thử 3
+  262.0s  model chính: vào 7,034 ra 280 token, suy luận 35 ký tự
+                → bash(python; 633 ký tự) ⇒ 243 ký tự
+  271.9s  model chính: vào 7,452 ra 194 token, suy luận 265 ký tự
+                → finish ⇒ 29 ký tự
+  272.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  274.8s  người soát: vào 1,467 ra 497 token, suy luận 1,252 ký tự
+  274.8s        = chấp nhận bài: checked

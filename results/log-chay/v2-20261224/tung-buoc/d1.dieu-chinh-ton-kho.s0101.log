@@ -1,0 +1,32 @@
+d1.dieu-chinh-ton-kho.s0101
+kết thúc: finished | 262 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 12 | 429 3 | treo, lỗi 0 | token 178,134
+
+   11.1s  đọc ảnh: vào 1,270 ra 555 token, suy luận 0 ký tự
+   24.4s  model chính: vào 7,210 ra 733 token, suy luận 1,996 ký tự
+                → view(1 mục) ⇒ 50 ký tự
+                → bash(web.get×1, web.crawl×1, python; 375 ký tự) ⇒ 6,722 ký tự
+   41.2s  model chính: vào 12,074 ra 1,141 token, suy luận 2,723 ký tự
+                → bash(python; 522 ký tự) ⇒ 607 ký tự
+                → bash(web.get×2, python; 301 ký tự) ⇒ 2,714 ký tự
+   57.6s  model chính: vào 14,996 ra 972 token, suy luận 2,225 ký tự
+                → bash(web.get×1, python; 419 ký tự) ⇒ 1,018 ký tự
+                → bash(web.get×1, web.crawl×1, python; 334 ký tự) ⇒ 1,611 ký tự
+   60.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  104.0s  model chính: vào 17,150 ra 555 token, suy luận 1,027 ký tự
+                → bash(web.details×1, web.crawl×1, python; 574 ký tự) ⇒ 735 ký tự
+  135.2s  model chính: vào 18,130 ra 2,421 token, suy luận 4,939 ký tự
+                → bash(python; 1833 ký tự) ⇒ 1,255 ký tự
+  137.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  159.6s  model chính: vào 18,238 ra 216 token, suy luận 148 ký tự
+                → bash(web.get×1, web.submit×1, python; 249 ký tự) ⇒ 809 ký tự
+  172.9s  model chính: vào 17,330 ra 421 token, suy luận 853 ký tự
+                → bash(web.get×1, web.submit×1, python; 332 ký tự) ⇒ 1,569 ký tự
+  184.5s  model chính: vào 17,805 ra 247 token, suy luận 242 ký tự
+                → bash(web.crawl×2, web.details×1, python; 373 ký tự) ⇒ 1,410 ký tự
+  186.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  222.6s  model chính: vào 18,772 ra 236 token, suy luận 321 ký tự
+                → bash(python; 248 ký tự) ⇒ 706 ký tự
+  238.9s  model chính: vào 17,323 ra 542 token, suy luận 630 ký tự
+                → finish ⇒ 29 ký tự
+  262.0s  người soát: vào 7,231 ra 2,566 token, suy luận 8,271 ký tự

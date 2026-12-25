@@ -1,0 +1,38 @@
+d1.dieu-chinh-ton-kho.s0103
+kết thúc: finished | 377 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 13 | 429 5 | treo, lỗi 2 | token 161,264
+
+    3.2s        ! đọc ảnh: bị 429 sau 0 giây, lần thử 1
+   33.6s  đọc ảnh: vào 1,270 ra 534 token, suy luận 0 ký tự
+   41.0s  model chính: vào 5,668 ra 243 token, suy luận 394 ký tự
+                → view(1 mục) ⇒ 50 ký tự
+                → bash(web.get×1, python; 221 ký tự) ⇒ 771 ký tự
+   52.4s  model chính: vào 7,346 ra 701 token, suy luận 1,271 ký tự
+                → view(1 mục) ⇒ 50 ký tự
+                → bash(web.get×1, python; 351 ký tự) ⇒ 1,403 ký tự
+   66.3s  model chính: vào 9,098 ra 1,131 token, suy luận 3,513 ký tự
+                → bash(web.get×1, python; 305 ký tự) ⇒ 734 ký tự
+   67.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   85.2s  model chính: vào 10,580 ra 275 token, suy luận 503 ký tự
+                → bash(web.crawl×1, python; 175 ký tự) ⇒ 2,109 ký tự
+                → view(1 mục) ⇒ 51 ký tự
+  101.1s  model chính: vào 12,681 ra 1,012 token, suy luận 2,821 ký tự
+                → bash(web.details×1, python; 511 ký tự) ⇒ 547 ký tự
+  125.5s  model chính: vào 13,993 ra 2,535 token, suy luận 3,943 ký tự
+                → bash(python; 2926 ký tự) ⇒ 1,298 ký tự
+  126.5s        ! model chính: bị 429 sau 1 giây, lần thử 1
+  146.4s  model chính: vào 16,770 ra 378 token, suy luận 1,052 ký tự
+                → bash(web.get×1, python; 127 ký tự) ⇒ 416 ký tự
+  156.4s  model chính: vào 16,688 ra 171 token, suy luận 162 ký tự
+                → bash(web.get×1, web.submit×1, python; 253 ký tự) ⇒ 526 ký tự
+  167.3s  model chính: vào 16,505 ra 249 token, suy luận 72 ký tự
+                → bash(web.get×1, web.submit×1, python; 520 ký tự) ⇒ 1,140 ký tự
+  176.3s  model chính: vào 16,828 ra 297 token, suy luận 381 ký tự
+                → bash(web.crawl×1, python; 379 ký tự) ⇒ 1,351 ký tự
+  177.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  198.6s        ! model chính: treo hoặc mất kết nối sau 85 giây, lần thử 2
+  294.3s  model chính: vào 15,639 ra 344 token, suy luận 324 ký tự
+                → finish ⇒ 255 ký tự
+  295.4s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  318.8s        ! người soát: treo hoặc mất kết nối sau 4 giây, lần thử 2
+  377.2s  người soát: vào 5,666 ra 4,662 token, suy luận 15,441 ký tự

@@ -1,0 +1,24 @@
+d3.khoi-phuc-sao-luu.s0100
+kết thúc: finished | 294 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 10 | 429 2 | treo, lỗi 1 | token 169,469
+
+    1.7s        ! đọc ảnh: bị 429 sau 0 giây, lần thử 1
+   13.6s        ! đọc ảnh: treo hoặc mất kết nối sau 95 giây, lần thử 2
+   31.7s  đọc ảnh: vào 4,980 ra 1,865 token, suy luận 0 ký tự
+  119.2s  đọc ảnh: vào 4,980 ra 2,068 token, suy luận 0 ký tự
+  125.8s  đọc ảnh: vào 5,935 ra 3,000 token, suy luận 0 ký tự
+  157.9s  model chính: vào 10,851 ra 2,507 token, suy luận 7,590 ký tự
+                → bash(lệnh thường; 184 ký tự) ⇒ 6,703 ký tự
+                → bash(python; 380 ký tự) ⇒ 1,355 ký tự
+  195.6s  model chính: vào 18,434 ra 4,442 token, suy luận 7,898 ký tự
+                → bash(python; 4586 ký tự) ⇒ 769 ký tự  [exit 1; lỗi Python IndexError]
+  198.8s  model chính: vào 23,206 ra 107 token, suy luận 57 ký tự
+                → edit(1 chỗ) ⇒ 56 ký tự
+  201.9s  model chính: vào 23,354 ra 45 token, suy luận 29 ký tự
+                → bash(python; 31 ký tự) ⇒ 2,050 ký tự
+  211.8s  model chính: vào 24,412 ra 1,128 token, suy luận 3,345 ký tự
+                → bash(lệnh thường; 341 ký tự) ⇒ 836 ký tự
+  221.7s  model chính: vào 20,055 ra 787 token, suy luận 765 ký tự
+                → finish ⇒ 29 ký tự
+  222.4s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  293.8s  người soát: vào 11,933 ra 5,380 token, suy luận 14,799 ký tự

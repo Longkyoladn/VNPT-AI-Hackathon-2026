@@ -1,0 +1,32 @@
+d3.ra-soat-du-lieu-ca-nhan.s0106
+kết thúc: finished | 337 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 14 | 429 3 | treo, lỗi 0 | token 370,612
+
+   11.2s  đọc ảnh: vào 11,492 ra 2,473 token, suy luận 0 ký tự
+   15.7s  đọc ảnh: vào 11,006 ra 2,371 token, suy luận 0 ký tự
+   18.6s  đọc ảnh: vào 4,857 ra 1,229 token, suy luận 0 ký tự
+   24.3s  model chính: vào 12,685 ra 477 token, suy luận 722 ký tự
+                → bash(lệnh thường; 133 ký tự) ⇒ 6,703 ký tự
+                → bash(python; 107 ký tự) ⇒ 3,067 ký tự
+   48.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   48.0s  model chính: vào 18,805 ra 5,000 token, suy luận 11,343 ký tự | BỊ CẮT
+  117.7s  model chính: vào 23,834 ra 9,998 token, suy luận 17,400 ký tự
+                → bash(python; 6544 ký tự) ⇒ 1,976 ký tự
+  156.6s  model chính: vào 32,434 ra 3,612 token, suy luận 6,149 ký tự
+                → bash(python; 1891 ký tự) ⇒ 1,677 ký tự
+  157.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  207.0s  model chính: vào 36,951 ra 3,556 token, suy luận 6,203 ký tự
+                → bash(lệnh thường; 184 ký tự) ⇒ 766 ký tự
+                → bash(python; 555 ký tự) ⇒ 538 ký tự
+  231.4s  model chính: vào 36,458 ra 3,148 token, suy luận 6,221 ký tự
+                → view(4 mục) ⇒ 202 ký tự
+  231.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  254.3s  model chính: vào 36,430 ra 1,146 token, suy luận 1,947 ký tự
+                → bash(python; 774 ký tự) ⇒ 2,098 ký tự
+  260.0s  model chính: vào 31,214 ra 450 token, suy luận 249 ký tự
+                → bash(python; 941 ký tự) ⇒ 693 ký tự
+  266.4s  model chính: vào 28,564 ra 537 token, suy luận 385 ký tự
+                → finish ⇒ 1,923 ký tự
+  328.8s  người soát: vào 15,077 ra 8,500 token, suy luận 16,729 ký tự | BỊ CẮT
+  335.7s  model chính: vào 27,237 ra 1,071 token, suy luận 1,554 ký tự
+                → finish ⇒ 29 ký tự

@@ -1,0 +1,31 @@
+d1.cap-nhat-gia-hang-loat.s0101
+kết thúc: finished | 379 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 12 | 429 1 | treo, lỗi 2 | token 167,524
+
+   14.1s  đọc ảnh: vào 1,338 ra 687 token, suy luận 0 ký tự
+   19.6s  model chính: vào 6,458 ra 242 token, suy luận 535 ký tự
+                → bash(lệnh thường; 90 ký tự) ⇒ 3,374 ký tự
+                → view(1 mục) ⇒ 83 ký tự
+   28.5s  model chính: vào 9,009 ra 377 token, suy luận 764 ký tự
+                → bash(lệnh thường; 141 ký tự) ⇒ 6,701 ký tự
+                → bash(web.get×1, python; 183 ký tự) ⇒ 2,022 ký tự
+   30.5s        ! model chính: treo hoặc mất kết nối sau 79 giây, lần thử 1
+  123.3s  model chính: vào 12,311 ra 1,037 token, suy luận 2,229 ký tự
+                → bash(web.get×4, python; 1355 ký tự) ⇒ 270 ký tự
+  131.8s  model chính: vào 13,475 ra 578 token, suy luận 472 ký tự
+                → bash(web.get×1, python; 1253 ký tự) ⇒ 1,804 ký tự
+  156.6s  model chính: vào 15,027 ra 1,704 token, suy luận 1,584 ký tự
+                → bash(web.get×1, python; 2584 ký tự) ⇒ 2,148 ký tự
+  172.9s  model chính: vào 16,826 ra 1,458 token, suy luận 2,770 ký tự
+                → bash(web.post_json×1, web.get×1, python; 239 ký tự) ⇒ 126 ký tự
+  181.0s  model chính: vào 15,993 ra 234 token, suy luận 102 ký tự
+                → bash(web.post_json×1, web.get×1, python; 495 ký tự) ⇒ 4,840 ký tự
+  191.3s  model chính: vào 17,856 ra 582 token, suy luận 686 ký tự
+                → bash(python; 455 ký tự) ⇒ 569 ký tự
+  192.2s        ! model chính: treo hoặc mất kết nối sau 77 giây, lần thử 1
+  269.4s        ! model chính: bị 429 sau 0 giây, lần thử 2
+  285.6s  model chính: vào 18,033 ra 306 token, suy luận 245 ký tự
+                → finish ⇒ 2,384 ký tự
+  361.0s  người soát: vào 6,758 ra 8,500 token, suy luận 17,544 ký tự | BỊ CẮT
+  378.3s  model chính: vào 17,689 ra 1,046 token, suy luận 1,562 ký tự
+                → finish ⇒ 29 ký tự

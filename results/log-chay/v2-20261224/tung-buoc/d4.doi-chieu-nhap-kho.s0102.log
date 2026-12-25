@@ -1,0 +1,21 @@
+d4.doi-chieu-nhap-kho.s0102
+kết thúc: finished | 77 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 0 | treo, lỗi 0 | token 71,181
+
+   10.5s  model chính: vào 4,276 ra 863 token, suy luận 1,047 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   18.7s  model chính: vào 6,193 ra 287 token, suy luận 637 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   25.7s  model chính: vào 7,534 ra 442 token, suy luận 1,008 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   30.2s  model chính: vào 8,032 ra 283 token, suy luận 579 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   37.7s  model chính: vào 8,350 ra 1,030 token, suy luận 1,821 ký tự
+                → bash(python; 281 ký tự) ⇒ 44 ký tự
+   40.5s  model chính: vào 9,433 ra 271 token, suy luận 272 ký tự
+                → gui(fill×3, shot) ⇒ 35 ký tự
+   46.9s  model chính: vào 9,739 ra 134 token, suy luận 177 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   54.0s  model chính: vào 9,908 ra 508 token, suy luận 471 ký tự
+                → finish ⇒ 28 ký tự
+   77.3s  người soát: vào 2,759 ra 1,139 token, suy luận 2,874 ký tự

@@ -1,0 +1,41 @@
+d3.ra-soat-du-lieu-ca-nhan.s0105
+kết thúc: finished | 310 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 17 | 429 2 | treo, lỗi 0 | token 346,849
+
+    2.9s  đọc ảnh: vào 1,718 ra 427 token, suy luận 0 ký tự
+    7.3s  model chính: vào 4,784 ra 576 token, suy luận 1,245 ký tự
+                → bash(lệnh thường; 135 ký tự) ⇒ 6,815 ký tự
+                → bash(lệnh thường; 105 ký tự) ⇒ 444 ký tự
+   18.6s  model chính: vào 10,178 ra 2,577 token, suy luận 4,944 ký tự
+                → view(3 mục) ⇒ 141 ký tự
+                → bash(python; 659 ký tự) ⇒ 1,461 ký tự
+   55.9s  model chính: vào 14,738 ra 5,000 token, suy luận 11,159 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 30 ký tự
+   93.4s  model chính: vào 19,285 ra 5,000 token, suy luận 11,038 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 30 ký tự
+  125.5s  model chính: vào 23,921 ra 5,000 token, suy luận 9,474 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 117 ký tự
+  136.0s  model chính: vào 23,872 ra 2,038 token, suy luận 71 ký tự
+                → bash(python; 6018 ký tự) ⇒ 1,619 ký tự
+  136.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  163.2s  model chính: vào 24,372 ra 2,184 token, suy luận 5,472 ký tự
+                → bash(python; 99 ký tự) ⇒ 170 ký tự
+  181.0s  model chính: vào 22,620 ra 5,000 token, suy luận 7,744 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 117 ký tự
+  205.7s  model chính: vào 21,658 ra 3,964 token, suy luận 4,567 ký tự
+                → bash(python; 6192 ký tự) ⇒ 1,111 ký tự  [exit 1; lỗi Python AttributeError]
+  208.5s  model chính: vào 22,427 ra 117 token, suy luận 91 ký tự
+                → bash(python; 152 ký tự) ⇒ 2,432 ký tự
+  228.5s  model chính: vào 21,653 ra 1,661 token, suy luận 3,744 ký tự
+                → bash(lệnh thường; 0 ký tự) ⇒ 31 ký tự
+  241.9s  model chính: vào 21,673 ra 1,792 token, suy luận 3,916 ký tự
+                → bash(python; 256 ký tự) ⇒ 860 ký tự
+                → view(1 mục) ⇒ 61 ký tự
+  243.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  278.7s  model chính: vào 21,594 ra 1,684 token, suy luận 3,034 ký tự
+                → bash(python; 803 ký tự) ⇒ 2,198 ký tự
+  287.1s  model chính: vào 21,167 ra 913 token, suy luận 1,631 ký tự
+                → bash(python; 469 ký tự) ⇒ 426 ký tự
+  292.9s  model chính: vào 21,348 ra 942 token, suy luận 356 ký tự
+                → finish ⇒ 29 ký tự
+  309.8s  người soát: vào 7,470 ra 3,496 token, suy luận 7,667 ký tự

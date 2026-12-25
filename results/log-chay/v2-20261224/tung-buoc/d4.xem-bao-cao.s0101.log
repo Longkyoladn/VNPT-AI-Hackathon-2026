@@ -1,0 +1,70 @@
+d4.xem-bao-cao.s0101
+kết thúc: finished | 318 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 32 | 429 2 | treo, lỗi 1 | token 376,675
+
+    7.5s  model chính: vào 4,214 ra 321 token, suy luận 807 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   13.1s  model chính: vào 5,589 ra 238 token, suy luận 415 ký tự
+                → gui(click, wait, shot) ⇒ 195 ký tự
+   24.3s  model chính: vào 7,103 ra 243 token, suy luận 640 ký tự
+                → bash(xdotool; 122 ký tự) ⇒ 64 ký tự
+   28.8s  model chính: vào 7,388 ra 190 token, suy luận 276 ký tự
+                → bash(xdotool; 197 ký tự) ⇒ 257 ký tự
+   36.3s  model chính: vào 7,674 ra 172 token, suy luận 380 ký tự
+                → bash(xdotool; 214 ký tự) ⇒ 31 ký tự
+   39.2s  model chính: vào 7,877 ra 151 token, suy luận 206 ký tự
+                → bash(xdotool; 206 ký tự) ⇒ 260 ký tự
+   44.9s  model chính: vào 8,127 ra 121 token, suy luận 228 ký tự
+                → bash(xdotool; 112 ký tự) ⇒ 31 ký tự
+   49.0s  model chính: vào 8,287 ra 248 token, suy luận 536 ký tự
+                → bash(xdotool; 264 ký tự) ⇒ 107 ký tự
+   65.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  100.2s  model chính: vào 8,609 ra 262 token, suy luận 506 ký tự
+                → bash(xdotool; 196 ký tự) ⇒ 190 ký tự
+  104.9s  model chính: vào 8,942 ra 66 token, suy luận 112 ký tự
+                → view(1 mục) ⇒ 42 ký tự
+  111.2s  model chính: vào 9,068 ra 462 token, suy luận 1,204 ký tự
+                → bash(xdotool; 255 ký tự) ⇒ 89 ký tự  [exit 127]
+  120.9s  model chính: vào 9,587 ra 44 token, suy luận 48 ký tự
+                → view(1 mục) ⇒ 42 ký tự
+  133.8s  model chính: vào 9,670 ra 303 token, suy luận 813 ký tự
+                → bash(python; 181 ký tự) ⇒ 710 ký tự  [QUÁ GIỜ]
+  140.0s  model chính: vào 10,400 ra 563 token, suy luận 1,724 ký tự
+                → bash(xdotool; 158 ký tự) ⇒ 22 ký tự
+  146.4s  model chính: vào 10,993 ra 72 token, suy luận 158 ký tự
+                → gui(shot) ⇒ 36 ký tự
+  154.0s  model chính: vào 10,900 ra 674 token, suy luận 2,032 ký tự
+                → bash(xdotool; 232 ký tự) ⇒ 95 ký tự
+  161.7s  model chính: vào 11,650 ra 201 token, suy luận 295 ký tự
+                → bash(xdotool; 169 ký tự) ⇒ 86 ký tự
+  166.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  174.3s  model chính: vào 11,918 ra 65 token, suy luận 104 ký tự
+                → view(1 mục) ⇒ 42 ký tự
+  180.5s  model chính: vào 11,871 ra 578 token, suy luận 1,613 ký tự
+                → bash(xdotool; 262 ký tự) ⇒ 22 ký tự
+  186.1s  model chính: vào 12,479 ra 85 token, suy luận 190 ký tự
+                → view(2 mục) ⇒ 64 ký tự
+  201.6s  model chính: vào 13,360 ra 457 token, suy luận 1,212 ký tự
+                → bash(xdotool; 275 ký tự) ⇒ 149 ký tự
+  207.8s  model chính: vào 13,935 ra 104 token, suy luận 192 ký tự
+                → bash(xdotool; 79 ký tự) ⇒ 93 ký tự
+  213.8s  model chính: vào 14,099 ra 235 token, suy luận 165 ký tự
+                → bash(python; 485 ký tự) ⇒ 941 ký tự  [exit 1; lỗi Python AttributeError]
+  221.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  238.2s  model chính: vào 14,479 ra 281 token, suy luận 360 ký tự
+                → bash(python; 553 ký tự) ⇒ 1,126 ký tự
+  253.1s  model chính: vào 15,443 ra 1,380 token, suy luận 2,390 ký tự
+                → bash(xdotool; 126 ký tự) ⇒ 44 ký tự
+  260.9s  model chính: vào 16,840 ra 436 token, suy luận 911 ký tự
+                → bash(xdotool; 152 ký tự) ⇒ 44 ký tự
+  268.0s  model chính: vào 17,315 ra 85 token, suy luận 147 ký tự
+                → view(2 mục) ⇒ 64 ký tự
+  279.1s  model chính: vào 17,450 ra 2,087 token, suy luận 4,767 ký tự
+                → bash(python, xdotool; 428 ký tự) ⇒ 159 ký tự
+  287.3s  model chính: vào 19,427 ra 414 token, suy luận 559 ký tự
+                → gui(click×3, type×3, shot) ⇒ 36 ký tự
+  297.6s  model chính: vào 19,177 ra 119 token, suy luận 120 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  305.6s  model chính: vào 18,334 ra 466 token, suy luận 365 ký tự
+                → finish ⇒ 29 ký tự
+  317.6s  người soát: vào 2,334 ra 1,013 token, suy luận 2,445 ký tự

@@ -1,0 +1,19 @@
+d3.sua-cau-hinh.s0101
+kết thúc: finished | 223 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 10 | 429 0 | treo, lỗi 1 | token 138,268
+
+    3.4s        ! đọc ảnh: treo hoặc mất kết nối sau 95 giây, lần thử 1
+    7.5s  đọc ảnh: vào 1,305 ra 517 token, suy luận 0 ký tự
+   19.9s  đọc ảnh: vào 11,477 ra 3,187 token, suy luận 0 ký tự
+   30.3s  đọc ảnh: vào 11,637 ra 4,098 token, suy luận 0 ký tự
+  105.0s  đọc ảnh: vào 5,750 ra 1,541 token, suy luận 0 ký tự
+  121.5s  đọc ảnh: vào 5,999 ra 1,616 token, suy luận 0 ký tự
+  137.0s  model chính: vào 12,014 ra 1,468 token, suy luận 4,110 ký tự
+                → bash(python; 473 ký tự) ⇒ 6,724 ký tự
+  141.2s  model chính: vào 16,043 ra 375 token, suy luận 197 ký tự
+                → bash(python; 765 ký tự) ⇒ 2,537 ký tự
+  158.5s  model chính: vào 17,601 ra 2,329 token, suy luận 4,398 ký tự
+                → bash(python; 1982 ký tự) ⇒ 2,223 ký tự
+  163.8s  model chính: vào 20,807 ra 592 token, suy luận 750 ký tự
+                → finish ⇒ 29 ký tự
+  223.3s  người soát: vào 11,819 ra 8,093 token, suy luận 21,563 ký tự

@@ -1,0 +1,22 @@
+d4.hoa-don-viet-tay.s0102
+kết thúc: finished | 114 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 0 | treo, lỗi 1 | token 67,642
+
+    6.8s  đọc ảnh: vào 2,247 ra 589 token, suy luận 0 ký tự
+   13.4s  model chính: vào 2,851 ra 220 token, suy luận 267 ký tự
+                → view(3 mục) ⇒ 158 ký tự
+                → bash(lệnh thường; 69 ký tự) ⇒ 2,132 ký tự
+   15.4s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+   70.9s  model chính: vào 6,077 ra 1,224 token, suy luận 3,080 ký tự
+                → bash(lệnh thường; 162 ký tự) ⇒ 249 ký tự
+   73.9s  model chính: vào 7,513 ra 267 token, suy luận 520 ký tự
+                → view(3 mục) ⇒ 109 ký tự
+   78.5s  model chính: vào 9,547 ra 306 token, suy luận 549 ký tự
+                → bash(lệnh thường; 141 ký tự) ⇒ 30 ký tự
+   81.5s  model chính: vào 9,884 ra 86 token, suy luận 88 ký tự
+                → view(3 mục) ⇒ 112 ký tự
+   94.4s  model chính: vào 11,645 ra 660 token, suy luận 763 ký tự
+                → bash(python; 635 ký tự) ⇒ 411 ký tự
+  100.5s  model chính: vào 11,847 ra 181 token, suy luận 159 ký tự
+                → finish ⇒ 29 ký tự
+  114.2s  người soát: vào 1,769 ra 729 token, suy luận 1,816 ký tự

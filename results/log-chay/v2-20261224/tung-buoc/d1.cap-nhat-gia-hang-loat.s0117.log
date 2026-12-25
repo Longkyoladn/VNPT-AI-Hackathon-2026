@@ -1,0 +1,30 @@
+d1.cap-nhat-gia-hang-loat.s0117
+kết thúc: finished | 306 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 11 | 429 4 | treo, lỗi 0 | token 168,110
+
+   10.9s  model chính: vào 8,438 ra 723 token, suy luận 1,547 ký tự
+                → bash(lệnh thường; 255 ký tự) ⇒ 4,139 ký tự
+                → bash(web.get×1, web.submit×1, python; 307 ký tự) ⇒ 189 ký tự
+   13.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   33.3s  model chính: vào 10,403 ra 190 token, suy luận 278 ký tự
+                → bash(web.get×1, python; 192 ký tự) ⇒ 3,872 ký tự
+   71.5s  model chính: vào 12,476 ra 1,961 token, suy luận 3,478 ký tự
+                → bash(web.get×1, python; 153 ký tự) ⇒ 739 ký tự
+   72.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  109.1s  model chính: vào 14,793 ra 957 token, suy luận 252 ký tự
+                → bash(web.get×1, python; 1871 ký tự) ⇒ 348 ký tự  [exit 1]
+  128.9s  model chính: vào 15,880 ra 859 token, suy luận 354 ký tự
+                → bash(web.get×1, python; 1494 ký tự) ⇒ 1,172 ký tự
+  130.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  166.8s  model chính: vào 16,404 ra 324 token, suy luận 391 ký tự
+                → bash(web.get×2, web.submit×1, python; 356 ký tự) ⇒ 1,231 ký tự
+  173.4s  model chính: vào 15,749 ra 278 token, suy luận 172 ký tự
+                → bash(web.get×1, web.submit×1, python; 391 ký tự) ⇒ 3,574 ký tự
+  179.3s  model chính: vào 16,198 ra 341 token, suy luận 108 ký tự
+                → bash(web.get×1, python; 790 ký tự) ⇒ 618 ký tự
+  186.9s  model chính: vào 16,398 ra 232 token, suy luận 123 ký tự
+                → finish ⇒ 1,994 ký tự
+  187.9s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  287.1s  người soát: vào 9,107 ra 8,500 token, suy luận 18,084 ký tự | BỊ CẮT
+  304.5s  model chính: vào 17,033 ra 866 token, suy luận 1,026 ký tự
+                → finish ⇒ 29 ký tự

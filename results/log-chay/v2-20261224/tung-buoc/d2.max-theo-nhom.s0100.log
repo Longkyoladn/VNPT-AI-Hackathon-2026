@@ -1,0 +1,17 @@
+d2.max-theo-nhom.s0100
+kết thúc: finished | 147 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 7 | 429 0 | treo, lỗi 0 | token 101,895
+
+    6.5s  model chính: vào 3,170 ra 110 token, suy luận 40 ký tự
+                → bash(python; 198 ký tự) ⇒ 5,059 ký tự
+   52.5s  model chính: vào 6,501 ra 4,719 token, suy luận 11,109 ký tự
+                → bash(python; 179 ký tự) ⇒ 248 ký tự
+   62.1s  model chính: vào 11,445 ra 1,249 token, suy luận 38 ký tự
+                → bash(python; 3431 ký tự) ⇒ 5,835 ký tự
+   79.8s  model chính: vào 16,877 ra 2,172 token, suy luận 3,477 ký tự
+                → bash(python; 683 ký tự) ⇒ 572 ký tự
+   87.4s  model chính: vào 19,436 ra 417 token, suy luận 292 ký tự
+                → finish ⇒ 2,816 ký tự
+  136.0s  người soát: vào 7,128 ra 8,500 token, suy luận 14,553 ký tự | BỊ CẮT
+  146.6s  model chính: vào 18,854 ra 1,317 token, suy luận 1,468 ký tự
+                → finish ⇒ 29 ký tự

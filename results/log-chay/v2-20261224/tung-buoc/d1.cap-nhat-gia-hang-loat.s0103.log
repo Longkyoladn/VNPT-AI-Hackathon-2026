@@ -1,0 +1,28 @@
+d1.cap-nhat-gia-hang-loat.s0103
+kết thúc: finished | 142 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 11 | 429 1 | treo, lỗi 0 | token 135,015
+
+   14.0s  model chính: vào 5,714 ra 435 token, suy luận 615 ký tự
+                → bash(lệnh thường; 285 ký tự) ⇒ 2,206 ký tự
+                → bash(python; 311 ký tự) ⇒ 2,739 ký tự
+   28.3s  model chính: vào 8,245 ra 774 token, suy luận 1,698 ký tự
+                → bash(python; 670 ký tự) ⇒ 6,207 ký tự
+   41.7s  model chính: vào 12,206 ra 549 token, suy luận 1,451 ký tự
+                → bash(web.get×1, web.submit×1, python; 293 ký tự) ⇒ 354 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   53.7s  model chính: vào 14,558 ra 256 token, suy luận 207 ký tự
+                → bash(web.get×2, web.submit×1, python; 296 ký tự) ⇒ 1,216 ký tự
+   62.4s  model chính: vào 15,317 ra 200 token, suy luận 124 ký tự
+                → bash(web.get×1, web.submit×1, python; 284 ký tự) ⇒ 951 ký tự  [lỗi Python RuntimeError]
+   73.0s  model chính: vào 14,460 ra 329 token, suy luận 889 ký tự
+                → bash(web.get×1, web.submit×1, python; 229 ký tự) ⇒ 618 ký tự
+   79.6s  model chính: vào 12,098 ra 223 token, suy luận 87 ký tự
+                → bash(web.get×2, web.submit×2, python; 420 ký tự) ⇒ 1,836 ký tự
+   80.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  104.9s  model chính: vào 13,002 ra 496 token, suy luận 123 ký tự
+                → bash(web.get×2, web.submit×2, python; 914 ký tự) ⇒ 365 ký tự
+  114.3s  model chính: vào 13,528 ra 465 token, suy luận 257 ký tự
+                → bash(web.get×1, python; 920 ký tự) ⇒ 445 ký tự
+  123.9s  model chính: vào 14,292 ra 525 token, suy luận 387 ký tự
+                → finish ⇒ 29 ký tự
+  141.5s  người soát: vào 5,431 ra 1,912 token, suy luận 6,158 ký tự

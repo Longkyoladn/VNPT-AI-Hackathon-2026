@@ -1,0 +1,37 @@
+d5.doi-chieu-ba-ben.s0100
+kết thúc: finished | 403 giây | người soát: ok | trạng thái: checked
+lời gọi được 14 | 429 5 | treo, lỗi 1 | token 259,485
+
+   11.6s  chọn link: vào 1,085 ra 272 token, suy luận 949 ký tự
+   20.4s  chọn link: vào 1,453 ra 507 token, suy luận 1,665 ký tự
+   26.5s  đọc ảnh: vào 1,835 ra 1,004 token, suy luận 0 ký tự
+   34.3s  model chính: vào 12,096 ra 1,063 token, suy luận 3,186 ký tự
+                → view(4 mục) ⇒ 171 ký tự
+                → bash(python; 295 ký tự) ⇒ 4,358 ký tự
+   35.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   85.3s  model chính: vào 17,047 ra 2,420 token, suy luận 1,501 ký tự
+                → bash(python; 4945 ký tự) ⇒ 1,496 ký tự
+   88.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  157.6s  model chính: vào 20,370 ra 5,000 token, suy luận 12,360 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 184 ký tự  [KHÔNG CHẠY]
+  160.6s  model chính: vào 25,077 ra 122 token, suy luận 78 ký tự
+                → bash(lệnh thường; 186 ký tự) ⇒ 1,964 ký tự
+  161.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  213.9s  model chính: vào 26,710 ra 3,086 token, suy luận 7,433 ký tự
+                → bash(web.get×2, web.submit×1, python; 379 ký tự) ⇒ 973 ký tự  [exit 1; lỗi Python AttributeError]
+  214.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  255.1s  model chính: vào 27,784 ra 306 token, suy luận 317 ký tự
+                → bash(web.get×2, web.submit×2, python; 448 ký tự) ⇒ 974 ký tự  [exit 1; lỗi Python RuntimeError]
+  264.5s  model chính: vào 26,035 ra 299 token, suy luận 559 ký tự
+                → bash(web.get×2, python; 341 ký tự) ⇒ 334 ký tự
+  265.1s        ! model chính: treo hoặc mất kết nối sau 54 giây, lần thử 1
+  324.0s  model chính: vào 22,240 ra 511 token, suy luận 1,402 ký tự
+                → bash(web.get×2, web.submit×2, python; 468 ký tự) ⇒ 1,341 ký tự
+  332.2s  model chính: vào 22,362 ra 428 token, suy luận 402 ký tự
+                → bash(web.get×4, web.submit×2, python; 658 ký tự) ⇒ 3,804 ký tự
+  339.6s  model chính: vào 21,951 ra 370 token, suy luận 356 ký tự
+                → finish ⇒ 29 ký tự
+  340.5s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  340.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+  403.3s  người soát: vào 14,760 ra 3,292 token, suy luận 5,846 ký tự
+  403.3s        = chấp nhận bài: checked

@@ -1,0 +1,40 @@
+d1.nhap-kho-theo-giao-hang.s0111
+kết thúc: finished | 311 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 14 | 429 5 | treo, lỗi 0 | token 218,967
+
+    9.4s  model chính: vào 7,989 ra 213 token, suy luận 188 ký tự
+                → bash(python; 227 ký tự) ⇒ 509 ký tự
+                → bash(lệnh thường; 57 ký tự) ⇒ 79 ký tự
+   15.7s  model chính: vào 8,530 ra 223 token, suy luận 220 ký tự
+                → bash(python; 212 ký tự) ⇒ 1,621 ký tự
+                → bash(lệnh thường; 84 ký tự) ⇒ 1,555 ký tự
+   29.7s  model chính: vào 10,078 ra 1,198 token, suy luận 3,484 ký tự
+                → bash(lệnh thường; 116 ký tự) ⇒ 3,571 ký tự
+                → bash(lệnh thường; 35 ký tự) ⇒ 4,802 ký tự
+   31.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   79.2s  model chính: vào 13,898 ra 1,667 token, suy luận 4,575 ký tự
+                → bash(web.get×1, python; 245 ký tự) ⇒ 1,472 ký tự
+                → bash(web.get×1, python; 227 ký tự) ⇒ 641 ký tự
+   81.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  129.7s  model chính: vào 16,446 ra 1,156 token, suy luận 3,304 ký tự
+                → bash(lệnh thường; 161 ký tự) ⇒ 123 ký tự
+  136.2s  model chính: vào 17,694 ra 165 token, suy luận 531 ký tự
+                → view(2 mục) ⇒ 74 ký tự
+  137.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  183.2s  model chính: vào 19,857 ra 269 token, suy luận 810 ký tự
+                → bash(python; 127 ký tự) ⇒ 373 ký tự
+  197.3s  model chính: vào 17,382 ra 1,006 token, suy luận 488 ký tự
+                → bash(web.get×1, python; 2166 ký tự) ⇒ 1,035 ký tự
+  200.8s  model chính: vào 17,573 ra 205 token, suy luận 147 ký tự
+                → bash(web.post_json×1, python; 423 ký tự) ⇒ 110 ký tự
+  209.1s  model chính: vào 17,103 ra 246 token, suy luận 89 ký tự
+                → bash(web.get×2, web.post_json×1, python; 583 ký tự) ⇒ 594 ký tự
+  210.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  244.0s  model chính: vào 17,654 ra 374 token, suy luận 352 ký tự
+                → bash(web.get×2, python; 674 ký tự) ⇒ 673 ký tự
+  251.3s  model chính: vào 18,370 ra 366 token, suy luận 750 ký tự
+                → bash(web.crawl×1, python; 420 ký tự) ⇒ 1,037 ký tự
+  271.8s  model chính: vào 18,742 ra 519 token, suy luận 320 ký tự
+                → finish ⇒ 29 ký tự
+  273.0s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  311.2s  người soát: vào 8,086 ra 1,958 token, suy luận 6,356 ký tự

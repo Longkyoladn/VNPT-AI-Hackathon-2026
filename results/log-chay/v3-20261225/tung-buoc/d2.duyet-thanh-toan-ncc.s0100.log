@@ -1,0 +1,17 @@
+d2.duyet-thanh-toan-ncc.s0100
+kết thúc: finished | 94 giây | người soát: ok | trạng thái: checked
+lời gọi được 6 | 429 0 | treo, lỗi 0 | token 66,139
+
+    4.7s  model chính: vào 5,389 ra 137 token, suy luận 209 ký tự
+                → bash(python; 193 ký tự) ⇒ 2,726 ký tự
+   37.4s  model chính: vào 7,345 ra 3,859 token, suy luận 5,999 ký tự
+                → bash(python; 4241 ký tự) ⇒ 607 ký tự  [exit 1; lỗi Python ValueError]
+   39.5s  model chính: vào 11,514 ra 147 token, suy luận 147 ký tự
+                → edit(2 chỗ) ⇒ 53 ký tự
+   49.9s  model chính: vào 11,701 ra 97 token, suy luận 198 ký tự
+                → bash(python; 23 ký tự) ⇒ 1,240 ký tự
+   60.0s  model chính: vào 12,525 ra 1,018 token, suy luận 1,869 ký tự
+                → finish ⇒ 28 ký tự
+   60.7s        = báo xong lần 1; kết quả soát tới lúc này: none
+   94.3s  người soát: vào 8,468 ra 3,939 token, suy luận 8,609 ký tự
+   94.3s        = chấp nhận bài: checked

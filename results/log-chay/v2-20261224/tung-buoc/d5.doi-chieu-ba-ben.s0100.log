@@ -1,0 +1,35 @@
+d5.doi-chieu-ba-ben.s0100
+kết thúc: finished | 432 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 14 | 429 2 | treo, lỗi 3 | token 335,585
+
+    5.4s  đọc ảnh: vào 1,835 ra 1,004 token, suy luận 0 ký tự
+   36.7s  model chính: vào 11,746 ra 4,699 token, suy luận 9,929 ký tự
+                → view(4 mục) ⇒ 171 ký tự
+                → bash(web.crawl×2, web.details×1, python; 417 ký tự) ⇒ 3,653 ký tự
+   37.9s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+  109.7s  model chính: vào 19,725 ra 5,000 token, suy luận 11,537 ký tự | BỊ CẮT
+  163.4s  model chính: vào 24,753 ra 8,088 token, suy luận 15,764 ký tự
+                → bash(web.crawl×2, web.details×1, python; 3887 ký tự) ⇒ 896 ký tự
+  191.7s  model chính: vào 32,228 ra 3,188 token, suy luận 8,358 ký tự
+                → bash(web.get×2, web.submit×1, python; 374 ký tự) ⇒ 160 ký tự  [exit 1; lỗi Python AttributeError]
+  192.0s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+  237.0s        ! model chính: treo hoặc mất kết nối sau 61 giây, lần thử 2
+  304.5s  model chính: vào 35,488 ra 206 token, suy luận 122 ký tự
+                → bash(web.get×2, web.submit×1, python; 341 ký tự) ⇒ 1,098 ký tự
+  310.5s  model chính: vào 30,873 ra 408 token, suy luận 609 ký tự
+                → bash(web.get×2, web.submit×2, python; 576 ký tự) ⇒ 932 ký tự  [exit 1; lỗi Python RuntimeError]
+  318.0s  model chính: vào 27,063 ra 433 token, suy luận 1,118 ký tự
+                → bash(web.get×1, python; 292 ký tự) ⇒ 458 ký tự
+  318.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  352.8s  model chính: vào 21,673 ra 601 token, suy luận 1,286 ký tự
+                → bash(web.get×2, web.submit×2, python; 654 ký tự) ⇒ 1,050 ký tự
+  359.9s  model chính: vào 20,165 ra 439 token, suy luận 166 ký tự
+                → bash(web.get×2, web.submit×2, web.crawl×1, python; 982 ký tự) ⇒ 1,981 ký tự  [exit 1; lỗi Python TypeError]
+  362.8s  model chính: vào 21,363 ra 273 token, suy luận 276 ký tự
+                → bash(python; 523 ký tự) ⇒ 828 ký tự  [exit 1; lỗi Python KeyError]
+  365.6s  model chính: vào 22,087 ra 385 token, suy luận 660 ký tự
+                → bash(python; 508 ký tự) ⇒ 748 ký tự
+  376.4s  model chính: vào 22,826 ra 722 token, suy luận 1,144 ký tự
+                → finish ⇒ 29 ký tự
+  377.0s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  431.9s  người soát: vào 14,425 ra 3,889 token, suy luận 6,747 ký tự

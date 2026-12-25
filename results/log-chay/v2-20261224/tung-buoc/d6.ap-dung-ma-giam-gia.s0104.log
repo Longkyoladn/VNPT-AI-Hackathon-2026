@@ -1,0 +1,19 @@
+d6.ap-dung-ma-giam-gia.s0104
+kết thúc: finished | 52 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 7 | 429 0 | treo, lỗi 0 | token 106,673
+
+    2.4s  model chính: vào 6,276 ra 194 token, suy luận 89 ký tự
+                → bash(web.get×1, python; 86 ký tự) ⇒ 6,703 ký tự
+                → bash(web.get×1, python; 182 ký tự) ⇒ 2,565 ký tự
+    6.3s  model chính: vào 11,648 ra 395 token, suy luận 459 ký tự
+                → bash(web.get×1, python; 207 ký tự) ⇒ 2,615 ký tự
+                → bash(web.get×1, python; 206 ký tự) ⇒ 5,808 ký tự
+   19.8s  model chính: vào 16,037 ra 2,902 token, suy luận 6,008 ký tự
+                → bash(web.get×1, web.submit×1, python; 347 ký tự) ⇒ 1,414 ký tự
+   22.9s  model chính: vào 19,628 ra 328 token, suy luận 114 ký tự
+                → bash(web.get×3, web.submit×1, python; 556 ký tự) ⇒ 1,710 ký tự
+   26.7s  model chính: vào 20,871 ra 498 token, suy luận 116 ký tự
+                → bash(web.get×2, web.submit×1, python; 1061 ký tự) ⇒ 2,318 ký tự
+   29.8s  model chính: vào 17,996 ra 469 token, suy luận 387 ký tự
+                → finish ⇒ 28 ký tự
+   52.4s  người soát: vào 6,906 ra 2,525 token, suy luận 7,562 ký tự

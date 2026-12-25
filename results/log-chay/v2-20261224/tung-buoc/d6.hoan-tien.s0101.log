@@ -1,0 +1,29 @@
+d6.hoan-tien.s0101
+kết thúc: finished | 104 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 13 | 429 0 | treo, lỗi 0 | token 115,197
+
+    2.0s  model chính: vào 4,865 ra 133 token, suy luận 52 ký tự
+                → bash(web.get×1, python; 215 ký tự) ⇒ 686 ký tự
+    4.9s  model chính: vào 5,299 ra 127 token, suy luận 48 ký tự
+                → bash(web.get×1, python; 214 ký tự) ⇒ 1,056 ký tự
+   18.5s  model chính: vào 5,957 ra 1,351 token, suy luận 3,407 ký tự
+                → bash(web.get×1, python; 545 ký tự) ⇒ 527 ký tự
+   23.9s  model chính: vào 7,571 ra 363 token, suy luận 625 ký tự
+                → bash(web.get×1, web.submit×1, python; 342 ký tự) ⇒ 903 ký tự
+   28.0s  model chính: vào 8,307 ra 272 token, suy luận 122 ký tự
+                → bash(web.get×1, web.submit×2, python; 538 ký tự) ⇒ 966 ký tự  [exit 1; lỗi Python RuntimeError]
+   31.6s  model chính: vào 8,865 ra 165 token, suy luận 277 ký tự
+                → bash(web.get×1, python; 204 ký tự) ⇒ 458 ký tự
+   36.7s  model chính: vào 9,246 ra 444 token, suy luận 1,004 ký tự
+                → bash(web.get×1, web.submit×2, python; 502 ký tự) ⇒ 418 ký tự  [lỗi Python IndexError]
+   40.2s  model chính: vào 9,154 ra 226 token, suy luận 195 ký tự
+                → bash(web.get×1, web.submit×1, python; 374 ký tự) ⇒ 722 ký tự
+   64.4s  model chính: vào 9,687 ra 289 token, suy luận 304 ký tự
+                → bash(web.get×1, web.submit×2, python; 428 ký tự) ⇒ 1,292 ký tự
+   68.2s  model chính: vào 10,574 ra 315 token, suy luận 200 ký tự
+                → bash(web.get×1, web.submit×2, python; 439 ký tự) ⇒ 1,308 ký tự
+   72.4s  model chính: vào 11,540 ra 172 token, suy luận 169 ký tự
+                → bash(python; 252 ký tự) ⇒ 93 ký tự
+   85.2s  model chính: vào 11,769 ra 412 token, suy luận 729 ký tự
+                → finish ⇒ 29 ký tự
+  104.2s  người soát: vào 4,542 ra 3,552 token, suy luận 12,056 ký tự

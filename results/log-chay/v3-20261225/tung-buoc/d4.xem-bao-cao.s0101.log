@@ -1,0 +1,30 @@
+d4.xem-bao-cao.s0101
+kết thúc: finished | 154 giây | người soát: ok | trạng thái: checked
+lời gọi được 11 | 429 0 | treo, lỗi 2 | token 84,391
+
+    6.5s  model chính: vào 4,221 ra 275 token, suy luận 688 ký tự
+                → bash(python; 108 ký tự) ⇒ 23 ký tự
+                → gui(click, shot) ⇒ 195 ký tự
+    9.6s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+   43.5s  model chính: vào 5,800 ra 269 token, suy luận 447 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   61.8s  model chính: vào 7,123 ra 208 token, suy luận 469 ký tự
+                → gui(click, wait, shot) ⇒ 251 ký tự
+   79.1s  model chính: vào 7,623 ra 691 token, suy luận 1,954 ký tự
+                → gui(click, wait, shot) ⇒ 35 ký tự
+   85.6s  model chính: vào 8,171 ra 278 token, suy luận 474 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   88.9s  model chính: vào 8,484 ra 77 token, suy luận 53 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   92.6s  model chính: vào 8,418 ra 76 token, suy luận 47 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   95.2s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  134.5s  model chính: vào 8,529 ra 1,267 token, suy luận 2,401 ký tự
+                → gui(fill×3, shot) ⇒ 36 ký tự
+  140.7s  model chính: vào 9,561 ra 145 token, suy luận 163 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  146.8s  model chính: vào 9,742 ra 377 token, suy luận 439 ký tự
+                → finish ⇒ 29 ký tự
+  147.2s        = báo xong lần 1; kết quả soát tới lúc này: none
+  153.5s  người soát: vào 2,339 ra 717 token, suy luận 2,226 ký tự
+  153.5s        = chấp nhận bài: checked

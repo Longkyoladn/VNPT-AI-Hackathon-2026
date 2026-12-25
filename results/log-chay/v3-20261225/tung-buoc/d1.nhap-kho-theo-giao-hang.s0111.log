@@ -1,0 +1,29 @@
+d1.nhap-kho-theo-giao-hang.s0111
+kết thúc: finished | 157 giây | người soát: ok | trạng thái: checked
+lời gọi được 12 | 429 0 | treo, lỗi 0 | token 167,855
+
+   29.4s  chọn link: vào 2,026 ra 3,844 token, suy luận 13,343 ký tự
+   33.9s  chọn link: vào 1,083 ra 358 token, suy luận 1,461 ký tự
+   45.1s  model chính: vào 8,460 ra 630 token, suy luận 1,278 ký tự
+                → bash(lệnh thường; 293 ký tự) ⇒ 4,020 ký tự
+                → bash(python; 249 ký tự) ⇒ 4,147 ký tự
+   56.4s  model chính: vào 12,316 ra 971 token, suy luận 2,517 ký tự
+                → bash(lệnh thường; 118 ký tự) ⇒ 1,458 ký tự
+                → bash(web.get×1, python; 218 ký tự) ⇒ 1,666 ký tự
+   59.1s  model chính: vào 14,577 ra 85 token, suy luận 132 ký tự
+                → bash(lệnh thường; 37 ký tự) ⇒ 6,839 ký tự
+   67.4s  model chính: vào 16,833 ra 936 token, suy luận 2,646 ký tự
+                → bash(lệnh thường; 415 ký tự) ⇒ 1,544 ký tự
+   93.9s  model chính: vào 18,320 ra 1,855 token, suy luận 2,917 ký tự
+                → bash(web.crawl×1, web.get×1, python; 3138 ký tự) ⇒ 146 ký tự  [exit 1; lỗi Python NameError]
+  103.9s  model chính: vào 17,704 ra 925 token, suy luận 86 ký tự
+                → bash(web.crawl×1, web.get×1, python; 2431 ký tự) ⇒ 1,351 ký tự
+  107.3s  model chính: vào 18,178 ra 455 token, suy luận 929 ký tự
+                → bash(web.post_json×1, python; 612 ký tự) ⇒ 186 ký tự
+  110.9s  model chính: vào 16,842 ra 383 token, suy luận 202 ký tự
+                → bash(web.get×2, python; 870 ký tự) ⇒ 1,614 ký tự
+  116.8s  model chính: vào 17,279 ra 725 token, suy luận 461 ký tự
+                → finish ⇒ 29 ký tự
+  117.4s        = báo xong lần 1; kết quả soát tới lúc này: none
+  157.3s  người soát: vào 8,547 ra 4,523 token, suy luận 14,793 ký tự
+  157.3s        = chấp nhận bài: checked

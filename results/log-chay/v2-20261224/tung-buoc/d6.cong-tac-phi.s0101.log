@@ -1,0 +1,46 @@
+d6.cong-tac-phi.s0101
+kết thúc: finished | 212 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 18 | 429 2 | treo, lỗi 0 | token 229,282
+
+    3.9s  model chính: vào 3,890 ra 254 token, suy luận 211 ký tự
+                → bash(python; 144 ký tự) ⇒ 1,939 ký tự
+                → bash(python; 293 ký tự) ⇒ 20 ký tự
+    8.1s  model chính: vào 5,092 ra 225 token, suy luận 219 ký tự
+                → bash(python; 421 ký tự) ⇒ 499 ký tự
+   14.0s  model chính: vào 5,559 ra 438 token, suy luận 1,118 ký tự
+                → bash(python; 226 ký tự) ⇒ 4,346 ký tự
+                → bash(web.get×2, python; 124 ký tự) ⇒ 1,504 ký tự
+   17.6s  model chính: vào 8,567 ra 525 token, suy luận 705 ký tự
+                → bash(curl; 240 ký tự) ⇒ 4,293 ký tự
+                → bash(web.get×1, python; 356 ký tự) ⇒ 1,298 ký tự
+   23.9s  model chính: vào 10,841 ra 907 token, suy luận 2,040 ký tự
+                → bash(web.get×1, python, curl; 512 ký tự) ⇒ 259 ký tự
+                → bash(python; 368 ký tự) ⇒ 329 ký tự
+   38.5s  model chính: vào 11,526 ra 2,085 token, suy luận 5,774 ký tự
+                → bash(curl; 244 ký tự) ⇒ 3 ký tự
+                → bash(curl; 177 ký tự) ⇒ 1,628 ký tự
+   46.7s  model chính: vào 14,160 ra 1,584 token, suy luận 4,378 ký tự
+                → bash(web.get×2, python; 498 ký tự) ⇒ 325 ký tự
+   47.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   72.8s  model chính: vào 13,985 ra 926 token, suy luận 1,478 ký tự
+                → bash(web.get×1, web.submit×1, python; 796 ký tự) ⇒ 184 ký tự  [exit 1; lỗi Python ValueError]
+   77.0s  model chính: vào 13,866 ra 333 token, suy luận 110 ký tự
+                → bash(web.get×1, web.submit×1, python; 519 ký tự) ⇒ 734 ký tự
+   79.4s  model chính: vào 14,283 ra 178 token, suy luận 111 ký tự
+                → bash(web.get×1, web.submit×1, python; 302 ký tự) ⇒ 966 ký tự  [exit 1; lỗi Python RuntimeError]
+   80.9s  model chính: vào 12,891 ra 111 token, suy luận 60 ký tự
+                → bash(web.get×1, python; 174 ký tự) ⇒ 690 ký tự
+   88.4s  model chính: vào 12,296 ra 465 token, suy luận 1,276 ký tự
+                → bash(web.get×1, web.submit×2, python; 400 ký tự) ⇒ 1,483 ký tự
+   92.7s  model chính: vào 13,319 ra 515 token, suy luận 193 ký tự
+                → bash(web.get×2, web.submit×4, python; 805 ký tự) ⇒ 1,385 ký tự
+  101.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  125.3s  model chính: vào 14,423 ra 381 token, suy luận 284 ký tự
+                → bash(web.crawl×1, web.get×1, python; 750 ký tự) ⇒ 461 ký tự
+  143.4s  model chính: vào 15,073 ra 1,237 token, suy luận 1,573 ký tự
+                → finish ⇒ 1,679 ký tự
+  196.6s  người soát: vào 3,843 ra 8,500 token, suy luận 25,857 ký tự | BỊ CẮT
+  206.8s  model chính: vào 17,075 ra 775 token, suy luận 1,951 ký tự
+                → bash(lệnh thường; 119 ký tự) ⇒ 4,062 ký tự
+  212.0s  model chính: vào 18,610 ra 544 token, suy luận 901 ký tự
+                → finish ⇒ 29 ký tự

@@ -1,0 +1,33 @@
+d4.trich-cong-van.s0100
+kết thúc: finished | 102 giây | người soát: ok | trạng thái: checked
+lời gọi được 14 | 429 0 | treo, lỗi 0 | token 135,900
+
+   18.3s  đọc ảnh: vào 5,284 ra 4,012 token, suy luận 0 ký tự
+   22.1s  model chính: vào 6,155 ra 272 token, suy luận 463 ký tự
+                → bash(lệnh thường; 116 ký tự) ⇒ 4 ký tự
+                → view(2 mục) ⇒ 91 ký tự
+   29.2s  model chính: vào 9,913 ra 99 token, suy luận 112 ký tự
+                → view(1 mục) ⇒ 55 ký tự
+   32.3s  model chính: vào 11,910 ra 103 token, suy luận 116 ký tự
+                → bash(lệnh thường; 84 ký tự) ⇒ 70 ký tự
+   36.1s  model chính: vào 12,073 ra 136 token, suy luận 226 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   38.3s  model chính: vào 12,913 ra 104 token, suy luận 167 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   41.8s  model chính: vào 9,908 ra 147 token, suy luận 169 ký tự
+                → bash(python; 244 ký tự) ⇒ 240 ký tự
+   44.2s  model chính: vào 10,259 ra 161 token, suy luận 192 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   49.0s  model chính: vào 8,737 ra 196 token, suy luận 399 ký tự
+                → bash(lệnh thường; 119 ký tự) ⇒ 99 ký tự
+   65.9s  model chính: vào 9,020 ra 129 token, suy luận 111 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   83.2s  model chính: vào 8,825 ra 228 token, suy luận 201 ký tự
+                → bash(python; 396 ký tự) ⇒ 278 ký tự  [lỗi Python khác]
+   89.2s  model chính: vào 9,190 ra 273 token, suy luận 517 ký tự
+                → bash(python; 395 ký tự) ⇒ 463 ký tự
+   94.4s  model chính: vào 9,743 ra 295 token, suy luận 136 ký tự
+                → finish ⇒ 29 ký tự
+   94.9s        = báo xong lần 1; kết quả soát tới lúc này: none
+  101.7s  người soát: vào 5,031 ra 784 token, suy luận 2,841 ký tự
+  101.7s        = chấp nhận bài: checked

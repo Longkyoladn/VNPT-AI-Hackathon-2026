@@ -1,0 +1,34 @@
+d1.nhap-kho-theo-giao-hang.s0106
+kết thúc: finished | 462 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 13 | 429 1 | treo, lỗi 5 | token 200,588
+
+    6.4s        ! đọc ảnh: treo hoặc mất kết nối sau 40 giây, lần thử 1
+   46.5s        ! đọc ảnh: treo hoặc mất kết nối sau 40 giây, lần thử 1
+   52.4s  đọc ảnh: vào 930 ra 413 token, suy luận 0 ký tự
+   88.1s  đọc ảnh: vào 862 ra 316 token, suy luận 0 ký tự
+   90.6s  đọc ảnh: vào 896 ra 371 token, suy luận 0 ký tự
+   94.8s  model chính: vào 10,235 ra 285 token, suy luận 507 ký tự
+                → bash(python; 131 ký tự) ⇒ 2,597 ký tự
+                → view(2 mục) ⇒ 119 ký tự
+  104.8s  model chính: vào 12,967 ra 254 token, suy luận 314 ký tự
+                → view(1 mục) ⇒ 49 ký tự
+                → bash(web.get×1, python; 211 ký tự) ⇒ 4,845 ký tự
+  106.9s        ! model chính: treo hoặc mất kết nối sau 56 giây, lần thử 1
+  192.1s  model chính: vào 16,333 ra 3,859 token, suy luận 6,344 ký tự
+                → bash(python; 2923 ký tự) ⇒ 1,933 ký tự
+  204.6s  model chính: vào 21,379 ra 434 token, suy luận 822 ký tự
+                → bash(web.get×1, web.submit×1, python; 421 ký tự) ⇒ 1,471 ký tự
+  212.8s  model chính: vào 22,528 ra 244 token, suy luận 71 ký tự
+                → bash(web.get×2, web.submit×1, python; 499 ký tự) ⇒ 2,376 ký tự
+  213.8s        ! model chính: treo hoặc mất kết nối sau 56 giây, lần thử 1
+  276.5s  model chính: vào 23,137 ra 256 token, suy luận 328 ký tự
+                → bash(web.get×1, web.submit×1, python; 385 ký tự) ⇒ 1,433 ký tự
+  282.7s  model chính: vào 22,051 ra 382 token, suy luận 361 ký tự
+                → bash(web.get×3, python; 657 ký tự) ⇒ 2,254 ký tự
+  283.7s        ! model chính: treo hoặc mất kết nối sau 56 giây, lần thử 1
+  348.7s  model chính: vào 19,818 ra 617 token, suy luận 443 ký tự
+                → finish ⇒ 2,507 ký tự
+  427.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  427.9s  người soát: vào 10,741 ra 8,500 token, suy luận 21,997 ký tự | BỊ CẮT
+  461.1s  model chính: vào 21,256 ra 1,524 token, suy luận 2,489 ký tự
+                → finish ⇒ 238 ký tự

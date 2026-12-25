@@ -1,0 +1,39 @@
+d2.duyet-don-nghi-phep.s0100
+kết thúc: finished | 171 giây | người soát: ok | trạng thái: checked
+lời gọi được 17 | 429 0 | treo, lỗi 0 | token 179,219
+
+   19.0s  model chính: vào 4,771 ra 934 token, suy luận 2,472 ký tự
+                → gui(click, shot) ⇒ 195 ký tự
+   26.2s  model chính: vào 6,981 ra 475 token, suy luận 1,153 ký tự
+                → bash(xdotool; 168 ký tự) ⇒ 102 ký tự
+   30.5s  model chính: vào 7,504 ra 124 token, suy luận 234 ký tự
+                → view(1 mục) ⇒ 41 ký tự
+   32.4s  model chính: vào 7,772 ra 116 token, suy luận 161 ký tự
+                → bash(lệnh thường; 99 ký tự) ⇒ 156 ký tự
+   36.3s  model chính: vào 8,026 ra 540 token, suy luận 1,455 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   39.3s  model chính: vào 7,235 ra 122 token, suy luận 115 ký tự
+                → bash(xdotool; 104 ký tự) ⇒ 43 ký tự
+   73.2s  model chính: vào 7,204 ra 1,953 token, suy luận 5,217 ký tự
+                → bash(xdotool; 172 ký tự) ⇒ 43 ký tự
+   92.3s  model chính: vào 10,108 ra 1,638 token, suy luận 4,341 ký tự
+                → gui(click×2, shot) ⇒ 35 ký tự
+   98.3s  model chính: vào 12,697 ra 201 token, suy luận 232 ký tự
+                → gui(select, shot) ⇒ 134 ký tự
+  105.7s  model chính: vào 13,028 ra 411 token, suy luận 1,062 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  121.3s  model chính: vào 13,475 ra 218 token, suy luận 456 ký tự
+                → gui(click, shot) ⇒ 134 ký tự
+  125.7s  model chính: vào 12,518 ra 297 token, suy luận 703 ký tự
+                → gui(click×2, shot×2) ⇒ 52 ký tự
+  132.7s  model chính: vào 12,736 ra 246 token, suy luận 530 ký tự
+                → gui(click×2, shot×2) ⇒ 150 ký tự
+  138.6s  model chính: vào 14,221 ra 95 token, suy luận 101 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  149.1s  model chính: vào 14,194 ra 140 token, suy luận 199 ký tự
+                → bash(python; 202 ký tự) ⇒ 100 ký tự
+  158.6s  model chính: vào 14,407 ra 388 token, suy luận 654 ký tự
+                → finish ⇒ 29 ký tự
+  159.1s        = báo xong lần 1; kết quả soát tới lúc này: none
+  171.4s  người soát: vào 3,340 ra 1,104 token, suy luận 2,906 ký tự
+  171.4s        = chấp nhận bài: checked

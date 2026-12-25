@@ -1,0 +1,30 @@
+d4.tim-hoa-don.s0100
+kết thúc: finished | 163 giây | người soát: ok | trạng thái: checked
+lời gọi được 11 | 429 0 | treo, lỗi 2 | token 75,719
+
+   17.0s  đọc ảnh: vào 3,025 ra 1,547 token, suy luận 0 ký tự
+   18.7s  model chính: vào 4,074 ra 115 token, suy luận 161 ký tự
+                → view(1 mục) ⇒ 41 ký tự
+                → bash(lệnh thường; 48 ký tự) ⇒ 30 ký tự
+   26.2s  model chính: vào 4,550 ra 999 token, suy luận 2,962 ký tự
+                → bash(python; 107 ký tự) ⇒ 164 ký tự  [lỗi Python khác]
+                → view(2 mục) ⇒ 103 ký tự
+   39.8s  model chính: vào 6,299 ra 838 token, suy luận 2,397 ký tự
+                → bash(lệnh thường; 148 ký tự) ⇒ 94 ký tự
+   40.4s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+   87.6s  model chính: vào 7,220 ra 147 token, suy luận 267 ký tự
+                → view(1 mục) ⇒ 51 ký tự
+   90.1s  model chính: vào 7,866 ra 124 token, suy luận 148 ký tự
+                → bash(lệnh thường; 103 ký tự) ⇒ 30 ký tự
+   91.8s  model chính: vào 8,021 ra 110 token, suy luận 329 ký tự
+                → view(1 mục) ⇒ 46 ký tự
+   99.0s  model chính: vào 7,746 ra 639 token, suy luận 1,131 ký tự
+                → bash(python; 585 ký tự) ⇒ 549 ký tự
+   99.5s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+  146.9s  model chính: vào 8,379 ra 241 token, suy luận 171 ký tự
+                → bash(python; 473 ký tự) ⇒ 354 ký tự
+  149.3s  model chính: vào 8,874 ra 323 token, suy luận 382 ký tự
+                → finish ⇒ 29 ký tự
+  149.8s        = báo xong lần 1; kết quả soát tới lúc này: none
+  162.6s  người soát: vào 3,002 ra 1,580 token, suy luận 5,107 ký tự
+  162.6s        = chấp nhận bài: checked

@@ -1,0 +1,16 @@
+d6.hoan-tien.s0115
+kết thúc: finished | 49 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 6 | 429 0 | treo, lỗi 0 | token 43,034
+
+   16.8s  model chính: vào 5,325 ra 148 token, suy luận 52 ký tự
+                → bash(python; 159 ký tự) ⇒ 474 ký tự
+                → bash(lệnh thường; 56 ký tự) ⇒ 73 ký tự
+   25.2s  model chính: vào 5,732 ra 431 token, suy luận 943 ký tự
+                → bash(python; 272 ký tự) ⇒ 1,093 ký tự
+   32.3s  model chính: vào 6,695 ra 876 token, suy luận 2,071 ký tự
+                → bash(web.get×3, python; 542 ký tự) ⇒ 1,481 ký tự
+   34.8s  model chính: vào 8,277 ra 312 token, suy luận 279 ký tự
+                → bash(python; 541 ký tự) ⇒ 279 ký tự
+   37.9s  model chính: vào 8,742 ra 348 token, suy luận 139 ký tự
+                → finish ⇒ 28 ký tự
+   48.6s  người soát: vào 4,467 ra 1,681 token, suy luận 5,530 ký tự

@@ -1,0 +1,46 @@
+d1.dieu-chinh-ton-kho.s0101
+kết thúc: finished | 388 giây | người soát: ok | trạng thái: checked
+lời gọi được 21 | 429 0 | treo, lỗi 2 | token 304,644
+
+    9.1s  chọn link: vào 1,067 ra 607 token, suy luận 2,351 ký tự
+   23.2s  chọn link: vào 1,004 ra 1,246 token, suy luận 5,658 ký tự
+   28.7s  đọc ảnh: vào 1,270 ra 559 token, suy luận 0 ký tự
+   51.1s  model chính: vào 7,218 ra 1,018 token, suy luận 3,146 ký tự
+                → bash(web.get×2, python; 277 ký tự) ⇒ 2,033 ký tự
+   62.6s  model chính: vào 9,294 ra 788 token, suy luận 2,351 ký tự
+                → bash(web.submit×1, web.get×1, python; 306 ký tự) ⇒ 6,722 ký tự
+   82.3s  model chính: vào 13,195 ra 1,162 token, suy luận 2,685 ký tự
+                → bash(web.get×1, web.submit×1, python; 725 ký tự) ⇒ 1,530 ký tự
+   89.1s  model chính: vào 15,103 ra 594 token, suy luận 1,631 ký tự
+                → bash(web.get×1, python; 321 ký tự) ⇒ 2,038 ký tự
+  109.5s  model chính: vào 16,566 ra 1,674 token, suy luận 4,059 ký tự
+                → bash(web.submit×1, web.get×1, python; 572 ký tự) ⇒ 210 ký tự
+  113.8s  model chính: vào 17,141 ra 200 token, suy luận 152 ký tự
+                → bash(web.get×2, python; 310 ký tự) ⇒ 452 ký tự
+  128.8s  model chính: vào 14,547 ra 1,031 token, suy luận 2,701 ký tự
+                → view(1 mục) ⇒ 71 ký tự
+  146.0s  model chính: vào 15,838 ra 1,663 token, suy luận 1,853 ký tự
+                → bash(web.get×1, python; 1886 ký tự) ⇒ 169 ký tự  [exit 1; lỗi Python ValueError]
+  152.8s  model chính: vào 16,937 ra 1,031 token, suy luận 858 ký tự
+                → bash(web.get×1, python; 1657 ký tự) ⇒ 1,168 ký tự
+  166.4s  model chính: vào 17,444 ra 313 token, suy luận 151 ký tự
+                → bash(web.submit×2, web.get×1, python; 529 ký tự) ⇒ 1,076 ký tự  [exit 1; lỗi Python ValueError]
+  171.0s  model chính: vào 18,328 ra 293 token, suy luận 227 ký tự
+                → bash(web.submit×2, web.get×1, python; 506 ký tự) ⇒ 1,569 ký tự
+  171.6s        ! model chính: treo hoặc mất kết nối sau 69 giây, lần thử 1
+  247.2s  model chính: vào 18,693 ra 340 token, suy luận 372 ký tự
+                → bash(web.get×3, python; 489 ký tự) ⇒ 2,055 ký tự
+  252.4s  model chính: vào 19,123 ra 227 token, suy luận 282 ký tự
+                → bash(web.get×1, python; 312 ký tự) ⇒ 759 ký tự
+  258.0s  model chính: vào 19,020 ra 372 token, suy luận 317 ký tự
+                → bash(python; 496 ký tự) ⇒ 125 ký tự  [exit 1; lỗi Python KeyError]
+  265.0s  model chính: vào 19,458 ra 161 token, suy luận 352 ký tự
+                → bash(python; 49 ký tự) ⇒ 753 ký tự
+  265.4s        ! model chính: treo hoặc mất kết nối sau 69 giây, lần thử 1
+  339.0s  model chính: vào 19,536 ra 225 token, suy luận 116 ký tự
+                → bash(python; 475 ký tự) ⇒ 490 ký tự
+  357.2s  model chính: vào 19,437 ra 453 token, suy luận 584 ký tự
+                → finish ⇒ 29 ký tự
+  357.7s        = báo xong lần 1; kết quả soát tới lúc này: none
+  387.8s  người soát: vào 7,072 ra 3,396 token, suy luận 11,172 ký tự
+  387.8s        = chấp nhận bài: checked

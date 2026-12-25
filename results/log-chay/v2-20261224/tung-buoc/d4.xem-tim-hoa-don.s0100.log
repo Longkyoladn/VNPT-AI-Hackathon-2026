@@ -1,0 +1,25 @@
+d4.xem-tim-hoa-don.s0100
+kết thúc: finished | 117 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 10 | 429 0 | treo, lỗi 1 | token 76,103
+
+    6.1s  model chính: vào 4,482 ra 166 token, suy luận 166 ký tự
+                → gui(click, shot) ⇒ 15 ký tự
+                → bash(lệnh thường; 16 ký tự) ⇒ 20 ký tự
+   13.5s  model chính: vào 5,707 ra 132 token, suy luận 139 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   17.2s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+   54.6s  model chính: vào 6,893 ra 115 token, suy luận 97 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   63.2s  model chính: vào 7,064 ra 653 token, suy luận 1,249 ký tự
+                → gui(click×4, shot) ⇒ 35 ký tự
+   70.7s  model chính: vào 7,752 ra 273 token, suy luận 587 ký tự
+                → gui(scroll, shot) ⇒ 35 ký tự
+   80.6s  model chính: vào 8,060 ra 485 token, suy luận 1,312 ký tự
+                → gui(click, shot) ⇒ 133 ký tự
+   91.7s  model chính: vào 9,416 ra 725 token, suy luận 1,101 ký tự
+                → gui(fill×4, shot) ⇒ 36 ký tự
+  101.3s  model chính: vào 10,177 ra 138 token, suy luận 313 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  107.0s  model chính: vào 10,309 ra 249 token, suy luận 229 ký tự
+                → finish ⇒ 29 ký tự
+  116.6s  người soát: vào 2,629 ra 678 token, suy luận 2,257 ký tự

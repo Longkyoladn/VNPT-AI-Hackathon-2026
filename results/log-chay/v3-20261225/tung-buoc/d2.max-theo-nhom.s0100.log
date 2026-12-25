@@ -1,0 +1,28 @@
+d2.max-theo-nhom.s0100
+kết thúc: finished | 135 giây | người soát: failed | trạng thái: unverified
+lời gọi được 11 | 429 0 | treo, lỗi 0 | token 138,884
+
+    2.5s  model chính: vào 3,177 ra 124 token, suy luận 52 ký tự
+                → bash(python; 264 ký tự) ⇒ 6,721 ký tự
+    4.6s  model chính: vào 7,246 ra 57 token, suy luận 51 ký tự
+                → bash(lệnh thường; 29 ký tự) ⇒ 2,966 ký tự
+    7.8s  model chính: vào 9,031 ra 160 token, suy luận 226 ký tự
+                → bash(python; 250 ký tự) ⇒ 270 ký tự
+   39.1s  model chính: vào 9,325 ra 3,442 token, suy luận 4,688 ký tự
+                → bash(python; 4458 ký tự) ⇒ 6,722 ký tự
+   41.0s  model chính: vào 15,854 ra 88 token, suy luận 123 ký tự
+                → bash(lệnh thường; 37 ký tự) ⇒ 1,992 ký tự
+   57.0s  model chính: vào 13,312 ra 1,776 token, suy luận 2,610 ký tự
+                → bash(python; 611 ký tự) ⇒ 1,070 ký tự
+   62.6s  model chính: vào 14,516 ra 605 token, suy luận 1,083 ký tự
+                → bash(python; 508 ký tự) ⇒ 288 ký tự
+   75.8s  model chính: vào 15,319 ra 479 token, suy luận 102 ký tự
+                → finish ⇒ 2,816 ký tự
+   76.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+  118.5s  người soát: vào 7,249 ra 8,500 token, suy luận 14,881 ký tự | BỊ CẮT
+  126.1s  model chính: vào 12,038 ra 474 token, suy luận 1,163 ký tự
+                → bash(python; 220 ký tự) ⇒ 6,723 ký tự
+  134.5s  model chính: vào 15,558 ra 554 token, suy luận 378 ký tự
+                → finish ⇒ 70 ký tự
+  135.2s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  135.2s        = chấp nhận bài: unverified

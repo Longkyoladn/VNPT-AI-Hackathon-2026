@@ -1,0 +1,59 @@
+d5.doi-chieu-ba-ben.s0102
+kết thúc: finished | 490 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 23 | 429 5 | treo, lỗi 1 | token 654,679
+
+    6.1s  đọc ảnh: vào 1,835 ra 1,001 token, suy luận 0 ký tự
+    9.8s  model chính: vào 10,045 ra 533 token, suy luận 771 ký tự
+                → bash(lệnh thường; 75 ký tự) ⇒ 1,534 ký tự
+                → bash(curl; 113 ký tự) ⇒ 553 ký tự
+   12.0s  model chính: vào 11,281 ra 155 token, suy luận 47 ký tự
+                → bash(curl; 254 ký tự) ⇒ 3,681 ký tự
+   21.9s  model chính: vào 13,270 ra 2,921 token, suy luận 5,220 ký tự
+                → view(4 mục) ⇒ 191 ký tự
+   47.0s  model chính: vào 17,858 ra 3,325 token, suy luận 6,603 ký tự
+                → bash(python, curl; 412 ký tự) ⇒ 4,989 ký tự
+                → bash(lệnh thường; 172 ký tự) ⇒ 2,094 ký tự
+   64.2s  model chính: vào 23,990 ra 3,042 token, suy luận 6,443 ký tự
+                → bash(curl; 208 ký tự) ⇒ 263 ký tự
+                → bash(lệnh thường; 93 ký tự) ⇒ 6,722 ký tự
+   89.9s  model chính: vào 29,132 ra 3,655 token, suy luận 7,015 ký tự
+                → bash(python, curl; 941 ký tự) ⇒ 3,552 ký tự
+                → bash(lệnh thường; 94 ký tự) ⇒ 85 ký tự
+  105.5s  model chính: vào 32,931 ra 1,739 token, suy luận 2,750 ký tự
+                → bash(python; 663 ký tự) ⇒ 1,399 ký tự
+  129.2s  model chính: vào 33,274 ra 4,176 token, suy luận 10,060 ký tự
+                → bash(curl; 400 ký tự) ⇒ 1,260 ký tự
+  129.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  167.6s  model chính: vào 33,869 ra 2,896 token, suy luận 7,103 ký tự
+                → bash(lệnh thường; 77 ký tự) ⇒ 3,643 ký tự
+                → bash(lệnh thường; 68 ký tự) ⇒ 1,094 ký tự
+  196.2s  model chính: vào 34,635 ra 3,933 token, suy luận 8,484 ký tự
+                → bash(lệnh thường; 67 ký tự) ⇒ 2,608 ký tự
+  196.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  234.9s  model chính: vào 35,417 ra 1,719 token, suy luận 299 ký tự
+                → bash(python; 4197 ký tự) ⇒ 1,017 ký tự
+  258.0s  model chính: vào 36,428 ra 3,947 token, suy luận 10,683 ký tự
+                → bash(python, curl; 577 ký tự) ⇒ 1,839 ký tự
+  258.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  275.3s  model chính: vào 37,291 ra 624 token, suy luận 1,997 ký tự
+                → bash(lệnh thường; 59 ký tự) ⇒ 1,312 ký tự
+  284.9s  model chính: vào 34,741 ra 1,883 token, suy luận 4,212 ký tự
+                → bash(lệnh thường; 105 ký tự) ⇒ 884 ký tự
+  290.8s  model chính: vào 33,481 ra 273 token, suy luận 706 ký tự
+                → bash(lệnh thường; 121 ký tự) ⇒ 1,577 ký tự
+  291.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  330.4s  model chính: vào 33,012 ra 173 token, suy luận 96 ký tự
+                → bash(curl; 295 ký tự) ⇒ 289 ký tự
+  334.5s  model chính: vào 29,539 ra 335 token, suy luận 153 ký tự
+                → bash(python, curl; 587 ký tự) ⇒ 436 ký tự
+  334.9s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+  384.8s  model chính: vào 29,592 ra 404 token, suy luận 573 ký tự
+                → bash(python; 551 ký tự) ⇒ 121 ký tự  [lỗi Python KeyError]
+  386.7s  model chính: vào 28,708 ra 115 token, suy luận 235 ký tự
+                → bash(python; 137 ký tự) ⇒ 658 ký tự
+  392.5s  model chính: vào 28,872 ra 425 token, suy luận 446 ký tự
+                → bash(python, curl; 769 ký tự) ⇒ 1,196 ký tự
+  398.1s  model chính: vào 29,796 ra 418 token, suy luận 157 ký tự
+                → finish ⇒ 238 ký tự
+  398.6s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  490.2s  người soát: vào 10,873 ra 7,117 token, suy luận 17,602 ký tự

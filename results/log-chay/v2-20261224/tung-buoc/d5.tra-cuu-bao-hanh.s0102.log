@@ -1,0 +1,17 @@
+d5.tra-cuu-bao-hanh.s0102
+kết thúc: finished | 50 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 6 | 429 1 | treo, lỗi 0 | token 48,019
+
+    5.1s  model chính: vào 5,200 ra 709 token, suy luận 1,268 ký tự
+                → bash(python; 435 ký tự) ⇒ 751 ký tự
+                → bash(web.get×1, web.crawl×3, python; 345 ký tự) ⇒ 2,211 ký tự
+   11.8s  model chính: vào 7,281 ra 697 token, suy luận 1,363 ký tự
+                → bash(web.get×1, web.submit×1, python; 254 ký tự) ⇒ 1,424 ký tự
+   12.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   36.4s  model chính: vào 8,624 ra 164 token, suy luận 382 ký tự
+                → bash(web.get×1, python; 87 ký tự) ⇒ 724 ký tự
+   39.7s  model chính: vào 9,137 ra 359 token, suy luận 165 ký tự
+                → bash(web.get×2, web.submit×1, python; 613 ký tự) ⇒ 1,419 ký tự  [lỗi Python AttributeError]
+   46.2s  model chính: vào 10,125 ra 601 token, suy luận 655 ký tự
+                → finish ⇒ 28 ký tự
+   50.2s  người soát: vào 4,372 ra 750 token, suy luận 2,081 ký tự

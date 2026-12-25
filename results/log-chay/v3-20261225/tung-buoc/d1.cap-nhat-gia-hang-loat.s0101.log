@@ -1,0 +1,49 @@
+d1.cap-nhat-gia-hang-loat.s0101
+kết thúc: finished | 514 giây | người soát: failed | trạng thái: unverified
+lời gọi được 19 | 429 0 | treo, lỗi 4 | token 267,152
+
+    1.1s        ! chọn link: treo hoặc mất kết nối sau 35 giây, lần thử 1
+   36.1s        = khảo sát web: không chọn được link (lỗi gateway)
+   60.4s  chọn link: vào 2,061 ra 2,700 token, suy luận 8,585 ký tự
+   69.4s  chọn link: vào 955 ra 796 token, suy luận 3,388 ký tự
+   93.8s  đọc ảnh: vào 1,338 ra 685 token, suy luận 0 ký tự
+   99.4s  model chính: vào 5,726 ra 468 token, suy luận 1,375 ký tự
+                → view(1 mục) ⇒ 63 ký tự
+                → bash(lệnh thường; 97 ký tự) ⇒ 2,138 ký tự
+  108.1s  model chính: vào 8,037 ra 371 token, suy luận 661 ký tự
+                → bash(lệnh thường; 29 ký tự) ⇒ 4,128 ký tự
+                → bash(web.get×1, python; 341 ký tự) ⇒ 203 ký tự
+  109.1s        ! model chính: treo hoặc mất kết nối sau 59 giây, lần thử 1
+  174.9s  model chính: vào 9,785 ra 439 token, suy luận 296 ký tự
+                → bash(web.get×1, python; 769 ký tự) ⇒ 4,079 ký tự
+  179.1s  model chính: vào 12,005 ra 476 token, suy luận 677 ký tự
+                → bash(web.get×1, python; 511 ký tự) ⇒ 1,231 ký tự
+  214.7s  model chính: vào 13,124 ra 3,814 token, suy luận 6,949 ký tự
+                → bash(web.get×1, python; 2631 ký tự) ⇒ 1,918 ký tự
+  265.1s  model chính: vào 17,402 ra 2,439 token, suy luận 5,049 ký tự
+                → bash(python; 421 ký tự) ⇒ 968 ký tự
+  277.5s  model chính: vào 19,627 ra 579 token, suy luận 1,409 ký tự
+                → bash(lệnh thường; 55 ký tự) ⇒ 508 ký tự
+  284.2s  model chính: vào 18,990 ra 761 token, suy luận 1,109 ký tự
+                → edit(1 chỗ) ⇒ 53 ký tự
+  288.4s  model chính: vào 19,515 ra 117 token, suy luận 226 ký tự
+                → bash(python; 28 ký tự) ⇒ 1,875 ký tự
+  302.5s  model chính: vào 16,769 ra 678 token, suy luận 888 ký tự
+                → bash(web.post_json×1, web.get×1, python; 457 ký tự) ⇒ 142 ký tự
+  322.8s  model chính: vào 15,873 ra 535 token, suy luận 250 ký tự
+                → bash(web.post_json×1, web.get×1, python; 1273 ký tự) ⇒ 132 ký tự  [exit 1; lỗi Python KeyError]
+  327.1s  model chính: vào 16,346 ra 139 token, suy luận 309 ký tự
+                → bash(python; 89 ký tự) ⇒ 98 ký tự
+  335.3s  model chính: vào 16,538 ra 586 token, suy luận 403 ký tự
+                → bash(web.post_json×1, web.get×1, python; 1395 ký tự) ⇒ 2,008 ký tự
+  336.0s        ! model chính: treo hoặc mất kết nối sau 70 giây, lần thử 1
+  412.2s  model chính: vào 17,857 ra 460 token, suy luận 1,349 ký tự
+                → bash(lệnh thường; 43 ký tự) ⇒ 868 ký tự
+  415.6s  model chính: vào 18,727 ra 242 token, suy luận 52 ký tự
+                → finish ⇒ 2,377 ký tự
+  416.1s        ! người soát: treo hoặc mất kết nối sau 85 giây, lần thử 1
+  416.1s        = báo xong lần 1; kết quả soát tới lúc này: none
+  513.0s  model chính: vào 19,811 ra 381 token, suy luận 658 ký tự
+                → finish ⇒ 70 ký tự
+  513.6s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  513.6s        = chấp nhận bài: unverified

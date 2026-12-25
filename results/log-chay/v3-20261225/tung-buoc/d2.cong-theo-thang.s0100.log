@@ -1,0 +1,25 @@
+d2.cong-theo-thang.s0100
+kết thúc: finished | 220 giây | người soát: failed | trạng thái: unverified
+lời gọi được 9 | 429 0 | treo, lỗi 1 | token 116,794
+
+    9.1s  model chính: vào 2,851 ra 146 token, suy luận 67 ký tự
+                → bash(python; 289 ký tự) ⇒ 6,722 ký tự
+   13.3s  model chính: vào 6,243 ra 56 token, suy luận 50 ký tự
+                → bash(lệnh thường; 29 ký tự) ⇒ 4,931 ký tự
+   13.6s        ! model chính: treo hoặc mất kết nối sau 49 giây, lần thử 1
+   97.9s  model chính: vào 8,832 ra 4,053 token, suy luận 6,850 ký tự
+                → bash(python; 4494 ký tự) ⇒ 4,919 ký tự
+  105.5s  model chính: vào 16,564 ra 789 token, suy luận 1,593 ký tự
+                → edit(1 chỗ) ⇒ 54 ký tự
+  110.6s  model chính: vào 17,393 ra 251 token, suy luận 434 ký tự
+                → bash(python; 343 ký tự) ⇒ 1,266 ký tự
+  126.3s  model chính: vào 15,696 ra 1,156 token, suy luận 2,339 ký tự
+                → bash(python; 583 ký tự) ⇒ 352 ký tự
+  133.9s  model chính: vào 14,934 ra 368 token, suy luận 323 ký tự
+                → finish ⇒ 3,514 ký tự
+  134.7s        = báo xong lần 1; kết quả soát tới lúc này: none
+  208.9s  người soát: vào 7,504 ra 8,500 token, suy luận 13,926 ký tự | BỊ CẮT
+  219.0s  model chính: vào 11,048 ra 410 token, suy luận 696 ký tự
+                → finish ⇒ 70 ký tự
+  219.7s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  219.7s        = chấp nhận bài: unverified

@@ -1,0 +1,35 @@
+d4.xem-tim-hoa-don.s0100
+kết thúc: finished | 320 giây | người soát: ok | trạng thái: checked
+lời gọi được 11 | 429 0 | treo, lỗi 6 | token 87,141
+
+    7.9s  model chính: vào 4,489 ra 664 token, suy luận 2,071 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   10.8s  model chính: vào 6,207 ra 111 token, suy luận 75 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   20.5s  model chính: vào 7,372 ra 309 token, suy luận 505 ký tự
+                → gui(click×3, shot) ⇒ 35 ký tự
+   25.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+   60.2s  model chính: vào 7,737 ra 367 token, suy luận 747 ký tự
+                → gui(scroll, shot) ⇒ 35 ký tự
+   64.5s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  101.9s  model chính: vào 8,139 ra 664 token, suy luận 1,602 ký tự
+                → gui(click, shot) ⇒ 15 ký tự
+                → bash(lệnh thường; 65 ký tự) ⇒ 84 ký tự
+  112.9s        ! model chính: treo hoặc mất kết nối sau 4 giây, lần thử 1
+  125.7s  model chính: vào 8,594 ra 481 token, suy luận 768 ký tự
+                → view(1 mục) ⇒ 44 ký tự
+  126.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  158.3s        ! model chính: treo hoặc mất kết nối sau 43 giây, lần thử 2
+  205.0s  model chính: vào 8,564 ra 635 token, suy luận 844 ký tự
+                → gui(click, fill×4, key×3, shot) ⇒ 36 ký tự
+  217.1s  model chính: vào 9,235 ra 205 token, suy luận 458 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  220.5s  model chính: vào 9,476 ra 223 token, suy luận 49 ký tự
+                → finish ⇒ 501 ký tự
+  221.0s        = báo xong lần 1; kết quả soát tới lúc này: none
+  222.4s        ! người soát: treo hoặc mất kết nối sau 85 giây, lần thử 1
+  311.2s  model chính: vào 10,194 ra 231 token, suy luận 324 ký tự
+                → finish ⇒ 29 ký tự
+  311.8s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  320.5s  người soát: vào 2,472 ra 772 token, suy luận 2,500 ký tự
+  320.5s        = chấp nhận bài: checked

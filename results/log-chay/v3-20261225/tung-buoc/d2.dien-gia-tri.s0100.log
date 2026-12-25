@@ -1,0 +1,17 @@
+d2.dien-gia-tri.s0100
+kết thúc: finished | 156 giây | người soát: ok | trạng thái: checked
+lời gọi được 6 | 429 0 | treo, lỗi 0 | token 61,732
+
+    2.3s  model chính: vào 3,065 ra 104 token, suy luận 36 ký tự
+                → bash(python; 209 ký tự) ⇒ 3,075 ký tự
+   47.9s  model chính: vào 4,844 ra 4,535 token, suy luận 6,746 ký tự
+                → bash(python; 3285 ký tự) ⇒ 3,258 ký tự
+   70.7s  model chính: vào 11,043 ra 886 token, suy luận 1,481 ký tự
+                → bash(python; 482 ký tự) ⇒ 601 ký tự
+   74.4s  model chính: vào 12,276 ra 206 token, suy luận 221 ký tự
+                → bash(python; 293 ký tự) ⇒ 46 ký tự
+   78.7s  model chính: vào 12,516 ra 311 token, suy luận 20 ký tự
+                → finish ⇒ 29 ký tự
+   79.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+  155.5s  người soát: vào 5,459 ra 6,487 token, suy luận 12,323 ký tự
+  155.5s        = chấp nhận bài: checked

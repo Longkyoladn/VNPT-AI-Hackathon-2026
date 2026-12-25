@@ -1,0 +1,39 @@
+d3.phan-tich-nhat-ky.s0100
+kết thúc: finished | 374 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 17 | 429 4 | treo, lỗi 0 | token 480,545
+
+    9.3s  đọc ảnh: vào 783 ra 257 token, suy luận 0 ký tự
+   35.1s  đọc ảnh: vào 11,657 ra 2,863 token, suy luận 0 ký tự
+   35.2s  đọc ảnh: vào 11,545 ra 2,796 token, suy luận 0 ký tự
+   53.2s  model chính: vào 14,461 ra 2,066 token, suy luận 6,369 ký tự
+                → bash(lệnh thường; 103 ký tự) ⇒ 6,704 ký tự
+                → bash(python; 150 ký tự) ⇒ 6,722 ký tự
+   54.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   71.1s  model chính: vào 22,968 ra 162 token, suy luận 327 ký tự
+                → bash(lệnh thường; 91 ký tự) ⇒ 6,722 ký tự
+   96.5s  model chính: vào 26,328 ra 2,722 token, suy luận 4,577 ký tự
+                → bash(python; 3858 ký tự) ⇒ 5,095 ký tự
+  100.1s  model chính: vào 31,535 ra 341 token, suy luận 628 ký tự
+                → bash(lệnh thường; 223 ký tự) ⇒ 6,723 ký tự
+  131.9s  model chính: vào 35,559 ra 4,119 token, suy luận 11,064 ký tự
+                → bash(python; 129 ký tự) ⇒ 2,637 ký tự
+  164.7s  model chính: vào 33,941 ra 3,998 token, suy luận 6,736 ký tự
+                → bash(python; 3538 ký tự) ⇒ 4,072 ký tự
+  165.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  220.0s  model chính: vào 37,317 ra 2,861 token, suy luận 8,277 ký tự
+                → bash(python; 1096 ký tự) ⇒ 385 ký tự  [lỗi Python TypeError]
+  230.1s  model chính: vào 36,042 ra 686 token, suy luận 1,189 ký tự
+                → bash(python; 825 ký tự) ⇒ 599 ký tự
+  240.7s  model chính: vào 33,991 ra 1,748 token, suy luận 3,648 ký tự
+                → bash(python; 582 ký tự) ⇒ 148 ký tự
+  241.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  259.3s  model chính: vào 31,045 ra 875 token, suy luận 763 ký tự
+                → finish ⇒ 2,238 ký tự
+  302.5s  người soát: vào 22,003 ra 8,500 token, suy luận 17,209 ký tự | BỊ CẮT
+  329.2s  model chính: vào 27,806 ra 2,705 token, suy luận 6,541 ký tự
+                → bash(python; 1308 ký tự) ⇒ 4,282 ký tự
+  347.6s  model chính: vào 30,309 ra 2,726 token, suy luận 5,995 ký tự
+                → bash(python; 681 ký tự) ⇒ 209 ký tự
+  348.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  372.9s  model chính: vào 33,134 ra 696 token, suy luận 951 ký tự
+                → finish ⇒ 29 ký tự

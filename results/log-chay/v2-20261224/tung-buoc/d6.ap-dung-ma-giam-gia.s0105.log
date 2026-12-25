@@ -1,0 +1,53 @@
+d6.ap-dung-ma-giam-gia.s0105
+kết thúc: finished | 267 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 21 | 429 4 | treo, lỗi 0 | token 421,414
+
+    2.1s  model chính: vào 5,192 ra 310 token, suy luận 100 ký tự
+                → bash(web.get×1, python; 193 ký tự) ⇒ 6,703 ký tự
+                → bash(web.get×1, python; 391 ký tự) ⇒ 2,848 ký tự
+    5.3s  model chính: vào 10,655 ra 418 token, suy luận 414 ký tự
+                → bash(web.crawl×1, python; 306 ký tự) ⇒ 6,703 ký tự
+                → bash(web.get×1, python; 263 ký tự) ⇒ 6,427 ký tự
+    9.6s  model chính: vào 17,311 ra 544 token, suy luận 926 ký tự
+                → bash(web.get×1, python; 737 ký tự) ⇒ 6,723 ký tự
+   16.3s  model chính: vào 21,396 ra 691 token, suy luận 801 ký tự
+                → bash(python; 467 ký tự) ⇒ 493 ký tự
+                → bash(web.get×1, python; 231 ký tự) ⇒ 2,928 ký tự
+   17.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   42.8s  model chính: vào 23,636 ra 1,842 token, suy luận 4,352 ký tự
+                → bash(web.get×1, python; 304 ký tự) ⇒ 3,983 ký tự
+   65.1s  model chính: vào 22,421 ra 3,182 token, suy luận 3,899 ký tự
+                → bash(python; 3457 ký tự) ⇒ 1,287 ký tự  [exit 1]
+   70.8s  model chính: vào 20,714 ra 294 token, suy luận 400 ký tự
+                → bash(python; 257 ký tự) ⇒ 1,999 ký tự  [lỗi Python AttributeError]
+   71.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   86.5s  model chính: vào 18,680 ra 607 token, suy luận 273 ký tự
+                → bash(web.get×1, python; 1189 ký tự) ⇒ 1,429 ký tự
+   96.7s  model chính: vào 19,129 ra 819 token, suy luận 1,985 ký tự
+                → bash(lệnh thường; 94 ký tự) ⇒ 5,335 ký tự
+  110.3s  model chính: vào 19,888 ra 1,582 token, suy luận 2,505 ký tự
+                → bash(python; 766 ký tự) ⇒ 1,013 ký tự
+  116.7s  model chính: vào 19,316 ra 354 token, suy luận 492 ký tự
+                → bash(web.get×1, web.submit×1, python; 307 ký tự) ⇒ 626 ký tự
+  117.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  144.9s  model chính: vào 19,352 ra 266 token, suy luận 73 ký tự
+                → bash(web.get×2, web.submit×2, python; 535 ký tự) ⇒ 966 ký tự  [exit 1; lỗi Python RuntimeError]
+  151.5s  model chính: vào 19,255 ra 365 token, suy luận 1,059 ký tự
+                → bash(web.get×1, python; 197 ký tự) ⇒ 1,886 ký tự
+  158.8s  model chính: vào 18,128 ra 379 token, suy luận 762 ký tự
+                → bash(web.get×1, web.submit×1, python; 437 ký tự) ⇒ 648 ký tự
+  163.7s  model chính: vào 18,221 ra 671 token, suy luận 658 ký tự
+                → bash(web.get×2, web.submit×2, python; 1065 ký tự) ⇒ 1,977 ký tự  [exit 1; lỗi Python RuntimeError]
+  167.7s  model chính: vào 19,561 ra 343 token, suy luận 199 ký tự
+                → bash(python; 565 ký tự) ⇒ 5,048 ký tự
+  171.0s  model chính: vào 22,281 ra 409 token, suy luận 434 ký tự
+                → bash(web.get×2, web.submit×2, python; 564 ký tự) ⇒ 2,993 ký tự
+  172.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  208.4s  model chính: vào 23,449 ra 618 token, suy luận 340 ký tự
+                → bash(web.get×1, python; 1051 ký tự) ⇒ 1,022 ký tự
+  227.6s  model chính: vào 24,621 ra 2,467 token, suy luận 5,087 ký tự
+                → bash(web.get×1, python; 320 ký tự) ⇒ 2,287 ký tự
+                → bash(web.get×1, python; 893 ký tự) ⇒ 1,750 ký tự
+  238.2s  model chính: vào 28,585 ra 1,494 token, suy luận 2,697 ký tự
+                → finish ⇒ 29 ký tự
+  267.0s  người soát: vào 5,941 ra 6,027 token, suy luận 18,740 ký tự

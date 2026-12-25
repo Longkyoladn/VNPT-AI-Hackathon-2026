@@ -1,0 +1,38 @@
+d3.phan-tich-nhat-ky.s0102
+kết thúc: finished | 252 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 17 | 429 2 | treo, lỗi 0 | token 277,258
+
+    2.8s  đọc ảnh: vào 983 ra 289 token, suy luận 0 ký tự
+    7.6s  model chính: vào 5,432 ra 209 token, suy luận 248 ký tự
+                → bash(lệnh thường; 68 ký tự) ⇒ 5,604 ký tự
+                → bash(lệnh thường; 153 ký tự) ⇒ 5,467 ký tự
+   37.7s  model chính: vào 10,881 ra 5,000 token, suy luận 9,838 ký tự | BỊ CẮT
+   55.8s  model chính: vào 15,909 ra 1,922 token, suy luận 336 ký tự
+                → bash(python; 5003 ký tự) ⇒ 1,212 ký tự  [exit 1; lỗi Python ValueError]
+   61.5s  model chính: vào 18,294 ra 274 token, suy luận 395 ký tự
+                → edit(1 chỗ) ⇒ 620 ký tự  [exit 1]
+   65.1s  model chính: vào 18,822 ra 209 token, suy luận 192 ký tự
+                → edit(1 chỗ) ⇒ 1,759 ký tự
+   75.2s  model chính: vào 15,581 ra 1,569 token, suy luận 4,691 ký tự
+                → bash(lệnh thường; 587 ký tự) ⇒ 886 ký tự
+   75.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  114.7s  model chính: vào 12,886 ra 1,655 token, suy luận 4,798 ký tự
+                → bash(lệnh thường; 402 ký tự) ⇒ 2,616 ký tự
+  120.6s  model chính: vào 13,910 ra 302 token, suy luận 758 ký tự
+                → bash(lệnh thường; 17 ký tự) ⇒ 5,600 ký tự
+  124.2s  model chính: vào 16,872 ra 700 token, suy luận 1,057 ký tự
+                → bash(python; 719 ký tự) ⇒ 2,614 ký tự  [exit 1; lỗi Python FileNotFoundError]
+  126.2s  model chính: vào 18,058 ra 232 token, suy luận 358 ký tự
+                → bash(python; 184 ký tự) ⇒ 913 ký tự  [exit 1; lỗi Python TypeError]
+  133.9s  model chính: vào 17,772 ra 524 token, suy luận 696 ký tự
+                → bash(python; 740 ký tự) ⇒ 5,120 ký tự
+  134.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  162.5s  model chính: vào 19,489 ra 340 token, suy luận 407 ký tự
+                → bash(python; 342 ký tự) ⇒ 2,175 ký tự
+  172.7s  model chính: vào 18,795 ra 683 token, suy luận 349 ký tự
+                → finish ⇒ 1,775 ký tự
+  227.6s  người soát: vào 8,514 ra 8,500 token, suy luận 18,440 ký tự | BỊ CẮT
+  237.3s  model chính: vào 19,496 ra 1,112 token, suy luận 3,134 ký tự
+                → bash(python; 543 ký tự) ⇒ 1,373 ký tự
+  251.6s  model chính: vào 21,310 ra 734 token, suy luận 462 ký tự
+                → finish ⇒ 29 ký tự

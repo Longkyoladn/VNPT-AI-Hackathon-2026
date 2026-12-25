@@ -1,0 +1,33 @@
+d3.don-thu-muc-chung.s0102
+kết thúc: finished | 213 giây | người soát: ok | trạng thái: checked
+lời gọi được 11 | 429 0 | treo, lỗi 2 | token 194,391
+
+    6.7s  đọc ảnh: vào 1,893 ra 990 token, suy luận 0 ký tự
+   13.7s  model chính: vào 7,839 ra 1,123 token, suy luận 3,371 ký tự
+                → bash(lệnh thường; 206 ký tự) ⇒ 1,963 ký tự
+                → bash(lệnh thường; 22 ký tự) ⇒ 2,825 ký tự
+   25.9s  model chính: vào 11,376 ra 639 token, suy luận 1,061 ký tự
+                → view(9 mục) ⇒ 376 ký tự
+                → view(2 mục) ⇒ 123 ký tự
+   36.1s  model chính: vào 16,198 ra 602 token, suy luận 1,223 ký tự
+                → view(5 mục) ⇒ 201 ký tự
+                → view(4 mục) ⇒ 184 ký tự
+   41.0s  model chính: vào 17,735 ra 296 token, suy luận 655 ký tự
+                → bash(lệnh thường; 147 ký tự) ⇒ 1,078 ký tự
+   44.4s  model chính: vào 18,575 ra 536 token, suy luận 847 ký tự
+                → view(5 mục) ⇒ 201 ký tự
+                → view(4 mục) ⇒ 184 ký tự
+   70.1s  model chính: vào 18,614 ra 3,510 token, suy luận 7,327 ký tự
+                → view(5 mục) ⇒ 256 ký tự
+                → bash(lệnh thường; 256 ký tự) ⇒ 280 ký tự
+   71.0s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+  116.0s        ! model chính: HTTP 502 sau 6 giây, lần thử 2
+  147.3s  model chính: vào 21,054 ra 2,761 token, suy luận 4,309 ký tự
+                → bash(python; 3551 ký tự) ⇒ 3,482 ký tự
+  153.1s  model chính: vào 25,458 ra 326 token, suy luận 585 ký tự
+                → bash(lệnh thường; 297 ký tự) ⇒ 1,068 ký tự
+  160.5s  model chính: vào 26,365 ra 383 token, suy luận 165 ký tự
+                → finish ⇒ 29 ký tự
+  161.2s        = báo xong lần 1; kết quả soát tới lúc này: none
+  213.0s  người soát: vào 11,388 ra 6,730 token, suy luận 15,698 ký tự
+  213.0s        = chấp nhận bài: checked

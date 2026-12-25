@@ -1,0 +1,27 @@
+d2.tach-thanh-dong.s0101
+kết thúc: finished | 148 giây | người soát: ok | trạng thái: checked
+lời gọi được 11 | 429 0 | treo, lỗi 0 | token 101,545
+
+    3.2s  model chính: vào 2,567 ra 124 token, suy luận 42 ký tự
+                → bash(python; 246 ký tự) ⇒ 886 ký tự
+   14.1s  model chính: vào 3,279 ra 2,227 token, suy luận 3,255 ký tự
+                → bash(python; 2957 ký tự) ⇒ 1,804 ký tự
+   33.9s  model chính: vào 6,350 ra 1,168 token, suy luận 1,883 ký tự
+                → bash(python; 612 ký tự) ⇒ 651 ký tự
+   58.0s  model chính: vào 7,955 ra 1,582 token, suy luận 4,294 ký tự
+                → bash(python; 93 ký tự) ⇒ 573 ký tự
+   63.8s  model chính: vào 9,790 ra 428 token, suy luận 317 ký tự
+                → bash(python; 967 ký tự) ⇒ 2,316 ký tự
+   71.5s  model chính: vào 11,423 ra 339 token, suy luận 479 ký tự
+                → bash(python; 272 ký tự) ⇒ 448 ký tự
+   75.0s  model chính: vào 10,004 ra 189 token, suy luận 170 ký tự
+                → bash(python; 345 ký tự) ⇒ 301 ký tự
+   93.0s  model chính: vào 9,995 ra 2,389 token, suy luận 4,168 ký tự
+                → bash(python; 3032 ký tự) ⇒ 528 ký tự
+   96.3s  model chính: vào 11,559 ra 353 token, suy luận 446 ký tự
+                → bash(python; 587 ký tự) ⇒ 614 ký tự
+  101.5s  model chính: vào 11,465 ra 645 token, suy luận 779 ký tự
+                → finish ⇒ 29 ký tự
+  102.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  147.9s  người soát: vào 3,000 ra 4,714 token, suy luận 11,287 ký tự
+  147.9s        = chấp nhận bài: checked

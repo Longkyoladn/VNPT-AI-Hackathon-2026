@@ -1,0 +1,68 @@
+d6.duyet-nghi-phep.s0102
+kết thúc: finished | 533 giây | người soát: chưa soát | trạng thái: unverified
+lời gọi được 25 | 429 6 | treo, lỗi 3 | token 266,871
+
+    1.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   12.2s  model chính: vào 4,139 ra 484 token, suy luận 936 ký tự
+                → bash(curl; 251 ký tự) ⇒ 8 ký tự
+                → bash(lệnh thường; 56 ký tự) ⇒ 350 ký tự
+   41.8s  model chính: vào 4,845 ra 171 token, suy luận 231 ký tự
+                → bash(curl; 185 ký tự) ⇒ 347 ký tự
+   52.6s  model chính: vào 5,175 ra 224 token, suy luận 502 ký tự
+                → bash(python, curl; 246 ký tự) ⇒ 191 ký tự  [exit 1; lỗi Python khác]
+   56.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   79.3s  model chính: vào 5,491 ra 412 token, suy luận 1,126 ký tự
+                → bash(curl; 173 ký tự) ⇒ 144 ký tự  [exit 1]
+   86.4s  model chính: vào 5,984 ra 215 token, suy luận 471 ký tự
+                → bash(curl; 193 ký tự) ⇒ 480 ký tự
+   94.0s  model chính: vào 6,377 ra 439 token, suy luận 1,191 ký tự
+                → gui(click, wait, shot) ⇒ 35 ký tự
+   97.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  138.3s  model chính: vào 7,750 ra 105 token, suy luận 154 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  140.2s        ! model chính: treo hoặc mất kết nối sau 40 giây, lần thử 1
+  187.4s  model chính: vào 8,790 ra 82 token, suy luận 79 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  195.6s  model chính: vào 8,925 ra 240 token, suy luận 346 ký tự
+                → gui(click×2, key, scroll, shot) ⇒ 36 ký tự
+  217.1s  model chính: vào 9,201 ra 956 token, suy luận 3,433 ký tự
+                → gui(click, scroll, shot) ⇒ 36 ký tự
+  219.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  255.4s  model chính: vào 10,175 ra 357 token, suy luận 932 ký tự
+                → gui(goto, shot) ⇒ 36 ký tự
+  258.9s        ! model chính: treo hoặc mất kết nối sau 40 giây, lần thử 1
+  304.4s  model chính: vào 10,568 ra 376 token, suy luận 1,002 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  318.7s  model chính: vào 10,980 ra 644 token, suy luận 1,711 ký tự
+                → gui(scroll, shot) ⇒ 84 ký tự
+  334.8s  model chính: vào 11,671 ra 231 token, suy luận 606 ký tự
+                → gui(goto, shot) ⇒ 36 ký tự
+  355.2s  model chính: vào 11,358 ra 929 token, suy luận 3,311 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  363.5s  model chính: vào 12,323 ra 582 token, suy luận 1,393 ký tự
+                → gui(click, key, shot) ⇒ 135 ký tự
+  381.7s  model chính: vào 13,418 ra 628 token, suy luận 1,268 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  387.7s  model chính: vào 13,903 ra 183 token, suy luận 443 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  393.6s  model chính: vào 14,122 ra 143 token, suy luận 235 ký tự
+                → gui(click, wait, shot) ⇒ 262 ký tự
+  396.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  437.8s  model chính: vào 13,344 ra 239 token, suy luận 201 ký tự
+                → gui(click, wait, goto, scroll, fill, shot) ⇒ 36 ký tự
+  448.6s  model chính: vào 13,541 ra 145 token, suy luận 229 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  455.5s  model chính: vào 13,658 ra 143 token, suy luận 175 ký tự
+                → gui(click, wait, goto, shot) ⇒ 36 ký tự
+  466.6s  model chính: vào 13,837 ra 191 token, suy luận 94 ký tự
+                → gui(scroll, shot) ⇒ 15 ký tự
+                → bash(lệnh thường; 161 ký tự) ⇒ 87 ký tự
+  471.8s  model chính: vào 14,111 ra 231 token, suy luận 192 ký tự
+                → finish ⇒ 592 ký tự
+  472.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  473.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  488.2s        ! model chính: treo hoặc mất kết nối sau 36 giây, lần thử 2
+  532.1s  model chính: vào 14,527 ra 308 token, suy luận 606 ký tự
+                → finish ⇒ 279 ký tự
+  532.6s        = báo xong lần 2; kết quả soát tới lúc này: none
+  532.6s        = chấp nhận bài: unverified

@@ -1,0 +1,25 @@
+d5.don-hang-b2b.s0104
+kết thúc: finished | 125 giây | người soát: ok | trạng thái: checked
+lời gọi được 9 | 429 2 | treo, lỗi 0 | token 68,370
+
+    1.4s        ! chọn link: bị 429 sau 0 giây, lần thử 1
+   34.5s  chọn link: vào 881 ra 144 token, suy luận 567 ký tự
+   39.6s  chọn link: vào 988 ra 279 token, suy luận 931 ký tự
+   47.3s  model chính: vào 4,757 ra 541 token, suy luận 1,168 ký tự
+                → bash(python; 416 ký tự) ⇒ 3,281 ký tự
+                → bash(web.get×1, python; 164 ký tự) ⇒ 1,490 ký tự
+   54.6s  model chính: vào 7,715 ra 654 token, suy luận 1,417 ký tự
+                → bash(web.get×2, python; 432 ký tự) ⇒ 962 ký tự
+                → bash(web.get×1, python; 186 ký tự) ⇒ 499 ký tự
+   78.0s  model chính: vào 8,970 ra 1,566 token, suy luận 5,092 ký tự
+                → bash(web.get×1, web.submit×1, python; 314 ký tự) ⇒ 980 ký tự
+   78.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   92.5s  model chính: vào 10,910 ra 330 token, suy luận 213 ký tự
+                → bash(web.get×2, web.submit×1, python; 402 ký tự) ⇒ 1,925 ký tự
+  101.3s  model chính: vào 12,131 ra 487 token, suy luận 1,239 ký tự
+                → bash(web.get×1, python; 310 ký tự) ⇒ 428 ký tự
+  108.8s  model chính: vào 11,127 ra 499 token, suy luận 662 ký tự
+                → finish ⇒ 29 ký tự
+  109.6s        = báo xong lần 1; kết quả soát tới lúc này: none
+  125.2s  người soát: vào 5,053 ra 1,338 token, suy luận 4,573 ký tự
+  125.2s        = chấp nhận bài: checked

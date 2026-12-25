@@ -1,0 +1,28 @@
+d3.khoi-phuc-sao-luu.s0105
+kết thúc: finished | 210 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 11 | 429 2 | treo, lỗi 0 | token 220,270
+
+   20.2s  đọc ảnh: vào 5,836 ra 2,206 token, suy luận 0 ký tự
+   32.2s  đọc ảnh: vào 10,643 ra 5,206 token, suy luận 0 ký tự
+   43.5s  model chính: vào 11,107 ra 893 token, suy luận 1,975 ký tự
+                → bash(python; 489 ký tự) ⇒ 84 ký tự  [exit 2]
+                → bash(lệnh thường; 92 ký tự) ⇒ 6,903 ký tự
+   44.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   61.1s  model chính: vào 15,255 ra 476 token, suy luận 529 ký tự
+                → bash(lệnh thường; 79 ký tự) ⇒ 3,357 ký tự
+                → bash(python; 675 ký tự) ⇒ 1,713 ký tự
+   81.1s  model chính: vào 19,312 ra 2,563 token, suy luận 6,484 ký tự
+                → bash(python; 359 ký tự) ⇒ 858 ký tự
+  101.3s  model chính: vào 22,308 ra 2,660 token, suy luận 2,626 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+                → bash(python; 5385 ký tự) ⇒ 1,120 ký tự
+  102.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  134.4s  model chính: vào 25,713 ra 1,917 token, suy luận 6,031 ký tự
+                → bash(lệnh thường; 274 ký tự) ⇒ 1,010 ký tự
+  140.8s  model chính: vào 25,038 ra 774 token, suy luận 786 ký tự
+                → finish ⇒ 1,088 ký tự
+  199.6s  người soát: vào 12,432 ra 8,500 token, suy luận 19,695 ký tự | BỊ CẮT
+  204.9s  model chính: vào 23,611 ra 735 token, suy luận 2,178 ký tự
+                → view(1 mục) ⇒ 66 ký tự
+  209.8s  model chính: vào 22,657 ra 428 token, suy luận 159 ký tự
+                → finish ⇒ 29 ký tự

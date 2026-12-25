@@ -1,0 +1,24 @@
+d6.ap-dung-ma-giam-gia.s0103
+kết thúc: finished | 91 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 1 | treo, lỗi 0 | token 135,398
+
+    2.3s  model chính: vào 6,316 ra 313 token, suy luận 81 ký tự
+                → bash(web.get×1, python; 173 ký tự) ⇒ 6,703 ký tự
+                → bash(web.get×1, python; 445 ký tự) ⇒ 3,324 ký tự
+    8.1s  model chính: vào 12,164 ra 604 token, suy luận 760 ký tự
+                → bash(web.crawl×1, python; 473 ký tự) ⇒ 1,268 ký tự
+                → bash(web.get×1, python; 372 ký tự) ⇒ 5,700 ký tự
+   11.7s  model chính: vào 16,069 ra 265 token, suy luận 491 ký tự
+                → bash(web.get×1, python; 234 ký tự) ⇒ 2,796 ký tự
+   28.4s  model chính: vào 17,653 ra 2,306 token, suy luận 5,172 ký tự
+                → bash(web.get×1, web.submit×1, python; 545 ký tự) ⇒ 157 ký tự  [exit 1; lỗi Python ValueError]
+   32.1s  model chính: vào 20,030 ra 250 token, suy luận 101 ký tự
+                → bash(web.get×1, web.submit×1, python; 443 ký tự) ⇒ 4,843 ký tự
+   37.5s  model chính: vào 17,718 ra 470 token, suy luận 128 ký tự
+                → bash(web.get×2, web.submit×1, python; 997 ký tự) ⇒ 2,067 ký tự
+   41.4s  model chính: vào 16,579 ra 179 token, suy luận 177 ký tự
+                → bash(web.get×1, python; 233 ký tự) ⇒ 262 ký tự
+   45.0s  model chính: vào 15,917 ra 588 token, suy luận 68 ký tự
+                → finish ⇒ 28 ký tự
+   62.6s        ! người soát: bị 429 sau 0 giây, lần thử 1
+   91.0s  người soát: vào 6,695 ra 1,282 token, suy luận 4,054 ký tự

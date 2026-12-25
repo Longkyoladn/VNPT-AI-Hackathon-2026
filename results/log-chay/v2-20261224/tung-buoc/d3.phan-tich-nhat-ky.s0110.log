@@ -1,0 +1,22 @@
+d3.phan-tich-nhat-ky.s0110
+kết thúc: finished | 70 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 0 | treo, lỗi 0 | token 65,537
+
+    4.0s  đọc ảnh: vào 662 ra 117 token, suy luận 0 ký tự
+    6.8s  model chính: vào 4,160 ra 184 token, suy luận 242 ký tự
+                → bash(lệnh thường; 124 ký tự) ⇒ 1,011 ký tự
+                → bash(lệnh thường; 73 ký tự) ⇒ 1,957 ký tự
+   11.0s  model chính: vào 5,565 ra 654 token, suy luận 2,001 ký tự
+                → view(1 mục) ⇒ 48 ký tự
+                → bash(lệnh thường; 120 ký tự) ⇒ 154 ký tự
+   25.9s  model chính: vào 6,726 ra 2,307 token, suy luận 927 ký tự
+                → bash(python; 5596 ký tự) ⇒ 516 ký tự
+   28.3s  model chính: vào 9,355 ra 241 token, suy luận 204 ký tự
+                → edit(1 chỗ) ⇒ 55 ký tự
+   34.3s  model chính: vào 9,636 ra 132 token, suy luận 326 ký tự
+                → bash(lệnh thường; 71 ký tự) ⇒ 239 ký tự
+   36.0s  model chính: vào 9,455 ra 79 token, suy luận 56 ký tự
+                → bash(python; 112 ký tự) ⇒ 893 ký tự
+   42.5s  model chính: vào 9,800 ra 423 token, suy luận 483 ký tự
+                → finish ⇒ 28 ký tự
+   69.9s  người soát: vào 4,991 ra 1,050 token, suy luận 3,058 ký tự

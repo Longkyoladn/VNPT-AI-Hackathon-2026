@@ -1,0 +1,19 @@
+d2.bang-cong-luong.s0101
+kết thúc: finished | 166 giây | người soát: failed | trạng thái: unverified
+lời gọi được 6 | 429 0 | treo, lỗi 1 | token 83,866
+
+    2.7s  model chính: vào 4,270 ra 133 token, suy luận 133 ký tự
+                → bash(python; 242 ký tự) ⇒ 5,851 ký tự
+   32.4s  model chính: vào 7,242 ra 4,277 token, suy luận 6,957 ký tự
+                → bash(python; 4859 ký tự) ⇒ 1,384 ký tự
+   75.5s  model chính: vào 12,540 ra 3,646 token, suy luận 5,239 ký tự
+                → bash(python; 410 ký tự) ⇒ 1,372 ký tự
+   81.9s  model chính: vào 17,119 ra 501 token, suy luận 923 ký tự
+                → finish ⇒ 1,309 ký tự
+   82.7s        = báo xong lần 1; kết quả soát tới lúc này: none
+  136.5s        ! model chính: HTTP 502 sau 5 giây, lần thử 1
+  136.5s  người soát: vào 6,758 ra 8,500 token, suy luận 18,944 ký tự | BỊ CẮT
+  165.3s  model chính: vào 18,398 ra 482 token, suy luận 796 ký tự
+                → finish ⇒ 70 ký tự
+  166.0s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  166.0s        = chấp nhận bài: unverified

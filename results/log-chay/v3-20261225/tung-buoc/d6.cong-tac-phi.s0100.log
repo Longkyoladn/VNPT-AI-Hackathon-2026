@@ -1,0 +1,37 @@
+d6.cong-tac-phi.s0100
+kết thúc: finished | 170 giây | người soát: ok | trạng thái: checked
+lời gọi được 14 | 429 2 | treo, lỗi 0 | token 119,506
+
+    5.9s  chọn link: vào 837 ra 233 token, suy luận 953 ký tự
+   18.2s  chọn link: vào 928 ra 299 token, suy luận 1,250 ký tự
+   25.3s  model chính: vào 3,802 ra 195 token, suy luận 70 ký tự
+                → bash(python; 157 ký tự) ⇒ 2,158 ký tự
+                → bash(python; 237 ký tự) ⇒ 431 ký tự  [exit 1; lỗi Python AttributeError]
+   29.2s  model chính: vào 5,243 ra 272 token, suy luận 269 ký tự
+                → bash(python; 521 ký tự) ⇒ 482 ký tự
+   37.1s  model chính: vào 5,821 ra 592 token, suy luận 883 ký tự
+                → bash(python; 330 ký tự) ⇒ 2,299 ký tự
+                → bash(web.download×1, python; 300 ký tự) ⇒ 4,477 ký tự
+   42.2s  model chính: vào 8,748 ra 312 token, suy luận 569 ký tự
+                → bash(web.get×3, python; 373 ký tự) ⇒ 1,161 ký tự
+   48.7s  model chính: vào 9,657 ra 633 token, suy luận 1,404 ký tự
+                → bash(python; 271 ký tự) ⇒ 210 ký tự
+                → bash(web.get×1, python; 327 ký tự) ⇒ 638 ký tự
+   49.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   77.3s  model chính: vào 10,001 ra 1,620 token, suy luận 4,175 ký tự
+                → bash(python; 232 ký tự) ⇒ 272 ký tự
+                → bash(web.get×1, python; 181 ký tự) ⇒ 294 ký tự
+   92.2s  model chính: vào 11,840 ra 1,308 token, suy luận 497 ký tự
+                → bash(python; 2749 ký tự) ⇒ 504 ký tự
+   98.3s  model chính: vào 11,805 ra 217 token, suy luận 191 ký tự
+                → bash(web.get×1, web.submit×1, python; 235 ký tự) ⇒ 948 ký tự
+  101.2s  model chính: vào 12,285 ra 251 token, suy luận 74 ký tự
+                → bash(web.get×4, web.submit×2, python; 471 ký tự) ⇒ 1,546 ký tự
+  101.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  131.6s  model chính: vào 13,159 ra 309 token, suy luận 104 ký tự
+                → bash(web.get×1, python; 668 ký tự) ⇒ 236 ký tự
+  145.7s  model chính: vào 12,476 ra 858 token, suy luận 737 ký tự
+                → finish ⇒ 29 ký tự
+  146.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  170.0s  người soát: vào 3,095 ra 2,710 token, suy luận 7,912 ký tự
+  170.0s        = chấp nhận bài: checked

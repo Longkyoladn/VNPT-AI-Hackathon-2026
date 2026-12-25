@@ -1,0 +1,23 @@
+d2.bang-cong-luong.s0101
+kết thúc: finished | 334 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 8 | 429 5 | treo, lỗi 0 | token 128,886
+
+    0.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   17.3s  model chính: vào 4,136 ra 168 token, suy luận 173 ký tự
+                → bash(python; 295 ký tự) ⇒ 5,852 ký tự
+   60.6s  model chính: vào 7,144 ra 3,402 token, suy luận 5,691 ký tự
+                → bash(python; 3977 ký tự) ⇒ 1,859 ký tự
+   61.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  106.1s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  106.1s  model chính: vào 11,804 ra 5,000 token, suy luận 8,884 ký tự | BỊ CẮT
+  175.6s  model chính: vào 16,833 ra 4,147 token, suy luận 7,245 ký tự
+                → bash(python; 402 ký tự) ⇒ 924 ký tự
+  176.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  197.2s  model chính: vào 21,733 ra 299 token, suy luận 172 ký tự
+                → finish ⇒ 1,309 ký tự
+  273.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  273.8s  người soát: vào 6,520 ra 8,500 token, suy luận 18,256 ký tự | BỊ CẮT
+  326.1s  model chính: vào 20,417 ra 580 token, suy luận 1,169 ký tự
+                → bash(python; 383 ký tự) ⇒ 733 ký tự
+  333.4s  model chính: vào 17,770 ra 433 token, suy luận 289 ký tự
+                → finish ⇒ 29 ký tự

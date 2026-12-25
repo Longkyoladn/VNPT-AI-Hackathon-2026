@@ -1,0 +1,42 @@
+d5.don-hang-b2b.s0100
+kết thúc: finished | 404 giây | người soát: ok | trạng thái: checked
+lời gọi được 15 | 429 5 | treo, lỗi 2 | token 216,598
+
+    2.0s        ! chọn link: treo hoặc mất kết nối sau 35 giây, lần thử 1
+   37.1s        = khảo sát web: không chọn được link (lỗi gateway)
+   59.4s  chọn link: vào 2,156 ra 2,604 token, suy luận 8,672 ký tự
+   67.0s  chọn link: vào 1,082 ra 219 token, suy luận 847 ký tự
+   76.1s  model chính: vào 7,174 ra 345 token, suy luận 366 ký tự
+                → bash(web.download×1, python; 275 ký tự) ⇒ 771 ký tự
+                → bash(python; 248 ký tự) ⇒ 3,395 ký tự
+   81.8s  model chính: vào 9,764 ra 98 token, suy luận 178 ký tự
+                → bash(lệnh thường; 67 ký tự) ⇒ 1,493 ký tự
+   90.2s  model chính: vào 10,357 ra 310 token, suy luận 549 ký tự
+                → bash(web.download×1, python; 253 ký tự) ⇒ 1,258 ký tự
+   97.8s  model chính: vào 11,089 ra 850 token, suy luận 3,071 ký tự
+                → view(1 mục) ⇒ 58 ký tự
+   98.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  170.2s  model chính: vào 12,239 ra 4,147 token, suy luận 12,414 ký tự
+                → bash(web.get×1, python; 440 ký tự) ⇒ 6,724 ký tự
+  170.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  189.7s  model chính: vào 17,381 ra 180 token, suy luận 461 ký tự
+                → bash(lệnh thường; 78 ký tự) ⇒ 6,723 ký tự
+  198.0s  model chính: vào 19,878 ra 1,497 token, suy luận 3,835 ký tự
+                → view(1 mục) ⇒ 59 ký tự
+  198.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  248.1s  model chính: vào 21,532 ra 259 token, suy luận 504 ký tự
+                → view(1 mục) ⇒ 59 ký tự
+  269.4s  model chính: vào 21,506 ra 2,876 token, suy luận 1,397 ký tự
+                → bash(web.post_json×3, python; 5684 ký tự) ⇒ 419 ký tự
+  270.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  302.5s        ! model chính: treo hoặc mất kết nối sau 4 giây, lần thử 2
+  321.9s  model chính: vào 18,885 ra 421 token, suy luận 1,203 ký tự
+                → bash(python; 31 ký tự) ⇒ 762 ký tự
+  326.0s  model chính: vào 17,578 ra 251 token, suy luận 199 ký tự
+                → bash(web.get×3, python; 520 ký tự) ⇒ 1,012 ký tự
+  326.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  374.9s  model chính: vào 17,272 ra 627 token, suy luận 656 ký tự
+                → finish ⇒ 255 ký tự
+  375.8s        = báo xong lần 1; kết quả soát tới lúc này: none
+  403.8s  người soát: vào 8,480 ra 5,541 token, suy luận 16,777 ký tự
+  403.8s        = chấp nhận bài: checked

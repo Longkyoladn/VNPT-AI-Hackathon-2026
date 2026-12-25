@@ -1,0 +1,66 @@
+d3.ra-soat-du-lieu-ca-nhan.s0106
+kết thúc: finished | 465 giây | người soát: failed | trạng thái: unverified
+lời gọi được 28 | 429 4 | treo, lỗi 1 | token 707,628
+
+   14.5s  đọc ảnh: vào 4,857 ra 1,229 token, suy luận 0 ký tự
+   20.0s  đọc ảnh: vào 11,492 ra 2,473 token, suy luận 0 ký tự
+   20.5s  đọc ảnh: vào 11,006 ra 2,371 token, suy luận 0 ký tự
+   47.9s  model chính: vào 12,699 ra 4,260 token, suy luận 8,158 ký tự
+                → bash(lệnh thường; 97 ký tự) ⇒ 2,676 ký tự
+                → bash(lệnh thường; 274 ký tự) ⇒ 4 ký tự
+                → view(4 mục) ⇒ 201 ký tự
+   89.5s  model chính: vào 19,435 ra 4,148 token, suy luận 6,862 ký tự
+                → bash(python; 6911 ký tự) ⇒ 3,892 ký tự
+  122.0s  model chính: vào 25,040 ra 5,000 token, suy luận 7,721 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 184 ký tự  [KHÔNG CHẠY]
+  138.9s  model chính: vào 28,241 ra 1,840 token, suy luận 78 ký tự
+                → bash(lệnh thường; 5470 ký tự) ⇒ 22 ký tự
+  146.5s  model chính: vào 30,111 ra 859 token, suy luận 1,198 ký tự
+                → edit(2 chỗ) ⇒ 52 ký tự
+  152.9s  model chính: vào 26,728 ra 639 token, suy luận 142 ký tự
+                → bash(python; 1710 ký tự) ⇒ 961 ký tự  [lỗi Python NameError]
+  153.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  177.0s  model chính: vào 22,961 ra 121 token, suy luận 210 ký tự
+                → bash(python; 78 ký tự) ⇒ 3,917 ký tự
+  200.8s  model chính: vào 22,076 ra 1,288 token, suy luận 2,775 ký tự
+                → bash(python; 575 ký tự) ⇒ 901 ký tự
+  220.7s  model chính: vào 22,367 ra 2,619 token, suy luận 5,011 ký tự
+                → bash(python; 1055 ký tự) ⇒ 3,087 ký tự
+  224.5s  model chính: vào 26,313 ra 207 token, suy luận 563 ký tự
+                → bash(lệnh thường; 44 ký tự) ⇒ 376 ký tự
+  227.5s  model chính: vào 26,289 ra 334 token, suy luận 107 ký tự
+                → edit(1 chỗ) ⇒ 52 ký tự
+  228.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  236.8s  model chính: vào 25,273 ra 76 token, suy luận 99 ký tự
+                → bash(python; 77 ký tự) ⇒ 2,696 ký tự
+  261.6s  model chính: vào 25,905 ra 2,718 token, suy luận 5,094 ký tự
+                → bash(python; 1067 ký tự) ⇒ 1,141 ký tự  [exit 1; lỗi Python NameError]
+  265.2s  model chính: vào 26,295 ra 270 token, suy luận 147 ký tự
+                → bash(python; 653 ký tự) ⇒ 782 ký tự  [exit 1; lỗi Python ValueError]
+  268.5s  model chính: vào 26,864 ra 280 token, suy luận 155 ký tự
+                → bash(python; 667 ký tự) ⇒ 156 ký tự  [exit 1; lỗi Python NameError]
+  271.5s  model chính: vào 27,215 ra 75 token, suy luận 129 ký tự
+                → bash(lệnh thường; 50 ký tự) ⇒ 286 ký tự
+  283.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  295.8s  model chính: vào 26,599 ra 156 token, suy luận 377 ký tự
+                → bash(lệnh thường; 81 ký tự) ⇒ 31 ký tự
+  301.6s  model chính: vào 24,601 ra 308 token, suy luận 692 ký tự
+                → bash(python; 218 ký tự) ⇒ 1,171 ký tự
+  306.0s  model chính: vào 25,261 ra 300 token, suy luận 481 ký tự
+                → bash(lệnh thường; 75 ký tự) ⇒ 826 ký tự
+  336.1s  model chính: vào 25,996 ra 1,980 token, suy luận 3,717 ký tự
+                → bash(lệnh thường; 47 ký tự) ⇒ 2,366 ký tự
+  336.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  363.0s  model chính: vào 28,829 ra 812 token, suy luận 787 ký tự
+                → bash(python; 1713 ký tự) ⇒ 3,030 ký tự
+  370.3s  model chính: vào 31,189 ra 592 token, suy luận 349 ký tự
+                → bash(python; 1327 ký tự) ⇒ 215 ký tự
+  374.5s  model chính: vào 31,755 ra 297 token, suy luận 56 ký tự
+                → finish ⇒ 1,923 ký tự
+  375.6s        = báo xong lần 1; kết quả soát tới lúc này: none
+  409.2s        ! model chính: treo hoặc mất kết nối sau 50 giây, lần thử 1
+  409.2s  người soát: vào 15,182 ra 8,500 token, suy luận 15,796 ký tự | BỊ CẮT
+  463.7s  model chính: vào 32,877 ra 420 token, suy luận 371 ký tự
+                → finish ⇒ 70 ký tự
+  465.2s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  465.2s        = chấp nhận bài: unverified

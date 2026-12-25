@@ -1,0 +1,73 @@
+d6.han-muc-cong-no.s0100
+kết thúc: finished | 338 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 32 | 429 3 | treo, lỗi 1 | token 358,209
+
+    6.7s  model chính: vào 4,098 ra 423 token, suy luận 914 ký tự
+                → bash(curl; 201 ký tự) ⇒ 332 ký tự
+                → bash(curl; 184 ký tự) ⇒ 178 ký tự  [exit 1]
+   13.1s  model chính: vào 4,787 ra 237 token, suy luận 380 ký tự
+                → bash(curl; 248 ký tự) ⇒ 151 ký tự
+   24.9s  model chính: vào 5,091 ra 245 token, suy luận 663 ký tự
+                → bash(lệnh thường; 142 ký tự) ⇒ 98 ký tự
+   29.0s  model chính: vào 5,388 ra 325 token, suy luận 876 ký tự
+                → bash(lệnh thường; 266 ký tự) ⇒ 430 ký tự
+   32.1s  model chính: vào 5,898 ra 305 token, suy luận 862 ký tự
+                → gui(click, wait, shot) ⇒ 35 ký tự
+   39.9s  model chính: vào 7,137 ra 264 token, suy luận 406 ký tự
+                → gui(key×8, shot) ⇒ 35 ký tự
+   47.9s  model chính: vào 8,335 ra 262 token, suy luận 530 ký tự
+                → gui(click, key×3, shot) ⇒ 35 ký tự
+   51.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   68.1s  model chính: vào 8,653 ra 283 token, suy luận 254 ký tự
+                → gui(click, key×10, shot) ⇒ 35 ký tự
+   75.7s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  111.7s  model chính: vào 8,971 ra 318 token, suy luận 801 ký tự
+                → gui(triple_click, type, key×2, shot) ⇒ 36 ký tự
+  120.0s  model chính: vào 9,325 ra 520 token, suy luận 2,068 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  123.9s  model chính: vào 9,881 ra 185 token, suy luận 513 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  137.0s  model chính: vào 10,102 ra 821 token, suy luận 3,064 ký tự
+                → gui(click, key×2, shot) ⇒ 36 ký tự
+  143.0s  model chính: vào 10,959 ra 144 token, suy luận 312 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  149.1s  model chính: vào 11,139 ra 607 token, suy luận 742 ký tự
+                → bash(lệnh thường; 495 ký tự) ⇒ 5 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  153.5s  model chính: vào 11,581 ra 213 token, suy luận 217 ký tự
+                → gui(goto, wait, shot) ⇒ 36 ký tự
+  160.9s  model chính: vào 11,830 ra 165 token, suy luận 116 ký tự
+                → gui(goto, wait, shot) ⇒ 36 ký tự
+  171.6s  model chính: vào 11,565 ra 238 token, suy luận 347 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  178.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  194.3s  model chính: vào 11,839 ra 245 token, suy luận 567 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  203.3s  model chính: vào 12,120 ra 266 token, suy luận 358 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  207.6s  model chính: vào 12,422 ra 189 token, suy luận 304 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  217.2s  model chính: vào 12,647 ra 792 token, suy luận 1,548 ký tự
+                → gui(goto, wait, shot) ⇒ 36 ký tự
+  224.4s  model chính: vào 13,475 ra 160 token, suy luận 215 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  236.1s  model chính: vào 13,671 ra 1,501 token, suy luận 2,928 ký tự
+                → gui(goto, wait, shot) ⇒ 36 ký tự
+  242.2s  model chính: vào 15,208 ra 158 token, suy luận 190 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  248.9s  model chính: vào 15,402 ra 130 token, suy luận 153 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  256.1s  model chính: vào 15,447 ra 172 token, suy luận 201 ký tự
+                → gui(goto, wait×2, click, shot) ⇒ 36 ký tự
+  265.4s  model chính: vào 15,655 ra 265 token, suy luận 380 ký tự
+                → gui(fill×2, click, wait, shot) ⇒ 36 ký tự
+  272.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  307.8s  model chính: vào 15,241 ra 151 token, suy luận 86 ký tự
+                → gui(goto, wait×2, click, shot) ⇒ 36 ký tự
+  316.0s  model chính: vào 15,428 ra 179 token, suy luận 111 ký tự
+                → gui(click×2, wait×2, goto, shot) ⇒ 36 ký tự
+  324.8s  model chính: vào 15,643 ra 175 token, suy luận 198 ký tự
+                → bash(python; 222 ký tự) ⇒ 248 ký tự
+  329.9s  model chính: vào 15,981 ra 308 token, suy luận 158 ký tự
+                → finish ⇒ 29 ký tự
+  337.6s  người soát: vào 2,248 ra 796 token, suy luận 2,538 ký tự

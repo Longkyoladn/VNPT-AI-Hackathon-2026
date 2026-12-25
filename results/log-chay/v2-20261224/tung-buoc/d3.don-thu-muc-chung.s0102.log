@@ -1,0 +1,23 @@
+d3.don-thu-muc-chung.s0102
+kết thúc: finished | 326 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 8 | 429 2 | treo, lỗi 3 | token 157,063
+
+    7.7s  đọc ảnh: vào 1,893 ra 1,002 token, suy luận 0 ký tự
+   39.7s  model chính: vào 7,844 ra 4,182 token, suy luận 9,235 ký tự
+                → bash(lệnh thường; 642 ký tự) ⇒ 2,154 ký tự
+   48.8s  model chính: vào 13,426 ra 498 token, suy luận 919 ký tự
+                → view(8 mục) ⇒ 450 ký tự
+   52.9s  model chính: vào 17,074 ra 362 token, suy luận 535 ký tự
+                → view(8 mục) ⇒ 450 ký tự
+   68.8s  model chính: vào 25,018 ra 3,158 token, suy luận 6,576 ký tự
+                → view(7 mục) ⇒ 386 ký tự
+   69.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   77.6s        ! model chính: treo hoặc mất kết nối sau 47 giây, lần thử 2
+  143.2s  model chính: vào 30,342 ra 3,211 token, suy luận 1,999 ký tự
+                → bash(python; 5868 ký tự) ⇒ 4,563 ký tự
+  143.7s        ! model chính: treo hoặc mất kết nối sau 47 giây, lần thử 1
+  190.3s        ! model chính: bị 429 sau 0 giây, lần thử 2
+  197.1s        ! model chính: treo hoặc mất kết nối sau 63 giây, lần thử 3
+  271.4s  model chính: vào 31,327 ra 453 token, suy luận 665 ký tự
+                → finish ⇒ 255 ký tự
+  325.8s  người soát: vào 11,311 ra 5,962 token, suy luận 13,895 ký tự

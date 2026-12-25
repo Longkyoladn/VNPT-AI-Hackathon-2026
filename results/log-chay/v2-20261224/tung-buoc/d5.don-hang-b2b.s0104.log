@@ -1,0 +1,25 @@
+d5.don-hang-b2b.s0104
+kết thúc: finished | 79 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 10 | 429 0 | treo, lỗi 0 | token 104,864
+
+   11.0s  model chính: vào 4,626 ra 512 token, suy luận 1,172 ký tự
+                → bash(python; 266 ký tự) ⇒ 492 ký tự
+                → bash(python; 251 ký tự) ⇒ 3,176 ký tự
+   15.7s  model chính: vào 7,079 ra 324 token, suy luận 1,050 ký tự
+                → bash(web.get×1, web.crawl×1, python; 178 ký tự) ⇒ 1,375 ký tự
+   23.2s  model chính: vào 8,055 ra 290 token, suy luận 533 ký tự
+                → bash(web.get×1, python, curl; 329 ký tự) ⇒ 3,156 ký tự
+   29.9s  model chính: vào 9,494 ra 1,095 token, suy luận 3,081 ký tự
+                → bash(web.get×1, python; 480 ký tự) ⇒ 1,536 ký tự
+                → bash(web.get×1, web.crawl×1, python; 152 ký tự) ⇒ 1,154 ký tự
+   35.3s  model chính: vào 11,626 ra 808 token, suy luận 2,327 ký tự
+                → bash(web.get×1, web.submit×2, python; 417 ký tự) ⇒ 919 ký tự
+   37.6s  model chính: vào 11,517 ra 250 token, suy luận 468 ký tự
+                → bash(web.get×1, python; 145 ký tự) ⇒ 3,421 ký tự
+   43.2s  model chính: vào 13,232 ra 561 token, suy luận 1,138 ký tự
+                → bash(web.get×2, web.submit×1, python; 443 ký tự) ⇒ 3,189 ký tự
+   46.2s  model chính: vào 14,345 ra 385 token, suy luận 501 ký tự
+                → bash(python, curl; 636 ký tự) ⇒ 220 ký tự
+   67.3s  model chính: vào 13,875 ra 753 token, suy luận 588 ký tự
+                → finish ⇒ 28 ký tự
+   79.2s  người soát: vào 5,133 ra 904 token, suy luận 3,281 ký tự

@@ -1,0 +1,34 @@
+d1.dieu-chinh-ton-kho.s0105
+kết thúc: finished | 401 giây | người soát: unclear | trạng thái: chưa ghi
+lời gọi được 12 | 429 5 | treo, lỗi 1 | token 165,716
+
+    1.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   28.5s  model chính: vào 5,978 ra 526 token, suy luận 882 ký tự
+                → bash(web.crawl×1, python; 550 ký tự) ⇒ 2,453 ký tự
+   34.2s  model chính: vào 7,649 ra 424 token, suy luận 706 ký tự
+                → bash(web.crawl×1, python; 487 ký tự) ⇒ 852 ký tự
+   46.5s  model chính: vào 8,465 ra 587 token, suy luận 806 ký tự
+                → bash(web.details×1, web.get×3, python; 887 ký tự) ⇒ 1,923 ký tự  [lỗi Python AttributeError]
+   47.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  101.4s  model chính: vào 9,890 ra 1,956 token, suy luận 2,709 ký tự
+                → bash(web.get×2, python; 2379 ký tự) ⇒ 1,512 ký tự
+  112.3s  model chính: vào 12,642 ra 670 token, suy luận 1,787 ký tự
+                → bash(web.get×3, python; 504 ký tự) ⇒ 1,025 ký tự
+  113.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  145.1s  model chính: vào 12,970 ra 218 token, suy luận 101 ký tự
+                → bash(web.get×1, web.submit×1, python; 410 ký tự) ⇒ 819 ký tự
+  152.0s  model chính: vào 13,512 ra 374 token, suy luận 111 ký tự
+                → bash(web.get×1, web.submit×2, python; 895 ký tự) ⇒ 5,180 ký tự
+  165.5s  model chính: vào 15,591 ra 777 token, suy luận 893 ký tự
+                → bash(web.crawl×2, python; 1038 ký tự) ⇒ 620 ký tự
+                → view(1 mục) ⇒ 142 ký tự
+  182.4s  model chính: vào 18,854 ra 665 token, suy luận 639 ký tự
+                → finish ⇒ 2,366 ký tự
+  183.5s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  198.0s        ! người soát: treo hoặc mất kết nối sau 85 giây, lần thử 2
+  287.5s  model chính: vào 20,368 ra 353 token, suy luận 644 ký tự
+                → bash(web.crawl×1, web.details×1, python; 391 ký tự) ⇒ 543 ký tự
+  288.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  326.6s  model chính: vào 21,010 ra 291 token, suy luận 172 ký tự
+                → finish ⇒ 255 ký tự
+  401.4s  người soát: vào 7,025 ra 4,921 token, suy luận 16,690 ký tự

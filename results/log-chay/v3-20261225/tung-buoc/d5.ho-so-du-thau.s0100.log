@@ -1,0 +1,55 @@
+d5.ho-so-du-thau.s0100
+kết thúc: finished | 371 giây | người soát: doubts | trạng thái: unverified
+lời gọi được 24 | 429 4 | treo, lỗi 0 | token 497,754
+
+    5.3s  chọn link: vào 1,019 ra 250 token, suy luận 817 ký tự
+   17.4s  đọc ảnh: vào 3,009 ra 829 token, suy luận 0 ký tự
+   36.1s  đọc ảnh: vào 11,231 ra 2,972 token, suy luận 0 ký tự
+   38.6s  đọc ảnh: vào 11,204 ra 2,843 token, suy luận 0 ký tự
+   39.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   70.0s  model chính: vào 12,694 ra 383 token, suy luận 208 ký tự
+                → bash(python; 271 ký tự) ⇒ 230 ký tự
+                → bash(web.download×2, python; 422 ký tự) ⇒ 1,964 ký tự
+   72.6s  model chính: vào 13,747 ra 47 token, suy luận 55 ký tự
+                → bash(lệnh thường; 24 ký tự) ⇒ 6,724 ký tự
+   78.8s  model chính: vào 16,345 ra 332 token, suy luận 523 ký tự
+                → bash(lệnh thường; 135 ký tự) ⇒ 6,722 ký tự
+  115.6s  model chính: vào 19,161 ra 4,849 token, suy luận 8,355 ký tự
+                → bash(python; 4250 ký tự) ⇒ 1,007 ký tự  [exit 1; lỗi Python ValueError]
+  125.2s  model chính: vào 24,429 ra 192 token, suy luận 168 ký tự
+                → bash(python; 302 ký tự) ⇒ 1,172 ký tự
+  143.4s  model chính: vào 24,931 ra 769 token, suy luận 1,951 ký tự
+                → bash(python; 429 ký tự) ⇒ 417 ký tự
+  152.8s  model chính: vào 23,696 ra 349 token, suy luận 668 ký tự
+                → bash(python; 277 ký tự) ⇒ 802 ký tự
+  161.7s  model chính: vào 22,526 ra 646 token, suy luận 1,186 ký tự
+                → bash(python; 582 ký tự) ⇒ 88 ký tự
+  162.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  186.0s  model chính: vào 18,925 ra 278 token, suy luận 409 ký tự
+                → bash(python; 205 ký tự) ⇒ 4,325 ký tự
+  196.5s  model chính: vào 21,053 ra 1,498 token, suy luận 3,619 ký tự
+                → bash(python; 484 ký tự) ⇒ 521 ký tự
+  204.2s  model chính: vào 22,592 ra 480 token, suy luận 193 ký tự
+                → bash(python; 976 ký tự) ⇒ 1,316 ký tự  [exit 1; lỗi Python KeyError]
+  219.6s  model chính: vào 23,613 ra 860 token, suy luận 2,821 ký tự
+                → bash(lệnh thường; 142 ký tự) ⇒ 232 ký tự
+  238.9s  model chính: vào 24,586 ra 1,612 token, suy luận 1,016 ký tự
+                → bash(python; 3533 ký tự) ⇒ 3,519 ký tự  [exit 1; lỗi Python KeyError]
+  243.5s  model chính: vào 25,950 ra 391 token, suy luận 302 ký tự
+                → bash(python; 701 ký tự) ⇒ 1,632 ký tự
+  251.5s  model chính: vào 26,410 ra 778 token, suy luận 752 ký tự
+                → bash(web.get×1, web.submit×1, python; 1182 ký tự) ⇒ 1,348 ký tự
+  256.5s  model chính: vào 27,555 ra 181 token, suy luận 373 ký tự
+                → bash(web.get×1, python; 95 ký tự) ⇒ 1,231 ký tự
+  267.3s  model chính: vào 27,871 ra 878 token, suy luận 1,012 ký tự
+                → finish ⇒ 2,138 ký tự
+  268.3s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  268.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  343.0s  người soát: vào 11,734 ra 5,906 token, suy luận 16,005 ký tự
+  348.5s  model chính: vào 27,271 ra 404 token, suy luận 1,415 ký tự
+                → bash(lệnh thường; 70 ký tự) ⇒ 1,924 ký tự
+  348.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  369.8s  model chính: vào 27,669 ra 806 token, suy luận 1,122 ký tự
+                → finish ⇒ 70 ký tự
+  370.8s        = báo xong lần 2; kết quả soát tới lúc này: doubts
+  370.8s        = chấp nhận bài: unverified

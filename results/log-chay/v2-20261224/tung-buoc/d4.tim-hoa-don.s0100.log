@@ -1,0 +1,18 @@
+d4.tim-hoa-don.s0100
+kết thúc: finished | 91 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 7 | 429 0 | treo, lỗi 1 | token 39,634
+
+    6.6s  đọc ảnh: vào 3,025 ra 1,547 token, suy luận 0 ký tự
+    9.2s  model chính: vào 4,067 ra 447 token, suy luận 844 ký tự
+                → view(1 mục) ⇒ 41 ký tự
+                → bash(python; 146 ký tự) ⇒ 394 ký tự
+   13.2s  model chính: vào 5,059 ra 467 token, suy luận 1,304 ký tự
+                → view(1 mục) ⇒ 61 ký tự
+   18.7s  model chính: vào 5,957 ra 380 token, suy luận 603 ký tự
+                → bash(python; 418 ký tự) ⇒ 405 ký tự
+   19.1s        ! model chính: treo hoặc mất kết nối sau 59 giây, lần thử 1
+   82.1s  model chính: vào 6,622 ra 403 token, suy luận 594 ký tự
+                → bash(python; 624 ký tự) ⇒ 403 ký tự
+   84.3s  model chính: vào 7,223 ra 245 token, suy luận 231 ký tự
+                → finish ⇒ 28 ký tự
+   91.1s  người soát: vào 2,914 ra 1,278 token, suy luận 3,809 ký tự

@@ -1,0 +1,25 @@
+d6.hoan-tien.s0105
+kết thúc: finished | 100 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 10 | 429 0 | treo, lỗi 0 | token 81,031
+
+    4.2s  model chính: vào 4,359 ra 157 token, suy luận 63 ký tự
+                → bash(web.get×1, python; 180 ký tự) ⇒ 360 ký tự
+                → bash(lệnh thường; 43 ký tự) ⇒ 2,336 ký tự
+    9.2s  model chính: vào 5,534 ra 144 token, suy luận 69 ký tự
+                → bash(web.get×2, python; 274 ký tự) ⇒ 1,153 ký tự
+   30.4s  model chính: vào 6,224 ra 1,652 token, suy luận 4,153 ký tự
+                → bash(lệnh thường; 99 ký tự) ⇒ 11 ký tự
+                → bash(python; 476 ký tự) ⇒ 272 ký tự
+   33.5s  model chính: vào 8,063 ra 244 token, suy luận 603 ký tự
+                → bash(lệnh thường; 48 ký tự) ⇒ 710 ký tự
+   35.3s  model chính: vào 8,587 ra 77 token, suy luận 110 ký tự
+                → bash(lệnh thường; 37 ký tự) ⇒ 3,138 ký tự
+   41.2s  model chính: vào 9,149 ra 628 token, suy luận 1,582 ký tự
+                → bash(web.get×1, web.post_json×1, python; 479 ký tự) ⇒ 114 ký tự
+   43.8s  model chính: vào 9,657 ra 186 token, suy luận 141 ký tự
+                → bash(web.get×3, python; 371 ký tự) ⇒ 960 ký tự
+   46.0s  model chính: vào 9,353 ra 174 token, suy luận 189 ký tự
+                → bash(python; 263 ký tự) ⇒ 252 ký tự
+   79.6s  model chính: vào 9,677 ra 782 token, suy luận 661 ký tự
+                → finish ⇒ 29 ký tự
+  100.4s  người soát: vào 3,758 ra 2,626 token, suy luận 8,211 ký tự

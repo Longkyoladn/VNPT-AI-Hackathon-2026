@@ -1,0 +1,66 @@
+d5.ho-so-du-thau.s0101
+kết thúc: finished | 458 giây | người soát: chưa soát | trạng thái: unverified
+lời gọi được 29 | 429 5 | treo, lỗi 1 | token 535,822
+
+   25.9s  chọn link: vào 2,105 ra 2,821 token, suy luận 9,688 ký tự
+   29.5s  chọn link: vào 958 ra 126 token, suy luận 503 ký tự
+   33.8s        ! đọc ảnh: treo hoặc mất kết nối sau 95 giây, lần thử 1
+   64.7s  đọc ảnh: vào 11,177 ra 2,980 token, suy luận 0 ký tự
+   65.8s  đọc ảnh: vào 11,231 ra 3,091 token, suy luận 0 ký tự
+  129.0s        ! đọc ảnh: bị 429 sau 0 giây, lần thử 1
+  157.1s  đọc ảnh: vào 3,100 ra 829 token, suy luận 0 ký tự
+  160.5s  đọc ảnh: vào 3,100 ra 777 token, suy luận 0 ký tự
+  165.2s  model chính: vào 12,240 ra 296 token, suy luận 229 ký tự
+                → bash(python; 323 ký tự) ⇒ 6,419 ký tự
+                → bash(python; 245 ký tự) ⇒ 1,229 ký tự
+  168.0s  model chính: vào 15,159 ra 155 token, suy luận 77 ký tự
+                → bash(web.download×1, python; 297 ký tự) ⇒ 343 ký tự
+  170.9s  model chính: vào 15,525 ra 132 token, suy luận 119 ký tự
+                → bash(lệnh thường; 113 ký tự) ⇒ 14 ký tự
+                → view(1 mục) ⇒ 53 ký tự
+  180.4s  model chính: vào 15,990 ra 134 token, suy luận 151 ký tự
+                → read_pages(2 mục) ⇒ 1,977 ký tự
+  181.0s        ! đọc ảnh: bị 429 sau 0 giây, lần thử 1
+  218.8s  đọc ảnh: vào 976 ra 606 token, suy luận 0 ký tự
+  226.2s  model chính: vào 16,803 ra 556 token, suy luận 1,836 ký tự
+                → bash(python; 160 ký tự) ⇒ 6,725 ký tự
+  229.5s  model chính: vào 18,110 ra 98 token, suy luận 106 ký tự
+                → bash(lệnh thường; 66 ký tự) ⇒ 6,724 ký tự
+  232.0s  model chính: vào 20,911 ra 195 token, suy luận 128 ký tự
+                → bash(python; 244 ký tự) ⇒ 6,724 ký tự
+  236.8s  model chính: vào 23,769 ra 160 token, suy luận 119 ký tự
+                → bash(python; 209 ký tự) ⇒ 2,705 ký tự
+  237.2s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  275.3s  model chính: vào 24,581 ra 128 token, suy luận 218 ký tự
+                → bash(python; 120 ký tự) ⇒ 1,909 ký tự
+  308.4s  model chính: vào 22,823 ra 2,736 token, suy luận 6,719 ký tự
+                → bash(lệnh thường; 77 ký tự) ⇒ 1,092 ký tự
+  312.3s  model chính: vào 23,574 ra 80 token, suy luận 107 ký tự
+                → bash(lệnh thường; 37 ký tự) ⇒ 713 ký tự
+  322.4s  model chính: vào 21,547 ra 1,780 token, suy luận 1,101 ký tự
+                → bash(python; 3772 ký tự) ⇒ 1,017 ký tự  [exit 1; lỗi Python AttributeError]
+  322.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  339.8s  model chính: vào 23,018 ra 387 token, suy luận 863 ký tự
+                → bash(lệnh thường; 130 ký tự) ⇒ 101 ký tự
+  345.0s  model chính: vào 23,090 ra 197 token, suy luận 51 ký tự
+                → edit(2 chỗ) ⇒ 56 ký tự
+  351.4s  model chính: vào 21,057 ra 171 token, suy luận 365 ký tự
+                → bash(python; 25 ký tự) ⇒ 3,111 ký tự
+  365.5s  model chính: vào 22,783 ra 978 token, suy luận 2,285 ký tự
+                → bash(python; 238 ký tự) ⇒ 1,306 ký tự
+  386.5s  model chính: vào 23,071 ra 1,590 token, suy luận 3,371 ký tự
+                → edit(1 chỗ) ⇒ 56 ký tự
+  406.4s  model chính: vào 24,702 ra 820 token, suy luận 1,900 ký tự
+                → bash(python; 65 ký tự) ⇒ 1,389 ký tự
+  419.7s  model chính: vào 26,332 ra 927 token, suy luận 736 ký tự
+                → bash(web.post_json×1, python; 1498 ký tự) ⇒ 1,521 ký tự
+  426.7s  model chính: vào 26,987 ra 708 token, suy luận 1,648 ký tự
+                → bash(web.get×2, python; 391 ký tự) ⇒ 1,633 ký tự  [web chưa gửi, chờ xác nhận; exit 1; lỗi Python RuntimeError]
+  434.7s  model chính: vào 27,779 ra 1,151 token, suy luận 1,728 ký tự
+                → finish ⇒ 1,393 ký tự
+  435.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  435.8s        = báo xong lần 1; kết quả soát tới lúc này: none
+  456.7s  model chính: vào 28,474 ra 241 token, suy luận 239 ký tự
+                → finish ⇒ 70 ký tự
+  457.8s        = báo xong lần 2; kết quả soát tới lúc này: none
+  457.8s        = chấp nhận bài: unverified

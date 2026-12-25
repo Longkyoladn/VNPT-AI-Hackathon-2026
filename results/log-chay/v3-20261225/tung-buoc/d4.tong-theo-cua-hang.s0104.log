@@ -1,0 +1,19 @@
+d4.tong-theo-cua-hang.s0104
+kết thúc: finished | 139 giây | người soát: ok | trạng thái: checked
+lời gọi được 6 | 429 0 | treo, lỗi 1 | token 57,064
+
+   19.6s  đọc ảnh: vào 3,002 ra 1,321 token, suy luận 0 ký tự
+   30.9s  model chính: vào 3,734 ra 1,082 token, suy luận 2,645 ký tự
+                → view(4 mục) ⇒ 167 ký tự
+                → view(3 mục) ⇒ 145 ký tự
+   47.6s  model chính: vào 7,689 ra 2,994 token, suy luận 8,221 ký tự
+                → view(7 mục) ⇒ 293 ký tự
+                → view(7 mục) ⇒ 313 ký tự
+   48.6s        ! model chính: treo hoặc mất kết nối sau 48 giây, lần thử 1
+  112.7s  model chính: vào 13,785 ra 1,941 token, suy luận 3,694 ký tự
+                → bash(python; 1672 ký tự) ⇒ 815 ký tự
+  117.7s  model chính: vào 16,170 ra 311 token, suy luận 300 ký tự
+                → finish ⇒ 29 ký tự
+  118.4s        = báo xong lần 1; kết quả soát tới lúc này: none
+  139.1s  người soát: vào 2,645 ra 2,390 token, suy luận 4,516 ký tự
+  139.1s        = chấp nhận bài: checked

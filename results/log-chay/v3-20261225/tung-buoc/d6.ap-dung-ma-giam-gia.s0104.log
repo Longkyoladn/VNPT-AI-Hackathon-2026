@@ -1,0 +1,28 @@
+d6.ap-dung-ma-giam-gia.s0104
+kết thúc: finished | 237 giây | người soát: ok | trạng thái: checked
+lời gọi được 10 | 429 4 | treo, lỗi 0 | token 143,369
+
+    1.3s        ! chọn link: bị 429 sau 0 giây, lần thử 1
+   28.9s  chọn link: vào 1,079 ra 257 token, suy luận 833 ký tự
+   42.2s  chọn link: vào 3,048 ra 909 token, suy luận 2,957 ký tự
+   50.3s  model chính: vào 10,769 ra 219 token, suy luận 85 ký tự
+                → bash(python; 445 ký tự) ⇒ 708 ký tự
+   61.7s  model chính: vào 11,421 ra 234 token, suy luận 187 ký tự
+                → bash(web.get×1, python; 312 ký tự) ⇒ 2,566 ký tự
+   62.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   82.5s  model chính: vào 12,873 ra 442 token, suy luận 446 ký tự
+                → bash(web.get×1, python; 298 ký tự) ⇒ 5,790 ký tự
+                → bash(web.get×1, python; 306 ký tự) ⇒ 2,650 ký tự
+  122.0s  model chính: vào 17,326 ra 3,021 token, suy luận 6,216 ký tự
+                → bash(web.get×2, web.submit×1, python; 321 ký tự) ⇒ 901 ký tự
+  122.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  138.0s  model chính: vào 20,790 ra 402 token, suy luận 80 ký tự
+                → bash(web.get×4, web.submit×2, python; 725 ký tự) ⇒ 2,596 ký tự
+  150.1s  model chính: vào 22,341 ra 538 token, suy luận 98 ký tự
+                → bash(web.get×1, python; 1093 ký tự) ⇒ 995 ký tự
+  159.6s  model chính: vào 22,478 ra 912 token, suy luận 492 ký tự
+                → finish ⇒ 29 ký tự
+  160.9s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  160.9s        = báo xong lần 1; kết quả soát tới lúc này: none
+  236.9s  người soát: vào 11,559 ra 2,751 token, suy luận 8,438 ký tự
+  237.0s        = chấp nhận bài: checked

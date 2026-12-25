@@ -1,0 +1,47 @@
+d2.duyet-don-nghi-phep.s0106
+kết thúc: finished | 234 giây | người soát: ok | trạng thái: checked
+lời gọi được 20 | 429 0 | treo, lỗi 1 | token 233,118
+
+   26.8s  model chính: vào 4,767 ra 2,428 token, suy luận 6,970 ký tự
+                → view(1 mục) ⇒ 44 ký tự
+                → gui(click, shot) ⇒ 195 ký tự
+   35.3s  model chính: vào 8,884 ra 677 token, suy luận 1,766 ký tự
+                → bash(xdotool; 129 ký tự) ⇒ 93 ký tự
+   36.9s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+   71.2s  model chính: vào 9,609 ra 131 token, suy luận 208 ký tự
+                → bash(xdotool; 108 ký tự) ⇒ 85 ký tự
+   77.9s  model chính: vào 9,784 ra 68 token, suy luận 138 ký tự
+                → view(1 mục) ⇒ 43 ký tự
+   82.7s  model chính: vào 9,911 ra 578 token, suy luận 1,685 ký tự
+                → bash(xdotool; 176 ký tự) ⇒ 453 ký tự
+   85.9s  model chính: vào 8,697 ra 213 token, suy luận 388 ký tự
+                → bash(xdotool; 207 ký tự) ⇒ 1,708 ký tự
+   93.8s  model chính: vào 9,651 ra 1,095 token, suy luận 3,117 ký tự
+                → bash(lệnh thường; 171 ký tự) ⇒ 91 ký tự
+   98.6s  model chính: vào 10,831 ra 232 token, suy luận 645 ký tự
+                → view(1 mục) ⇒ 48 ký tự
+  106.2s  model chính: vào 10,960 ra 223 token, suy luận 348 ký tự
+                → bash(xdotool; 109 ký tự) ⇒ 46 ký tự
+  138.2s  model chính: vào 10,880 ra 2,430 token, suy luận 7,051 ký tự
+                → bash(xdotool; 154 ký tự) ⇒ 44 ký tự
+  154.5s  model chính: vào 12,807 ra 1,146 token, suy luận 2,533 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  162.9s  model chính: vào 14,125 ra 174 token, suy luận 226 ký tự
+                → gui(select, shot) ⇒ 134 ký tự
+  172.6s  model chính: vào 14,451 ra 132 token, suy luận 273 ký tự
+                → gui(click, shot) ⇒ 196 ký tự
+  185.1s  model chính: vào 14,841 ra 591 token, suy luận 1,321 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  190.2s  model chính: vào 13,535 ra 120 token, suy luận 141 ký tự
+                → gui(click×2, shot) ⇒ 36 ký tự
+  194.6s  model chính: vào 13,011 ra 175 token, suy luận 228 ký tự
+                → gui(click, select, shot) ⇒ 134 ký tự
+  199.6s  model chính: vào 13,560 ra 102 token, suy luận 134 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  202.6s  model chính: vào 13,698 ra 142 token, suy luận 282 ký tự
+                → bash(lệnh thường; 130 ký tự) ⇒ 60 ký tự
+  208.8s  model chính: vào 13,792 ra 405 token, suy luận 693 ký tự
+                → finish ⇒ 29 ký tự
+  209.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  233.6s  người soát: vào 3,097 ra 1,165 token, suy luận 3,180 ký tự
+  233.6s        = chấp nhận bài: checked

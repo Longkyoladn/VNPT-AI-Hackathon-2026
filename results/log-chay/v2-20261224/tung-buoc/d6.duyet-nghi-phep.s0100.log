@@ -1,0 +1,69 @@
+d6.duyet-nghi-phep.s0100
+kết thúc: finished | 392 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 29 | 429 3 | treo, lỗi 2 | token 361,597
+
+    8.8s  model chính: vào 4,081 ra 754 token, suy luận 2,064 ký tự
+                → bash(curl; 306 ký tự) ⇒ 588 ký tự
+                → gui(scroll, shot) ⇒ 35 ký tự
+   27.1s  model chính: vào 6,070 ra 395 token, suy luận 863 ký tự
+                → bash(curl; 190 ký tự) ⇒ 983 ký tự
+                → gui(scroll, shot) ⇒ 35 ký tự
+   43.4s  model chính: vào 7,950 ra 839 token, suy luận 2,284 ký tự
+                → bash(curl; 193 ký tự) ⇒ 541 ký tự
+   47.4s  model chính: vào 9,154 ra 211 token, suy luận 578 ký tự
+                → gui(goto, wait, shot) ⇒ 35 ký tự
+   54.3s  model chính: vào 9,421 ra 133 token, suy luận 137 ký tự
+                → gui(goto, scroll, shot) ⇒ 35 ký tự
+   59.9s  model chính: vào 9,380 ra 107 token, suy luận 110 ký tự
+                → gui(click, wait, shot) ⇒ 35 ký tự
+   67.7s  model chính: vào 9,522 ra 481 token, suy luận 1,506 ký tự
+                → gui(key×3, scroll, shot) ⇒ 35 ký tự
+   73.2s  model chính: vào 9,714 ra 130 token, suy luận 275 ký tự
+                → gui(scroll, shot) ⇒ 35 ký tự
+   75.0s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  115.6s  model chính: vào 9,879 ra 1,643 token, suy luận 3,593 ký tự
+                → gui(key×30, goto, scroll, click, wait, shot) ⇒ 36 ký tự
+  142.1s  model chính: vào 11,558 ra 264 token, suy luận 665 ký tự
+                → gui(goto, shot) ⇒ 36 ký tự
+  154.9s  model chính: vào 11,858 ra 816 token, suy luận 2,118 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  161.6s  model chính: vào 12,623 ra 1,061 token, suy luận 3,249 ký tự
+                → gui(goto, shot) ⇒ 36 ký tự
+  169.5s  model chính: vào 13,720 ra 884 token, suy luận 2,488 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  176.6s  model chính: vào 13,865 ra 452 token, suy luận 1,168 ký tự
+                → gui(click, shot) ⇒ 36 ký tự
+  178.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  204.9s  model chính: vào 14,353 ra 119 token, suy luận 226 ký tự
+                → gui(select, shot) ⇒ 36 ký tự
+  210.1s  model chính: vào 14,131 ra 140 token, suy luận 284 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  216.5s  model chính: vào 13,700 ra 226 token, suy luận 664 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  220.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  256.4s  model chính: vào 13,533 ra 330 token, suy luận 528 ký tự
+                → gui(goto, scroll, click, select, fill, shot) ⇒ 36 ký tự
+  271.0s  model chính: vào 13,884 ra 199 token, suy luận 567 ký tự
+                → gui(click, type, shot) ⇒ 36 ký tự
+  278.0s  model chính: vào 14,119 ra 338 token, suy luận 964 ký tự
+                → gui(fill, key, shot) ⇒ 36 ký tự
+  285.8s  model chính: vào 14,493 ra 509 token, suy luận 1,567 ký tự
+                → gui(fill, shot) ⇒ 36 ký tự
+  290.8s  model chính: vào 15,038 ra 129 token, suy luận 163 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  294.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  321.6s  model chính: vào 15,203 ra 153 token, suy luận 307 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  327.4s  model chính: vào 15,392 ra 275 token, suy luận 191 ký tự
+                → gui(goto, scroll, shot) ⇒ 15 ký tự
+                → bash(python; 208 ký tự) ⇒ 81 ký tự
+  335.6s  model chính: vào 15,743 ra 129 token, suy luận 214 ký tự
+                → gui(scroll, shot) ⇒ 36 ký tự
+  342.3s  model chính: vào 15,762 ra 315 token, suy luận 571 ký tự
+                → gui(fill, click, shot) ⇒ 36 ký tự
+  348.6s  model chính: vào 16,113 ra 117 token, suy luận 54 ký tự
+                → gui(fill, click, shot) ⇒ 36 ký tự
+  358.5s  model chính: vào 16,266 ra 557 token, suy luận 808 ký tự
+                → finish ⇒ 256 ký tự
+  360.1s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  392.5s  người soát: vào 1,967 ra 1,399 token, suy luận 4,455 ký tự

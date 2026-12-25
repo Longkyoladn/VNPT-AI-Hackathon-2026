@@ -1,0 +1,14 @@
+d3.don-thu-muc-chung.s0103
+kết thúc: finished | 66 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 5 | 429 0 | treo, lỗi 0 | token 32,501
+
+    3.9s  model chính: vào 3,428 ra 198 token, suy luận 302 ký tự
+                → bash(lệnh thường; 81 ký tự) ⇒ 595 ký tự
+                → bash(lệnh thường; 84 ký tự) ⇒ 732 ký tự
+   15.5s  model chính: vào 4,499 ra 1,091 token, suy luận 426 ký tự
+                → bash(python; 2561 ký tự) ⇒ 2,075 ký tự
+   26.0s  model chính: vào 6,913 ra 1,357 token, suy luận 3,158 ký tự
+                → bash(python; 708 ký tự) ⇒ 2,383 ký tự
+   53.8s  model chính: vào 9,615 ra 381 token, suy luận 385 ký tự
+                → finish ⇒ 28 ký tự
+   66.4s  người soát: vào 3,888 ra 1,131 token, suy luận 2,652 ký tự

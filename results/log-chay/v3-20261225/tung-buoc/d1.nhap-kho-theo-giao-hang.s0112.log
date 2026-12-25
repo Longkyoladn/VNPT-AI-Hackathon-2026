@@ -1,0 +1,29 @@
+d1.nhap-kho-theo-giao-hang.s0112
+kết thúc: finished | 135 giây | người soát: ok | trạng thái: checked
+lời gọi được 13 | 429 0 | treo, lỗi 0 | token 177,256
+
+    3.3s  chọn link: vào 907 ra 403 token, suy luận 1,485 ký tự
+    5.8s  chọn link: vào 1,414 ra 475 token, suy luận 1,603 ký tự
+   19.3s  đọc ảnh: vào 1,858 ra 856 token, suy luận 0 ký tự
+   28.4s  model chính: vào 10,423 ra 678 token, suy luận 1,696 ký tự
+                → view(3 mục) ⇒ 149 ký tự
+                → bash(web.get×1, python; 203 ký tự) ⇒ 4,521 ký tự
+   56.9s  model chính: vào 14,778 ra 2,551 token, suy luận 6,460 ký tự
+                → bash(web.get×1, web.submit×1, python; 351 ký tự) ⇒ 1,184 ký tự
+   60.3s  model chính: vào 17,834 ra 203 token, suy luận 136 ký tự
+                → bash(web.get×1, python; 372 ký tự) ⇒ 45 ký tự
+   62.5s  model chính: vào 18,074 ra 278 token, suy luận 221 ký tự
+                → bash(web.get×1, web.submit×2, python; 453 ký tự) ⇒ 1,007 ký tự  [exit 1; lỗi Python RuntimeError]
+   67.6s  model chính: vào 18,646 ra 381 token, suy luận 955 ký tự
+                → bash(web.get×1, web.submit×1, python; 378 ký tự) ⇒ 896 ký tự
+   71.9s  model chính: vào 17,509 ra 221 token, suy luận 81 ký tự
+                → bash(web.get×1, web.submit×2, python; 398 ký tự) ⇒ 1,427 ký tự
+   81.7s  model chính: vào 16,466 ra 423 token, suy luận 160 ký tự
+                → bash(web.get×2, web.submit×2, python; 671 ký tự) ⇒ 2,104 ký tự
+   87.5s  model chính: vào 17,969 ra 554 token, suy luận 660 ký tự
+                → bash(python; 548 ký tự) ⇒ 556 ký tự
+  102.2s  model chính: vào 18,840 ra 865 token, suy luận 968 ký tự
+                → finish ⇒ 29 ký tự
+  102.9s        = báo xong lần 1; kết quả soát tới lúc này: none
+  135.0s  người soát: vào 11,034 ra 3,616 token, suy luận 10,971 ký tự
+  135.0s        = chấp nhận bài: checked

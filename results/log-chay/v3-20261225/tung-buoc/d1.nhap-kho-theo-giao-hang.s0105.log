@@ -1,0 +1,37 @@
+d1.nhap-kho-theo-giao-hang.s0105
+kết thúc: finished | 316 giây | người soát: ok | trạng thái: checked
+lời gọi được 15 | 429 1 | treo, lỗi 1 | token 253,187
+
+   27.6s  chọn link: vào 2,055 ra 3,126 token, suy luận 11,192 ký tự
+   31.4s  chọn link: vào 1,111 ra 353 token, suy luận 1,483 ký tự
+   44.0s  đọc ảnh: vào 1,994 ra 1,033 token, suy luận 0 ký tự
+   47.0s  model chính: vào 10,068 ra 327 token, suy luận 438 ký tự
+                → view(3 mục) ⇒ 149 ký tự
+                → bash(web.get×1, python; 273 ký tự) ⇒ 4,530 ký tự
+   63.6s  model chính: vào 14,513 ra 1,945 token, suy luận 4,232 ký tự
+                → bash(lệnh thường; 56 ký tự) ⇒ 6,704 ký tự
+                → bash(web.get×1, python; 450 ký tự) ⇒ 2,391 ký tự
+   71.0s  model chính: vào 19,689 ra 211 token, suy luận 458 ký tự
+                → bash(lệnh thường; 37 ký tự) ⇒ 4,205 ký tự
+   88.8s  model chính: vào 21,262 ra 2,207 token, suy luận 1,992 ký tự
+                → bash(web.get×1, python; 3813 ký tự) ⇒ 1,870 ký tự  [exit 1; lỗi Python KeyError]
+   91.2s  model chính: vào 24,285 ra 165 token, suy luận 43 ký tự
+                → edit(1 chỗ) ⇒ 1,347 ký tự
+  107.9s  model chính: vào 23,420 ra 285 token, suy luận 293 ký tự
+                → bash(web.post_json×1, python; 504 ký tự) ⇒ 331 ký tự
+  108.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  139.0s  model chính: vào 19,947 ra 321 token, suy luận 55 ký tự
+                → bash(web.post_json×1, web.get×2, python; 810 ký tự) ⇒ 1,350 ký tự
+  145.9s  model chính: vào 19,888 ra 507 token, suy luận 671 ký tự
+                → bash(web.get×2, python; 637 ký tự) ⇒ 2,862 ký tự
+  154.1s  model chính: vào 20,012 ra 625 token, suy luận 251 ký tự
+                → finish ⇒ 2,091 ký tự
+  154.6s        ! người soát: treo hoặc mất kết nối sau 85 giây, lần thử 1
+  154.6s        = báo xong lần 1; kết quả soát tới lúc này: none
+  269.4s  model chính: vào 21,182 ra 2,078 token, suy luận 3,913 ký tự
+                → bash(web.get×2, python; 714 ký tự) ⇒ 587 ký tự  [exit 1; lỗi Python TypeError]
+  279.4s  model chính: vào 23,676 ra 721 token, suy luận 1,244 ký tự
+                → finish ⇒ 29 ký tự
+  279.9s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  315.9s  người soát: vào 10,485 ra 5,696 token, suy luận 15,494 ký tự
+  315.9s        = chấp nhận bài: checked

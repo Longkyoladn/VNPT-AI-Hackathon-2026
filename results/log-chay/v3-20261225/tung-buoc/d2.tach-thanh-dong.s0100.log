@@ -1,0 +1,29 @@
+d2.tach-thanh-dong.s0100
+kết thúc: finished | 224 giây | người soát: ok | trạng thái: checked
+lời gọi được 12 | 429 0 | treo, lỗi 0 | token 118,684
+
+    2.7s  model chính: vào 2,631 ra 177 token, suy luận 41 ký tự
+                → bash(python; 378 ký tự) ⇒ 884 ký tự
+   21.7s  model chính: vào 3,355 ra 2,401 token, suy luận 4,169 ký tự
+                → bash(python; 2753 ký tự) ⇒ 639 ký tự
+   31.7s  model chính: vào 6,101 ra 1,219 token, suy luận 3,020 ký tự
+                → bash(python; 352 ký tự) ⇒ 98 ký tự
+   34.5s  model chính: vào 7,405 ra 477 token, suy luận 266 ký tự
+                → bash(python; 1100 ký tự) ⇒ 871 ký tự
+   70.3s  model chính: vào 8,309 ra 2,549 token, suy luận 5,064 ký tự
+                → bash(python; 2615 ký tự) ⇒ 1,219 ký tự
+   75.9s  model chính: vào 11,595 ra 696 token, suy luận 867 ký tự
+                → bash(python; 1071 ký tự) ⇒ 911 ký tự  [exit 1; lỗi Python AttributeError]
+   83.3s  model chính: vào 10,904 ra 1,034 token, suy luận 1,410 ký tự
+                → bash(python; 954 ký tự) ⇒ 230 ký tự
+   86.6s  model chính: vào 11,400 ra 271 token, suy luận 348 ký tự
+                → finish ⇒ 2,652 ký tự
+   87.3s        = báo xong lần 1; kết quả soát tới lúc này: none
+  143.4s  người soát: vào 3,103 ra 7,091 token, suy luận 18,068 ký tự
+  155.9s  model chính: vào 13,038 ra 1,027 token, suy luận 527 ký tự
+                → bash(python; 2545 ký tự) ⇒ 689 ký tự
+  175.6s  model chính: vào 12,231 ra 302 token, suy luận 408 ký tự
+                → finish ⇒ 29 ký tự
+  176.3s        = báo xong lần 2; kết quả soát tới lúc này: doubts
+  224.2s  người soát: vào 3,164 ra 8,204 token, suy luận 21,536 ký tự
+  224.2s        = chấp nhận bài: checked

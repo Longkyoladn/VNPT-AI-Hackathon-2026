@@ -1,0 +1,30 @@
+d3.phan-tich-nhat-ky.s0102
+kết thúc: finished | 246 giây | người soát: failed | trạng thái: unverified
+lời gọi được 12 | 429 1 | treo, lỗi 1 | token 177,491
+
+    4.3s  đọc ảnh: vào 983 ra 291 token, suy luận 0 ký tự
+   10.2s  model chính: vào 5,570 ra 509 token, suy luận 1,106 ký tự
+                → bash(lệnh thường; 68 ký tự) ⇒ 5,604 ký tự
+                → bash(lệnh thường; 270 ký tự) ⇒ 6,602 ký tự
+   44.9s  model chính: vào 11,876 ra 5,000 token, suy luận 10,011 ký tự | BỊ CẮT
+   65.8s  model chính: vào 16,905 ra 2,314 token, suy luận 782 ký tự
+                → bash(python; 5911 ký tự) ⇒ 2,539 ký tự
+   73.5s  model chính: vào 20,769 ra 492 token, suy luận 1,561 ký tự
+                → view(2 mục) ⇒ 118 ký tự
+   77.4s  model chính: vào 22,037 ra 387 token, suy luận 545 ký tự
+                → bash(python; 605 ký tự) ⇒ 242 ký tự
+   83.2s  model chính: vào 17,460 ra 468 token, suy luận 855 ký tự
+                → bash(python; 413 ký tự) ⇒ 1,847 ký tự
+   87.3s  model chính: vào 14,199 ra 481 token, suy luận 309 ký tự
+                → finish ⇒ 1,775 ký tự
+   87.7s        ! người soát: bị 429 sau 0 giây, lần thử 1
+   87.7s        = báo xong lần 1; kết quả soát tới lúc này: none
+   95.7s        ! người soát: treo hoặc mất kết nối sau 85 giây, lần thử 2
+  184.4s  model chính: vào 12,606 ra 430 token, suy luận 646 ký tự
+                → bash(python; 743 ký tự) ⇒ 476 ký tự
+  188.0s  model chính: vào 13,272 ra 304 token, suy luận 524 ký tự
+  189.9s  model chính: vào 13,608 ra 236 token, suy luận 94 ký tự
+                → finish ⇒ 70 ký tự
+  190.4s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  246.0s  người soát: vào 8,794 ra 8,500 token, suy luận 18,909 ký tự | BỊ CẮT
+  246.0s        = chấp nhận bài: unverified

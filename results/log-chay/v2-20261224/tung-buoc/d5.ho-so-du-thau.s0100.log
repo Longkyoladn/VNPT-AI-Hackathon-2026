@@ -1,0 +1,29 @@
+d5.ho-so-du-thau.s0100
+kết thúc: finished | 177 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 14 | 429 1 | treo, lỗi 0 | token 249,055
+
+    6.8s  đọc ảnh: vào 2,744 ra 694 token, suy luận 0 ký tự
+   18.7s  đọc ảnh: vào 11,204 ra 2,843 token, suy luận 0 ký tự
+   26.5s  đọc ảnh: vào 11,231 ra 2,972 token, suy luận 0 ký tự
+   33.2s  model chính: vào 12,434 ra 381 token, suy luận 289 ký tự
+                → bash(python; 196 ký tự) ⇒ 637 ký tự
+                → bash(curl; 447 ký tự) ⇒ 1,219 ký tự
+   36.6s  model chính: vào 13,775 ra 154 token, suy luận 202 ký tự
+                → read_pages(3 mục) ⇒ 2,344 ký tự
+   40.4s  đọc ảnh: vào 1,780 ra 713 token, suy luận 0 ký tự
+   49.2s  model chính: vào 14,722 ra 1,925 token, suy luận 5,061 ký tự
+                → bash(python; 212 ký tự) ⇒ 6,724 ký tự
+   49.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   85.9s  model chính: vào 19,307 ra 1,386 token, suy luận 3,448 ký tự
+                → bash(lệnh thường; 60 ký tự) ⇒ 6,723 ký tự
+   89.0s  model chính: vào 23,349 ra 243 token, suy luận 401 ký tự
+                → bash(lệnh thường; 71 ký tự) ⇒ 3,830 ký tự
+  119.5s  model chính: vào 24,970 ra 2,704 token, suy luận 2,871 ký tự
+                → bash(python; 4695 ký tự) ⇒ 4,417 ký tự
+  129.0s  model chính: vào 29,159 ra 649 token, suy luận 628 ký tự
+                → bash(web.get×1, web.submit×1, python; 1235 ký tự) ⇒ 2,186 ký tự
+  131.6s  model chính: vào 27,045 ra 148 token, suy luận 298 ký tự
+                → bash(web.get×1, python; 95 ký tự) ⇒ 1,231 ký tự
+  138.2s  model chính: vào 24,504 ra 406 token, suy luận 191 ký tự
+                → finish ⇒ 29 ký tự
+  176.7s  người soát: vào 11,416 ra 6,197 token, suy luận 16,912 ký tự

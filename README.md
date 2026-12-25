@@ -2,7 +2,7 @@
 
 Harness điều khiển ba model VNPT AI tự làm nhiệm vụ văn phòng và CNTT tiếng Việt, mỗi nhiệm vụ trong một container Docker riêng, tối đa 10 phút. Bộ chấm xét trạng thái thật của môi trường, không xét lời agent nói.
 
-> Repo đang ở chế độ công khai trên GitHub. Không đưa khóa, dữ liệu đề của BTC, log chạy, ZIP nộp hay Docker image lên đây.
+> Repo đang ở chế độ công khai trên GitHub. Không đưa khóa, dữ liệu đề của BTC, trajectory, ZIP nộp hay Docker image lên đây.
 
 ## Kết quả
 
@@ -65,7 +65,7 @@ cd harness && python -m unittest tests.test_llm tests.test_agent tests.test_verd
 
 ## Tài liệu
 
-Người mới nên đọc theo thứ tự: trang này, [kết quả V3 và hướng sửa](results/v3-20261225.md), [V2.1 đổi gì](results/v21-20261224.md), [bản kết quả V2](results/v2-20261224.md), [bản kết quả V1](results/v1-20261223.md), [harness/README.md](harness/README.md), rồi `PROJECT.md`.
+Người mới nên đọc theo thứ tự: trang này, [kết quả V3 và hướng sửa](results/v3-20261225.md), [log chạy](results/log-chay/README.md), [V2.1 đổi gì](results/v21-20261224.md), [bản kết quả V2](results/v2-20261224.md), [bản kết quả V1](results/v1-20261223.md), [harness/README.md](harness/README.md), rồi `PROJECT.md`.
 
 | Nhóm | Tệp |
 |---|---|

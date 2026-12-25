@@ -1,0 +1,17 @@
+d2.tach-thanh-dong.s0101
+kết thúc: finished | 91 giây | người soát: doubts | trạng thái: chưa ghi
+lời gọi được 7 | 429 0 | treo, lỗi 0 | token 49,023
+
+    4.9s  model chính: vào 2,554 ra 151 token, suy luận 84 ký tự
+                → bash(python; 293 ký tự) ⇒ 886 ký tự
+   26.6s  model chính: vào 3,293 ra 2,064 token, suy luận 3,429 ký tự
+                → bash(python; 2422 ký tự) ⇒ 1,678 ký tự
+   30.7s  model chính: vào 6,377 ra 391 token, suy luận 480 ký tự
+                → bash(python; 575 ký tự) ⇒ 575 ký tự
+   35.5s  model chính: vào 7,123 ra 355 token, suy luận 386 ký tự
+                → finish ⇒ 2,405 ký tự
+   82.0s  người soát: vào 2,786 ra 5,798 token, suy luận 15,604 ký tự
+   85.6s  model chính: vào 8,630 ra 231 token, suy luận 381 ký tự
+                → bash(python; 156 ký tự) ⇒ 104 ký tự
+   90.3s  model chính: vào 8,929 ra 341 token, suy luận 265 ký tự
+                → finish ⇒ 28 ký tự

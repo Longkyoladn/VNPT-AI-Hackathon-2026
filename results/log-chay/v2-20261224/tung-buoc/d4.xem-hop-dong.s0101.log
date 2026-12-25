@@ -1,0 +1,29 @@
+d4.xem-hop-dong.s0101
+kết thúc: finished | 128 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 12 | 429 0 | treo, lỗi 1 | token 105,692
+
+    4.7s  model chính: vào 4,215 ra 254 token, suy luận 403 ký tự
+                → bash(python; 120 ký tự) ⇒ 63 ký tự
+                → gui(click, wait, shot) ⇒ 194 ký tự
+   10.4s  model chính: vào 5,782 ra 355 token, suy luận 761 ký tự
+                → gui(click, wait, shot) ⇒ 195 ký tự
+   16.7s  model chính: vào 7,413 ra 520 token, suy luận 1,196 ký tự
+                → gui(click, wait, shot) ⇒ 35 ký tự
+   32.0s  model chính: vào 7,989 ra 428 token, suy luận 1,455 ký tự
+                → gui(scroll, shot) ⇒ 35 ký tự
+   34.0s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+   70.2s  model chính: vào 8,274 ra 558 token, suy luận 1,972 ký tự
+                → gui(click, key×2, shot×2) ⇒ 74 ký tự
+   78.2s  model chính: vào 8,699 ra 726 token, suy luận 2,092 ký tự
+                → gui(click×2, wait×2, shot×2) ⇒ 51 ký tự
+   87.0s  model chính: vào 10,467 ra 275 token, suy luận 666 ký tự
+                → gui(click, wait, shot) ⇒ 35 ký tự
+   97.0s  model chính: vào 10,750 ra 730 token, suy luận 1,931 ký tự
+                → gui(shot) ⇒ 135 ký tự
+  105.1s  model chính: vào 11,941 ra 482 token, suy luận 648 ký tự
+                → gui(fill×2, shot) ⇒ 36 ký tự
+  113.5s  model chính: vào 11,254 ra 125 token, suy luận 144 ký tự
+                → gui(click, wait, shot) ⇒ 36 ký tự
+  123.3s  model chính: vào 11,079 ra 437 token, suy luận 231 ký tự
+                → finish ⇒ 29 ký tự
+  128.5s  người soát: vào 2,371 ra 568 token, suy luận 1,557 ký tự

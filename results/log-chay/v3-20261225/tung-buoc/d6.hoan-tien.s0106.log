@@ -1,0 +1,35 @@
+d6.hoan-tien.s0106
+kết thúc: finished | 251 giây | người soát: doubts | trạng thái: unverified
+lời gọi được 13 | 429 2 | treo, lỗi 0 | token 150,540
+
+    2.0s        ! chọn link: bị 429 sau 0 giây, lần thử 1
+   18.6s  chọn link: vào 1,026 ra 329 token, suy luận 1,111 ký tự
+   35.7s  chọn link: vào 1,059 ra 543 token, suy luận 1,632 ký tự
+   45.0s  model chính: vào 6,950 ra 228 token, suy luận 77 ký tự
+                → bash(web.get×1, python; 209 ký tự) ⇒ 986 ký tự
+                → bash(python; 197 ký tự) ⇒ 84 ký tự
+   70.2s  model chính: vào 7,666 ra 2,750 token, suy luận 7,837 ký tự
+                → bash(python; 538 ký tự) ⇒ 461 ký tự
+  107.0s  model chính: vào 10,745 ra 1,081 token, suy luận 3,755 ký tự
+                → bash(web.get×2, python; 215 ký tự) ⇒ 1,988 ký tự
+  114.1s  model chính: vào 12,797 ra 232 token, suy luận 133 ký tự
+                → bash(web.get×1, web.submit×1, python; 334 ký tự) ⇒ 248 ký tự
+  123.7s  model chính: vào 13,169 ra 197 token, suy luận 41 ký tự
+                → bash(web.get×1, web.submit×1, python; 346 ký tự) ⇒ 1,154 ký tự
+  125.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  145.8s  model chính: vào 13,941 ra 181 token, suy luận 191 ký tự
+                → bash(python; 290 ký tự) ⇒ 187 ký tự
+  156.5s  model chính: vào 12,083 ra 768 token, suy luận 735 ký tự
+                → finish ⇒ 1,774 ký tự
+  157.6s        = báo xong lần 1; kết quả soát tới lúc này: none
+  192.1s  người soát: vào 6,268 ra 5,048 token, suy luận 13,643 ký tự
+  237.2s  model chính: vào 12,177 ra 4,592 token, suy luận 15,490 ký tự
+                → bash(lệnh thường; 156 ký tự) ⇒ 1,752 ký tự
+                → bash(python; 793 ký tự) ⇒ 200 ký tự
+  242.3s  model chính: vào 16,454 ra 415 token, suy luận 1,021 ký tự
+                → view(1 mục) ⇒ 25 ký tự
+                → bash(web.get×2, python; 253 ký tự) ⇒ 1,677 ký tự
+  250.1s  model chính: vào 18,831 ra 1,010 token, suy luận 1,184 ký tự
+                → finish ⇒ 70 ký tự
+  250.7s        = báo xong lần 2; kết quả soát tới lúc này: doubts
+  250.7s        = chấp nhận bài: unverified

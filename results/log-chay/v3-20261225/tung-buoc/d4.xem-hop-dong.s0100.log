@@ -1,0 +1,49 @@
+d4.xem-hop-dong.s0100
+kết thúc: finished | 198 giây | người soát: ok | trạng thái: checked
+lời gọi được 22 | 429 0 | treo, lỗi 0 | token 230,880
+
+    4.2s  model chính: vào 4,240 ra 196 token, suy luận 431 ký tự
+                → gui(click, shot) ⇒ 194 ký tự
+   16.5s  model chính: vào 5,711 ra 477 token, suy luận 1,155 ký tự
+                → gui(click, shot) ⇒ 195 ký tự
+   25.9s  model chính: vào 7,464 ra 490 token, suy luận 1,382 ký tự
+                → bash(xdotool; 109 ký tự) ⇒ 85 ký tự
+   33.9s  model chính: vào 7,998 ra 210 token, suy luận 470 ký tự
+                → bash(xdotool; 184 ký tự) ⇒ 144 ký tự
+   37.0s  model chính: vào 8,280 ra 57 token, suy luận 113 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+   44.2s  model chính: vào 7,596 ra 410 token, suy luận 1,027 ký tự
+                → bash(lệnh thường; 97 ký tự) ⇒ 96 ký tự
+   46.5s  model chính: vào 8,074 ra 89 token, suy luận 181 ký tự
+                → view(1 mục) ⇒ 41 ký tự
+   50.0s  model chính: vào 7,098 ra 277 token, suy luận 413 ký tự
+                → bash(xdotool; 164 ký tự) ⇒ 43 ký tự
+   68.4s  model chính: vào 7,235 ra 660 token, suy luận 1,810 ký tự
+                → bash(xdotool; 214 ký tự) ⇒ 1,067 ký tự
+   81.4s  model chính: vào 8,959 ra 355 token, suy luận 815 ký tự
+                → bash(xdotool; 230 ký tự) ⇒ 960 ký tự
+   86.3s  model chính: vào 9,555 ra 250 token, suy luận 375 ký tự
+                → bash(xdotool; 241 ký tự) ⇒ 120 ký tự
+  104.4s  model chính: vào 10,760 ra 1,270 token, suy luận 2,946 ký tự
+                → bash(xdotool; 397 ký tự) ⇒ 44 ký tự
+  116.1s  model chính: vào 12,069 ra 1,281 token, suy luận 2,731 ký tự
+                → bash(xdotool; 589 ký tự) ⇒ 44 ký tự
+  134.4s  model chính: vào 13,237 ra 970 token, suy luận 2,316 ký tự
+                → bash(xdotool; 246 ký tự) ⇒ 44 ký tự
+  142.4s  model chính: vào 14,246 ra 467 token, suy luận 1,221 ký tự
+                → bash(lệnh thường; 140 ký tự) ⇒ 84 ký tự
+  147.6s  model chính: vào 14,758 ra 46 token, suy luận 50 ký tự
+                → view(1 mục) ⇒ 44 ký tự
+  161.3s  model chính: vào 13,600 ra 1,194 token, suy luận 2,692 ký tự
+                → bash(xdotool; 231 ký tự) ⇒ 84 ký tự
+  166.7s  model chính: vào 14,330 ra 75 token, suy luận 174 ký tự
+                → view(1 mục) ⇒ 44 ký tự
+  173.0s  model chính: vào 13,269 ra 798 token, suy luận 1,584 ký tự
+                → bash(xdotool; 294 ký tự) ⇒ 44 ký tự
+  180.9s  model chính: vào 14,079 ra 231 token, suy luận 296 ký tự
+                → bash(xdotool; 179 ký tự) ⇒ 44 ký tự
+  191.5s  model chính: vào 15,019 ra 331 token, suy luận 99 ký tự
+                → finish ⇒ 29 ký tự
+  192.0s        = báo xong lần 1; kết quả soát tới lúc này: none
+  198.3s  người soát: vào 2,591 ra 578 token, suy luận 2,201 ký tự
+  198.3s        = chấp nhận bài: checked

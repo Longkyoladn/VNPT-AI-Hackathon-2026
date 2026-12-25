@@ -1,0 +1,26 @@
+d3.khoi-phuc-sao-luu.s0100
+kết thúc: finished | 240 giây | người soát: ok | trạng thái: checked
+lời gọi được 11 | 429 1 | treo, lỗi 0 | token 236,627
+
+   10.1s  đọc ảnh: vào 4,980 ra 1,865 token, suy luận 0 ký tự
+   32.3s  đọc ảnh: vào 10,643 ra 5,133 token, suy luận 0 ký tự
+   42.5s  model chính: vào 11,164 ra 613 token, suy luận 1,312 ký tự
+                → bash(lệnh thường; 191 ký tự) ⇒ 6,703 ký tự
+                → bash(python; 159 ký tự) ⇒ 6,722 ký tự
+   79.4s  model chính: vào 18,871 ra 5,000 token, suy luận 14,653 ký tự | BỊ CẮT
+  135.3s  model chính: vào 22,971 ra 5,914 token, suy luận 13,839 ký tự
+                → bash(python; 4779 ký tự) ⇒ 2,247 ký tự
+  146.5s  model chính: vào 29,331 ra 779 token, suy luận 1,779 ký tự
+                → bash(python; 312 ký tự) ⇒ 1,221 ký tự
+  162.9s  model chính: vào 30,960 ra 1,330 token, suy luận 3,361 ký tự
+                → bash(python; 634 ký tự) ⇒ 593 ký tự  [exit 2]
+  166.3s  model chính: vào 26,302 ra 309 token, suy luận 581 ký tự
+                → edit(1 chỗ) ⇒ 56 ký tự
+  171.2s  model chính: vào 23,128 ra 225 token, suy luận 322 ký tự
+                → bash(python; 363 ký tự) ⇒ 3,131 ký tự
+  190.1s  model chính: vào 19,425 ra 1,094 token, suy luận 1,413 ký tự
+                → finish ⇒ 29 ký tự
+  190.8s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  190.8s        = báo xong lần 1; kết quả soát tới lúc này: none
+  240.0s  người soát: vào 12,537 ra 4,053 token, suy luận 10,754 ký tự
+  240.0s        = chấp nhận bài: checked

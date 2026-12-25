@@ -1,0 +1,14 @@
+d4.tra-danh-sach.s0102
+kết thúc: finished | 38 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 5 | 429 0 | treo, lỗi 0 | token 34,432
+
+    3.1s  model chính: vào 3,166 ra 332 token, suy luận 867 ký tự
+                → bash(lệnh thường; 110 ký tự) ⇒ 2,661 ký tự
+                → bash(lệnh thường; 99 ký tự) ⇒ 65 ký tự
+    5.3s  model chính: vào 4,860 ra 119 token, suy luận 324 ký tự
+                → view(3 mục) ⇒ 96 ký tự
+   17.2s  model chính: vào 7,945 ra 1,492 token, suy luận 1,976 ký tự
+                → bash(python; 1079 ký tự) ⇒ 2,314 ký tự
+   20.5s  model chính: vào 10,863 ra 301 token, suy luận 484 ký tự
+                → finish ⇒ 28 ký tự
+   38.1s  người soát: vào 3,262 ra 2,092 token, suy luận 3,536 ký tự

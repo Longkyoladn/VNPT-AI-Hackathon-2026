@@ -1,0 +1,23 @@
+d5.tra-cuu-bao-hanh.s0102
+kết thúc: finished | 86 giây | người soát: ok | trạng thái: checked
+lời gọi được 9 | 429 1 | treo, lỗi 0 | token 64,766
+
+    3.4s  chọn link: vào 1,380 ra 266 token, suy luận 847 ký tự
+    7.6s  chọn link: vào 1,383 ra 225 token, suy luận 766 ký tự
+   11.7s  model chính: vào 5,302 ra 240 token, suy luận 190 ký tự
+                → bash(lệnh thường; 95 ký tự) ⇒ 1,022 ký tự
+                → bash(python; 326 ký tự) ⇒ 515 ký tự
+   19.2s  model chính: vào 6,390 ra 374 token, suy luận 920 ký tự
+                → bash(web.get×1, python; 279 ký tự) ⇒ 2,572 ký tự
+   30.8s  model chính: vào 7,965 ra 1,477 token, suy luận 2,313 ký tự
+                → bash(python; 1835 ký tự) ⇒ 370 ký tự
+   46.3s  model chính: vào 9,664 ra 617 token, suy luận 527 ký tự
+                → bash(web.get×4, web.submit×2, python; 1067 ký tự) ⇒ 2,554 ký tự
+   46.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   71.0s  model chính: vào 11,412 ra 335 token, suy luận 239 ký tự
+                → bash(web.get×1, python; 687 ký tự) ⇒ 555 ký tự
+   79.2s  model chính: vào 12,049 ra 771 token, suy luận 1,004 ký tự
+                → finish ⇒ 28 ký tự
+   80.0s        = báo xong lần 1; kết quả soát tới lúc này: none
+   85.9s  người soát: vào 4,351 ra 565 token, suy luận 1,386 ký tự
+   85.9s        = chấp nhận bài: checked

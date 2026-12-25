@@ -1,0 +1,14 @@
+d2.dien-gia-tri.s0101
+kết thúc: finished | 94 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 5 | 429 1 | treo, lỗi 0 | token 45,613
+
+    2.9s  model chính: vào 3,020 ra 104 token, suy luận 35 ký tự
+                → bash(python; 213 ký tự) ⇒ 3,159 ký tự
+   31.8s  model chính: vào 4,849 ra 4,617 token, suy luận 6,937 ký tự
+                → bash(python; 3682 ký tự) ⇒ 1,946 ký tự
+   32.6s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   59.7s  model chính: vào 10,492 ra 428 token, suy luận 562 ký tự
+                → bash(python; 621 ký tự) ⇒ 299 ký tự
+   66.1s  model chính: vào 11,173 ra 372 token, suy luận 203 ký tự
+                → finish ⇒ 28 ký tự
+   94.0s  người soát: vào 5,503 ra 5,055 token, suy luận 9,794 ký tự

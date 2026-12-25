@@ -1,0 +1,20 @@
+d2.cong-theo-thang.s0101
+kết thúc: finished | 158 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 8 | 429 1 | treo, lỗi 0 | token 91,796
+
+    1.8s  model chính: vào 2,843 ra 155 token, suy luận 36 ký tự
+                → bash(python; 326 ký tự) ⇒ 4,463 ký tự
+   37.0s  model chính: vào 5,916 ra 4,840 token, suy luận 7,000 ký tự
+                → bash(python; 3755 ký tự) ⇒ 2,857 ký tự
+   46.6s  model chính: vào 12,363 ra 681 token, suy luận 1,204 ký tự
+                → edit(2 chỗ) ⇒ 652 ký tự  [exit 1]
+   50.9s  model chính: vào 13,312 ra 255 token, suy luận 107 ký tự
+                → edit(2 chỗ) ⇒ 53 ký tự
+   51.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   97.1s  model chính: vào 13,607 ra 70 token, suy luận 94 ký tự
+                → bash(python; 29 ký tự) ⇒ 3,213 ký tự
+  105.3s  model chính: vào 13,532 ra 763 token, suy luận 1,463 ký tự
+                → bash(python; 531 ký tự) ⇒ 1,022 ký tự
+  109.3s  model chính: vào 9,830 ra 229 token, suy luận 155 ký tự
+                → finish ⇒ 29 ký tự
+  157.7s  người soát: vào 6,701 ra 6,699 token, suy luận 11,352 ký tự

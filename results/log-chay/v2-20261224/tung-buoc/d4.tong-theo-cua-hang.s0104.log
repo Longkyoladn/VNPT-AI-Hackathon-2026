@@ -1,0 +1,22 @@
+d4.tong-theo-cua-hang.s0104
+kết thúc: finished | 138 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 0 | treo, lỗi 1 | token 116,229
+
+    9.3s  đọc ảnh: vào 3,002 ra 1,321 token, suy luận 0 ký tự
+   15.0s  model chính: vào 3,727 ra 1,440 token, suy luận 3,693 ký tự
+                → view(4 mục) ⇒ 167 ký tự
+                → view(3 mục) ⇒ 145 ký tự
+   40.4s  model chính: vào 8,040 ra 2,938 token, suy luận 8,578 ký tự
+                → bash(lệnh thường; 112 ký tự) ⇒ 165 ký tự
+   40.9s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+   93.9s  model chính: vào 11,124 ra 231 token, suy luận 373 ký tự
+                → bash(lệnh thường; 158 ký tự) ⇒ 137 ký tự
+   99.2s  model chính: vào 11,452 ra 178 token, suy luận 143 ký tự
+                → view(7 mục) ⇒ 300 ký tự
+  113.1s  model chính: vào 22,445 ra 1,316 token, suy luận 1,254 ký tự
+                → bash(python; 1465 ký tự) ⇒ 665 ký tự
+  120.8s  model chính: vào 23,208 ra 134 token, suy luận 109 ký tự
+                → bash(python; 243 ký tự) ⇒ 357 ký tự
+  128.6s  model chính: vào 21,116 ra 295 token, suy luận 297 ký tự
+                → finish ⇒ 29 ký tự
+  137.9s  người soát: vào 2,721 ra 1,541 token, suy luận 3,197 ký tự

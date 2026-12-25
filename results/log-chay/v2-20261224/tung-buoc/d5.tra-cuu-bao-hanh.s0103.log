@@ -1,0 +1,14 @@
+d5.tra-cuu-bao-hanh.s0103
+kết thúc: finished | 38 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 6 | 429 0 | treo, lỗi 0 | token 46,196
+
+    2.3s  đọc ảnh: vào 514 ra 124 token, suy luận 0 ký tự
+   10.0s  model chính: vào 5,765 ra 1,933 token, suy luận 2,213 ký tự
+                → bash(web.get×1, python; 2243 ký tự) ⇒ 448 ký tự
+   16.3s  model chính: vào 7,950 ra 949 token, suy luận 1,270 ký tự
+                → bash(web.get×3, web.submit×2, python; 1112 ký tự) ⇒ 1,838 ký tự
+   19.7s  model chính: vào 9,680 ra 416 token, suy luận 151 ký tự
+                → bash(web.get×2, web.submit×1, python; 971 ký tự) ⇒ 1,560 ký tự
+   24.7s  model chính: vào 10,886 ra 532 token, suy luận 241 ký tự
+                → finish ⇒ 28 ký tự
+   37.8s  người soát: vào 5,583 ra 1,864 token, suy luận 4,043 ký tự

@@ -1,0 +1,40 @@
+d6.cong-tac-phi.s0102
+kết thúc: finished | 309 giây | người soát: ok | trạng thái: checked
+lời gọi được 16 | 429 0 | treo, lỗi 0 | token 297,812
+
+   33.9s  chọn link: vào 2,045 ra 3,279 token, suy luận 11,347 ký tự
+   37.6s  chọn link: vào 945 ra 361 token, suy luận 1,386 ký tự
+   47.7s  model chính: vào 8,832 ra 319 token, suy luận 78 ký tự
+                → bash(web.get×1, python; 736 ký tự) ⇒ 715 ký tự  [exit 1; lỗi Python KeyError]
+                → bash(lệnh thường; 55 ký tự) ⇒ 989 ký tự
+   50.8s  model chính: vào 9,920 ra 139 token, suy luận 103 ký tự
+                → bash(python; 287 ký tự) ⇒ 2,559 ký tự
+   56.6s  model chính: vào 11,196 ra 304 token, suy luận 232 ký tự
+                → bash(lệnh thường; 83 ký tự) ⇒ 6,898 ký tự
+                → bash(web.get×1, python; 383 ký tự) ⇒ 5,978 ký tự
+   64.7s  model chính: vào 16,509 ra 884 token, suy luận 1,554 ký tự
+                → bash(web.get×1, python; 390 ký tự) ⇒ 2,324 ký tự
+                → bash(web.download×1, python; 503 ký tự) ⇒ 1,863 ký tự
+   74.0s  model chính: vào 19,028 ra 358 token, suy luận 686 ký tự
+                → bash(web.download×1, python; 359 ký tự) ⇒ 6,722 ký tự
+  108.6s  model chính: vào 21,488 ra 3,298 token, suy luận 8,507 ký tự
+                → bash(lệnh thường; 134 ký tự) ⇒ 4,032 ký tự
+                → bash(python; 415 ký tự) ⇒ 667 ký tự
+  148.1s  model chính: vào 25,630 ra 2,685 token, suy luận 6,891 ký tự
+                → bash(web.get×1, python; 496 ký tự) ⇒ 2,771 ký tự
+                → bash(lệnh thường; 90 ký tự) ⇒ 112 ký tự
+  152.7s  model chính: vào 24,885 ra 167 token, suy luận 544 ký tự
+                → view(1 mục) ⇒ 49 ký tự
+  174.7s  model chính: vào 25,478 ra 2,178 token, suy luận 547 ký tự
+                → bash(python; 4938 ký tự) ⇒ 2,270 ký tự
+  208.9s  model chính: vào 27,313 ra 1,403 token, suy luận 2,672 ký tự
+                → bash(web.post_json×1, web.get×1, python; 548 ký tự) ⇒ 383 ký tự
+  217.4s  model chính: vào 25,345 ra 491 token, suy luận 167 ký tự
+                → bash(web.post_json×1, web.get×1, python; 948 ký tự) ⇒ 388 ký tự
+  232.3s  model chính: vào 23,315 ra 500 token, suy luận 202 ký tự
+                → bash(web.get×2, python; 1149 ký tự) ⇒ 393 ký tự
+  243.2s  model chính: vào 24,035 ra 837 token, suy luận 385 ký tự
+                → finish ⇒ 29 ký tự
+  243.7s        = báo xong lần 1; kết quả soát tới lúc này: none
+  308.6s  người soát: vào 9,478 ra 5,167 token, suy luận 12,374 ký tự
+  308.6s        = chấp nhận bài: checked

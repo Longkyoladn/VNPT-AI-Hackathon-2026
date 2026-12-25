@@ -1,0 +1,14 @@
+d4.trich-cong-van.s0101
+kết thúc: finished | 44 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 6 | 429 0 | treo, lỗi 0 | token 45,271
+
+   31.9s  đọc ảnh: vào 5,284 ra 4,010 token, suy luận 0 ký tự
+   33.9s  model chính: vào 6,140 ra 91 token, suy luận 162 ký tự
+                → view(2 mục) ⇒ 91 ký tự
+   37.9s  model chính: vào 7,807 ra 123 token, suy luận 71 ký tự
+                → bash(lệnh thường; 160 ký tự) ⇒ 112 ký tự
+   40.2s  model chính: vào 8,021 ra 217 token, suy luận 288 ký tự
+                → bash(python; 195 ký tự) ⇒ 81 ký tự
+   42.2s  model chính: vào 8,298 ra 113 token, suy luận 78 ký tự
+                → finish ⇒ 28 ký tự
+   44.4s  người soát: vào 4,865 ra 302 token, suy luận 898 ký tự

@@ -1,0 +1,89 @@
+d4.xem-tim-hoa-don.s0103
+kết thúc: finished | 494 giây | người soát: chưa soát | trạng thái: unverified
+lời gọi được 39 | 429 0 | treo, lỗi 4 | token 609,017
+
+    7.3s  model chính: vào 4,490 ra 166 token, suy luận 352 ký tự
+                → gui(click, shot) ⇒ 34 ký tự
+   10.7s  model chính: vào 5,709 ra 224 token, suy luận 398 ký tự
+                → gui(click×2, shot×2) ⇒ 74 ký tự
+   21.6s  model chính: vào 6,997 ra 1,063 token, suy luận 2,853 ký tự
+                → gui(click, shot) ⇒ 35 ký tự
+   39.3s  model chính: vào 8,116 ra 548 token, suy luận 1,638 ký tự
+                → bash(xdotool; 112 ký tự) ⇒ 161 ký tự  [exit 127]
+   42.4s  model chính: vào 8,752 ra 162 token, suy luận 197 ký tự
+                → bash(xdotool; 159 ký tự) ⇒ 253 ký tự
+   46.7s  model chính: vào 8,999 ra 96 token, suy luận 246 ký tự
+                → view(1 mục) ⇒ 49 ký tự
+   56.8s  model chính: vào 9,134 ra 1,577 token, suy luận 4,698 ký tự
+                → bash(xdotool; 195 ký tự) ⇒ 83 ký tự
+   63.6s  model chính: vào 10,150 ra 148 token, suy luận 258 ký tự
+                → bash(xdotool; 199 ký tự) ⇒ 120 ký tự
+   68.4s  model chính: vào 10,218 ra 247 token, suy luận 582 ký tự
+                → bash(xdotool; 157 ký tự) ⇒ 1,288 ký tự
+   78.6s  model chính: vào 11,196 ra 769 token, suy luận 2,520 ký tự
+                → gui(click, shot) ⇒ 350 ký tự
+  106.7s  model chính: vào 12,353 ra 1,350 token, suy luận 3,545 ký tự
+                → gui(shot) ⇒ 88 ký tự
+  117.6s  model chính: vào 13,665 ra 1,276 token, suy luận 3,368 ký tự
+                → bash(python, xdotool; 171 ký tự) ⇒ 208 ký tự  [lỗi Python ModuleNotFoundError]
+  132.7s  model chính: vào 15,027 ra 1,562 token, suy luận 4,317 ký tự
+                → bash(xdotool; 457 ký tự) ⇒ 124 ký tự
+  137.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  174.2s  model chính: vào 16,366 ra 68 token, suy luận 115 ký tự
+                → view(2 mục) ⇒ 65 ký tự
+  184.6s  model chính: vào 17,097 ra 1,891 token, suy luận 5,842 ký tự
+                → gui(click, shot) ⇒ 92 ký tự
+  192.9s  model chính: vào 17,891 ra 754 token, suy luận 2,169 ký tự
+                → bash(xdotool; 281 ký tự) ⇒ 90 ký tự
+  211.5s  model chính: vào 16,929 ra 944 token, suy luận 2,717 ký tự
+                → bash(xdotool; 406 ký tự) ⇒ 124 ký tự
+  220.3s  model chính: vào 15,988 ra 197 token, suy luận 465 ký tự
+                → bash(xdotool; 90 ký tự) ⇒ 44 ký tự
+  225.2s  model chính: vào 16,224 ra 149 token, suy luận 204 ký tự
+                → bash(xdotool; 90 ký tự) ⇒ 44 ký tự
+  237.2s  model chính: vào 14,948 ra 584 token, suy luận 1,278 ký tự
+                → bash(xdotool; 273 ký tự) ⇒ 85 ký tự
+  243.3s  model chính: vào 15,234 ra 207 token, suy luận 364 ký tự
+                → bash(xdotool; 212 ký tự) ⇒ 45 ký tự
+  252.4s  model chính: vào 15,032 ra 386 token, suy luận 930 ký tự
+                → bash(xdotool; 281 ký tự) ⇒ 44 ký tự
+  262.8s  model chính: vào 15,457 ra 383 token, suy luận 1,315 ký tự
+                → bash(xdotool; 197 ký tự) ⇒ 45 ký tự
+  269.1s  model chính: vào 15,881 ra 333 token, suy luận 702 ký tự
+                → bash(xdotool; 305 ký tự) ⇒ 44 ký tự
+  282.4s  model chính: vào 16,192 ra 738 token, suy luận 1,934 ký tự
+                → bash(xdotool; 189 ký tự) ⇒ 83 ký tự
+  290.0s  model chính: vào 16,975 ra 406 token, suy luận 949 ký tự
+                → bash(xdotool; 230 ký tự) ⇒ 119 ký tự
+  293.7s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  337.8s  model chính: vào 17,480 ra 469 token, suy luận 1,069 ký tự
+                → bash(xdotool; 179 ký tự) ⇒ 44 ký tự
+  344.8s  model chính: vào 17,944 ra 469 token, suy luận 1,084 ký tự
+                → bash(lệnh thường; 88 ký tự) ⇒ 22 ký tự
+  347.2s  model chính: vào 18,443 ra 107 token, suy luận 171 ký tự
+                → view(1 mục) ⇒ 49 ký tự
+  351.6s  model chính: vào 17,664 ra 292 token, suy luận 601 ký tự
+                → bash(lệnh thường; 84 ký tự) ⇒ 22 ký tự
+  375.9s  model chính: vào 17,986 ra 2,551 token, suy luận 8,557 ký tự
+                → view(1 mục) ⇒ 45 ký tự
+  383.6s  model chính: vào 19,997 ra 621 token, suy luận 1,285 ký tự
+                → bash(xdotool; 557 ký tự) ⇒ 44 ký tự
+  395.7s  model chính: vào 20,657 ra 143 token, suy luận 118 ký tự
+                → bash(xdotool; 180 ký tự) ⇒ 311 ký tự
+  407.3s  model chính: vào 20,890 ra 176 token, suy luận 585 ký tự
+                → view(1 mục) ⇒ 50 ký tự
+  411.0s  model chính: vào 21,034 ra 338 token, suy luận 860 ký tự
+                → bash(xdotool; 184 ký tự) ⇒ 44 ký tự
+  413.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  447.4s  model chính: vào 19,790 ra 148 token, suy luận 144 ký tự
+                → bash(xdotool; 179 ký tự) ⇒ 84 ký tự
+  452.5s  model chính: vào 19,916 ra 91 token, suy luận 257 ký tự
+                → view(1 mục) ⇒ 50 ký tự
+  456.3s  model chính: vào 19,307 ra 395 token, suy luận 440 ký tự
+                → finish ⇒ 501 ký tự
+  456.8s        = báo xong lần 1; kết quả soát tới lúc này: none
+  458.3s        ! model chính: treo hoặc mất kết nối sau 32 giây, lần thử 1
+  493.4s  model chính: vào 20,573 ra 288 token, suy luận 503 ký tự
+                → finish ⇒ 70 ký tự
+  493.8s        = báo xong lần 2; kết quả soát tới lúc này: none
+  493.8s        = chấp nhận bài: unverified

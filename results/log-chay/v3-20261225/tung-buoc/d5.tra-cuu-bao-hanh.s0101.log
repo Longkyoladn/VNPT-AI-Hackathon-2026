@@ -1,0 +1,69 @@
+d5.tra-cuu-bao-hanh.s0101
+kết thúc: out_of_time | 567 giây | người soát: chưa soát | trạng thái: chưa ghi
+lời gọi được 27 | 429 6 | treo, lỗi 1 | token 610,651
+
+   11.7s  chọn link: vào 1,470 ra 320 token, suy luận 1,079 ký tự
+   26.8s  chọn link: vào 1,513 ra 489 token, suy luận 1,573 ký tự
+   29.2s        ! đọc ảnh: bị 429 sau 0 giây, lần thử 1
+   62.3s  đọc ảnh: vào 409 ra 190 token, suy luận 0 ký tự
+   68.2s  model chính: vào 9,735 ra 229 token, suy luận 214 ký tự
+                → bash(python; 233 ký tự) ⇒ 4,637 ký tự
+                → bash(python; 134 ký tự) ⇒ 1,847 ký tự
+   71.4s  model chính: vào 14,112 ra 147 token, suy luận 117 ký tự
+                → bash(python; 255 ký tự) ⇒ 6,722 ký tự
+   78.7s  model chính: vào 17,294 ra 368 token, suy luận 366 ký tự
+                → bash(python; 281 ký tự) ⇒ 3,480 ký tự
+                → bash(python; 270 ký tự) ⇒ 4,785 ký tự
+   91.1s  model chính: vào 21,283 ra 313 token, suy luận 426 ký tự
+                → bash(lệnh thường; 46 ký tự) ⇒ 6,704 ký tự
+                → bash(python; 222 ký tự) ⇒ 5,612 ký tự
+  103.3s  model chính: vào 27,029 ra 1,057 token, suy luận 2,930 ký tự
+                → bash(lệnh thường; 192 ký tự) ⇒ 1,415 ký tự
+                → bash(web.download×1, python; 352 ký tự) ⇒ 420 ký tự
+  104.4s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  125.7s  model chính: vào 25,516 ra 282 token, suy luận 586 ký tự
+                → view(1 mục) ⇒ 54 ký tự
+                → bash(lệnh thường; 142 ký tự) ⇒ 131 ký tự
+  143.4s  model chính: vào 23,378 ra 503 token, suy luận 1,633 ký tự
+                → bash(lệnh thường; 110 ký tự) ⇒ 4,419 ký tự
+  149.6s  model chính: vào 23,700 ra 225 token, suy luận 162 ký tự
+                → bash(python; 200 ký tự) ⇒ 710 ký tự
+                → view(4 mục) ⇒ 140 ký tự
+  163.5s  model chính: vào 20,701 ra 1,131 token, suy luận 2,505 ký tự
+                → read_pages(15 mục) ⇒ 8,382 ký tự
+                → bash(web.crawl×1, python; 237 ký tự) ⇒ 6,178 ký tự
+  164.7s        ! đọc ảnh: bị 429 sau 0 giây, lần thử 1
+  182.6s  đọc ảnh: vào 4,513 ra 653 token, suy luận 0 ký tự
+  198.5s  đọc ảnh: vào 11,765 ra 2,711 token, suy luận 0 ký tự
+  207.2s  model chính: vào 27,586 ra 500 token, suy luận 180 ký tự
+                → read_pages(10 mục) ⇒ 7,196 ký tự
+                → bash(python; 422 ký tự) ⇒ 2,202 ký tự
+  236.1s  đọc ảnh: vào 10,719 ra 2,473 token, suy luận 0 ký tự
+  275.5s  model chính: vào 32,124 ra 2,765 token, suy luận 6,286 ký tự
+                → bash(web.get×1, python; 256 ký tự) ⇒ 1,101 ký tự
+                → bash(python; 475 ký tự) ⇒ 3,310 ký tự
+  278.3s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  345.2s  model chính: vào 34,925 ra 5,000 token, suy luận 7,643 ký tự | BỊ CẮT
+                → bash(web.crawl×3, web.details×2, python; 4952 ký tự) ⇒ 974 ký tự
+                → view(0 mục) ⇒ 184 ký tự  [KHÔNG CHẠY]
+  346.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  365.8s  model chính: vào 40,350 ra 405 token, suy luận 599 ký tự
+                → edit(1 chỗ) ⇒ 56 ký tự
+  370.7s  model chính: vào 34,603 ra 153 token, suy luận 281 ký tự
+                → bash(python; 59 ký tự) ⇒ 1,765 ký tự  [lỗi Python KeyError]
+  372.5s        ! model chính: treo hoặc mất kết nối sau 75 giây, lần thử 1
+  457.9s  model chính: vào 32,151 ra 524 token, suy luận 491 ký tự
+                → edit(2 chỗ) ⇒ 282 ký tự
+  476.9s  model chính: vào 29,190 ra 1,380 token, suy luận 1,935 ký tự
+                → bash(web.get×3, web.submit×2, python; 2247 ký tự) ⇒ 1,522 ký tự  [lỗi Python KeyError]
+  486.0s  model chính: vào 26,763 ra 225 token, suy luận 194 ký tự
+                → bash(python; 367 ký tự) ⇒ 298 ký tự  [exit 1]
+  498.0s  model chính: vào 27,088 ra 278 token, suy luận 341 ký tự
+                → bash(python; 406 ký tự) ⇒ 3,877 ký tự
+  505.3s  model chính: vào 29,568 ra 228 token, suy luận 319 ký tự
+                → bash(python; 222 ký tự) ⇒ 843 ký tự  [lỗi Python FileNotFoundError]
+  505.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  554.8s  model chính: vào 30,094 ra 529 token, suy luận 1,376 ký tự
+                → bash(python; 244 ký tự) ⇒ 610 ký tự  [lỗi Python FileNotFoundError]
+  565.4s  model chính: vào 29,645 ra 349 token, suy luận 219 ký tự
+                → bash(python; 626 ký tự) ⇒ 525 ký tự  [lỗi Python AttributeError]

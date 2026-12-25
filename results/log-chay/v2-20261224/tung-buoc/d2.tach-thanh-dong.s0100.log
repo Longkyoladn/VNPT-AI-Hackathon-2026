@@ -1,0 +1,30 @@
+d2.tach-thanh-dong.s0100
+kết thúc: finished | 178 giây | người soát: doubts | trạng thái: chưa ghi
+lời gọi được 13 | 429 1 | treo, lỗi 0 | token 110,255
+
+    2.3s  model chính: vào 2,609 ra 149 token, suy luận 108 ký tự
+                → bash(python; 273 ký tự) ⇒ 1,096 ký tự
+   12.4s  model chính: vào 3,471 ra 2,199 token, suy luận 3,881 ký tự
+                → bash(python; 2000 ký tự) ⇒ 1,475 ký tự
+   37.9s  model chính: vào 6,380 ra 1,014 token, suy luận 1,882 ký tự
+                → bash(python; 856 ký tự) ⇒ 93 ký tự
+   42.2s  model chính: vào 7,460 ra 279 token, suy luận 154 ký tự
+                → bash(python; 656 ký tự) ⇒ 694 ký tự
+   46.7s  model chính: vào 8,184 ra 439 token, suy luận 1,169 ký tự
+                → bash(python; 45 ký tự) ⇒ 197 ký tự
+   52.4s  model chính: vào 8,737 ra 324 token, suy luận 268 ký tự
+                → bash(python; 585 ký tự) ⇒ 152 ký tự
+   59.1s  model chính: vào 7,183 ra 470 token, suy luận 805 ký tự
+                → edit(1 chỗ) ⇒ 53 ký tự
+   62.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   77.3s  model chính: vào 7,442 ra 95 token, suy luận 109 ký tự
+                → bash(python; 82 ký tự) ⇒ 780 ký tự
+   83.4s  model chính: vào 7,858 ra 303 token, suy luận 115 ký tự
+                → bash(python; 755 ký tự) ⇒ 2,103 ký tự
+  106.5s  model chính: vào 9,251 ra 522 token, suy luận 920 ký tự
+                → finish ⇒ 3,216 ký tự
+  168.6s  người soát: vào 3,121 ra 8,350 token, suy luận 18,511 ký tự
+  172.7s  model chính: vào 11,299 ra 498 token, suy luận 1,213 ký tự
+                → bash(python; 171 ký tự) ⇒ 361 ký tự
+  177.0s  model chính: vào 12,021 ra 597 token, suy luận 537 ký tự
+                → finish ⇒ 29 ký tự

@@ -1,0 +1,23 @@
+d5.don-hang-b2b.s0100
+kết thúc: finished | 142 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 1 | treo, lỗi 0 | token 138,119
+
+   14.0s  model chính: vào 6,708 ra 465 token, suy luận 314 ký tự
+                → bash(web.get×1, python; 550 ký tự) ⇒ 520 ký tự
+                → bash(python; 367 ký tự) ⇒ 3,601 ký tự
+   17.3s  model chính: vào 9,330 ra 181 token, suy luận 114 ký tự
+                → bash(web.download×1, python; 281 ký tự) ⇒ 903 ký tự
+   20.3s  model chính: vào 10,081 ra 121 token, suy luận 51 ký tự
+                → bash(lệnh thường; 86 ký tự) ⇒ 1,251 ký tự
+                → view(1 mục) ⇒ 58 ký tự
+   46.0s  model chính: vào 10,860 ra 5,000 token, suy luận 14,856 ký tự | BỊ CẮT
+   69.4s  model chính: vào 14,994 ra 3,846 token, suy luận 6,864 ký tự
+                → bash(python; 3513 ký tự) ⇒ 4,841 ký tự
+   79.0s  model chính: vào 19,324 ra 1,071 token, suy luận 496 ký tự
+                → bash(web.post_json×3, web.get×2, python; 2087 ký tự) ⇒ 1,720 ký tự
+   81.9s  model chính: vào 21,266 ra 305 token, suy luận 386 ký tự
+                → bash(web.get×3, python; 498 ký tự) ⇒ 608 ký tự
+   91.6s  model chính: vào 21,695 ra 1,063 token, suy luận 759 ký tự
+                → finish ⇒ 29 ký tự
+   92.3s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  141.9s  người soát: vào 8,419 ra 3,390 token, suy luận 9,753 ký tự

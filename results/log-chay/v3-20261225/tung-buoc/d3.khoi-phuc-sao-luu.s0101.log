@@ -1,0 +1,18 @@
+d3.khoi-phuc-sao-luu.s0101
+kết thúc: finished | 101 giây | người soát: ok | trạng thái: checked
+lời gọi được 7 | 429 0 | treo, lỗi 0 | token 87,857
+
+    3.8s  đọc ảnh: vào 704 ra 251 token, suy luận 0 ký tự
+    8.8s  model chính: vào 4,917 ra 864 token, suy luận 2,188 ký tự
+                → bash(lệnh thường; 176 ký tự) ⇒ 6,720 ký tự
+   31.7s  model chính: vào 9,786 ra 1,791 token, suy luận 4,303 ký tự
+                → bash(lệnh thường; 80 ký tự) ⇒ 6,721 ký tự
+   53.8s  model chính: vào 15,582 ra 2,255 token, suy luận 2,876 ký tự
+                → bash(python; 4129 ký tự) ⇒ 1,592 ký tự
+   64.4s  model chính: vào 18,695 ra 420 token, suy luận 904 ký tự
+                → bash(lệnh thường; 285 ký tự) ⇒ 1,815 ký tự
+   72.1s  model chính: vào 20,109 ra 722 token, suy luận 479 ký tự
+                → finish ⇒ 29 ký tự
+   72.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+  101.2s  người soát: vào 6,660 ra 5,101 token, suy luận 13,309 ký tự
+  101.2s        = chấp nhận bài: checked

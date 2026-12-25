@@ -1,0 +1,21 @@
+d3.sua-cau-hinh.s0102
+kết thúc: finished | 88 giây | người soát: ok | trạng thái: chưa ghi
+lời gọi được 9 | 429 0 | treo, lỗi 0 | token 85,703
+
+    8.6s  đọc ảnh: vào 732 ra 423 token, suy luận 0 ký tự
+   19.8s  model chính: vào 4,354 ra 1,251 token, suy luận 3,612 ký tự
+                → bash(lệnh thường; 218 ký tự) ⇒ 3,678 ký tự
+                → view(1 mục) ⇒ 60 ký tự
+   38.0s  model chính: vào 7,296 ra 2,367 token, suy luận 6,493 ký tự
+                → bash(python; 428 ký tự) ⇒ 934 ký tự
+   45.8s  model chính: vào 10,178 ra 1,739 token, suy luận 112 ký tự
+                → bash(python; 4305 ký tự) ⇒ 629 ký tự
+   57.5s  model chính: vào 12,205 ra 132 token, suy luận 80 ký tự
+                → bash(lệnh thường; 290 ký tự) ⇒ 1,393 ký tự
+   62.4s  model chính: vào 12,866 ra 407 token, suy luận 854 ký tự
+                → edit(1 chỗ) ⇒ 53 ký tự
+   64.8s  model chính: vào 11,611 ra 214 token, suy luận 400 ký tự
+                → bash(python; 307 ký tự) ⇒ 1,667 ký tự
+   71.6s  model chính: vào 10,733 ra 656 token, suy luận 810 ký tự
+                → finish ⇒ 28 ký tự
+   87.8s  người soát: vào 5,112 ra 3,427 token, suy luận 8,936 ký tự

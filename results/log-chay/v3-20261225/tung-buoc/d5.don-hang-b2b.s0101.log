@@ -1,0 +1,56 @@
+d5.don-hang-b2b.s0101
+kết thúc: finished | 542 giây | người soát: failed | trạng thái: unverified
+lời gọi được 22 | 429 6 | treo, lỗi 1 | token 562,154
+
+    3.0s  chọn link: vào 982 ra 186 token, suy luận 730 ký tự
+    6.2s  chọn link: vào 1,090 ra 295 token, suy luận 1,008 ký tự
+   32.7s  đọc ảnh: vào 9,932 ra 3,779 token, suy luận 0 ký tự
+   39.9s  đọc ảnh: vào 5,606 ra 3,145 token, suy luận 0 ký tự
+   40.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   60.8s  model chính: vào 17,072 ra 343 token, suy luận 553 ký tự
+                → bash(python; 212 ký tự) ⇒ 555 ký tự
+                → bash(python; 228 ký tự) ⇒ 3,471 ký tự
+   69.5s  model chính: vào 19,527 ra 315 token, suy luận 383 ký tự
+                → bash(web.get×1, web.crawl×1, python; 137 ký tự) ⇒ 5,620 ký tự
+                → bash(python; 290 ký tự) ⇒ 4,747 ký tự
+   78.0s  model chính: vào 24,963 ra 492 token, suy luận 958 ký tự
+                → bash(python; 334 ký tự) ⇒ 1,317 ký tự
+                → bash(web.get×2, python; 202 ký tự) ⇒ 3,287 ký tự
+  122.0s  model chính: vào 27,674 ra 5,000 token, suy luận 13,715 ký tự | BỊ CẮT
+                → bash(lệnh thường; 0 ký tự) ⇒ 184 ký tự  [KHÔNG CHẠY]
+  128.5s  model chính: vào 32,290 ra 297 token, suy luận 638 ký tự
+                → view(5 mục) ⇒ 218 ký tự
+  139.0s  model chính: vào 33,117 ra 445 token, suy luận 878 ký tự
+                → bash(python; 245 ký tự) ⇒ 1,815 ký tự
+  139.8s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  192.0s  model chính: vào 30,172 ra 1,979 token, suy luận 90 ký tự
+                → bash(python; 3899 ký tự) ⇒ 1,176 ký tự
+  201.6s  model chính: vào 31,424 ra 563 token, suy luận 1,283 ký tự
+                → bash(web.get×1, web.submit×1, python; 323 ký tự) ⇒ 771 ký tự
+  206.1s  model chính: vào 28,062 ra 537 token, suy luận 215 ký tự
+                → bash(web.get×2, web.submit×2, python; 942 ký tự) ⇒ 178 ký tự  [exit 1; lỗi Python IndexError]
+  206.5s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  232.3s        ! model chính: treo hoặc mất kết nối sau 58 giây, lần thử 2
+  294.7s  model chính: vào 28,678 ra 122 token, suy luận 120 ký tự
+                → bash(web.get×1, python; 174 ký tự) ⇒ 546 ký tự
+  312.3s  model chính: vào 28,444 ra 533 token, suy luận 240 ký tự
+                → bash(web.get×2, web.submit×2, python; 950 ký tự) ⇒ 4,104 ký tự
+  331.7s  model chính: vào 28,887 ra 1,233 token, suy luận 540 ký tự
+                → bash(web.get×1, web.submit×1, python; 2070 ký tự) ⇒ 505 ký tự
+  332.3s        ! model chính: bị 429 sau 1 giây, lần thử 1
+  358.6s  model chính: vào 30,320 ra 184 token, suy luận 64 ký tự
+                → bash(web.get×2, python; 356 ký tự) ⇒ 2,079 ký tự
+  371.8s  model chính: vào 31,483 ra 1,655 token, suy luận 3,790 ký tự
+                → bash(lệnh thường; 94 ký tự) ⇒ 812 ký tự
+  383.1s  model chính: vào 33,687 ra 612 token, suy luận 724 ký tự
+                → bash(python; 686 ký tự) ⇒ 490 ký tự
+  383.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  427.7s  model chính: vào 33,172 ra 720 token, suy luận 524 ký tự
+                → finish ⇒ 3,752 ký tự
+  429.0s        = báo xong lần 1; kết quả soát tới lúc này: none
+  502.0s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  502.0s  người soát: vào 19,193 ra 8,500 token, suy luận 20,241 ký tự | BỊ CẮT
+  539.7s  model chính: vào 34,785 ra 659 token, suy luận 1,163 ký tự
+                → finish ⇒ 70 ký tự
+  541.7s        = báo xong lần 2; kết quả soát tới lúc này: failed
+  541.7s        = chấp nhận bài: unverified

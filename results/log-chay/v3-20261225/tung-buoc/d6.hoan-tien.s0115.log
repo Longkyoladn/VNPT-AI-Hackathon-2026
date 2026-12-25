@@ -1,0 +1,22 @@
+d6.hoan-tien.s0115
+kết thúc: finished | 88 giây | người soát: ok | trạng thái: checked
+lời gọi được 8 | 429 1 | treo, lỗi 0 | token 51,163
+
+   10.3s  chọn link: vào 1,025 ra 388 token, suy luận 1,403 ký tự
+   18.6s  chọn link: vào 962 ra 319 token, suy luận 1,136 ký tự
+   25.8s  model chính: vào 5,427 ra 178 token, suy luận 78 ký tự
+                → bash(python; 191 ký tự) ⇒ 1,223 ký tự
+                → bash(python; 107 ký tự) ⇒ 42 ký tự
+   32.7s  model chính: vào 6,211 ra 487 token, suy luận 1,034 ký tự
+                → bash(python; 173 ký tự) ⇒ 1,943 ký tự
+                → bash(web.get×1, python; 166 ký tự) ⇒ 939 ký tự
+   33.7s        ! model chính: bị 429 sau 0 giây, lần thử 1
+   63.4s  model chính: vào 8,104 ra 957 token, suy luận 2,662 ký tự
+                → bash(web.get×1, web.crawl×1, python; 372 ký tự) ⇒ 2,239 ký tự
+   70.5s  model chính: vào 9,912 ra 586 token, suy luận 499 ký tự
+                → bash(python; 1020 ký tự) ⇒ 516 ký tự
+   79.0s  model chính: vào 10,746 ra 378 token, suy luận 164 ký tự
+                → finish ⇒ 28 ký tự
+   79.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+   87.5s  người soát: vào 4,488 ra 995 token, suy luận 3,302 ký tự
+   87.5s        = chấp nhận bài: checked

@@ -1,0 +1,65 @@
+d5.doi-chieu-ba-ben.s0102
+kết thúc: finished | 516 giây | người soát: chưa soát | trạng thái: unverified
+lời gọi được 27 | 429 1 | treo, lỗi 4 | token 562,401
+
+   30.8s  chọn link: vào 2,208 ra 3,472 token, suy luận 11,417 ký tự
+   36.1s  chọn link: vào 1,222 ra 404 token, suy luận 1,513 ký tự
+   47.2s  đọc ảnh: vào 1,835 ra 1,001 token, suy luận 0 ký tự
+   51.1s  model chính: vào 10,619 ra 223 token, suy luận 355 ký tự
+                → bash(lệnh thường; 102 ký tự) ⇒ 4,646 ký tự
+                → bash(lệnh thường; 126 ký tự) ⇒ 2,723 ký tự
+   54.5s  model chính: vào 13,402 ra 217 token, suy luận 278 ký tự
+                → bash(curl; 233 ký tự) ⇒ 3,665 ký tự
+   83.2s  model chính: vào 15,449 ra 2,765 token, suy luận 5,977 ký tự
+                → view(4 mục) ⇒ 171 ký tự
+                → bash(web.get×1, python; 166 ký tự) ⇒ 960 ký tự  [web chưa gửi, chờ xác nhận; exit 1; lỗi Python RuntimeError]
+  115.6s  model chính: vào 20,179 ra 3,461 token, suy luận 9,230 ký tự
+                → bash(web.get×2, python; 207 ký tự) ⇒ 1,677 ký tự
+  135.0s  model chính: vào 24,201 ra 2,662 token, suy luận 635 ký tự
+                → bash(web.get×5, web.details×2, python; 7060 ký tự) ⇒ 1,080 ký tự  [exit 1; lỗi Python AssertionError]
+  138.3s  model chính: vào 25,434 ra 91 token, suy luận 63 ký tự
+                → bash(lệnh thường; 90 ký tự) ⇒ 22 ký tự
+  143.9s  model chính: vào 24,092 ra 166 token, suy luận 421 ký tự
+                → bash(python; 107 ký tự) ⇒ 171 ký tự
+  163.5s  model chính: vào 22,188 ra 1,505 token, suy luận 307 ký tự
+                → edit(2 chỗ) ⇒ 54 ký tự
+  164.0s        ! model chính: treo hoặc mất kết nối sau 52 giây, lần thử 1
+  218.2s  model chính: vào 20,347 ra 73 token, suy luận 105 ký tự
+                → bash(python; 45 ký tự) ⇒ 1,319 ký tự  [lỗi Python KeyError]
+  223.1s  model chính: vào 18,780 ra 299 token, suy luận 292 ký tự
+                → bash(python; 500 ký tự) ⇒ 1,267 ký tự  [lỗi Python khác]
+  223.9s        ! model chính: treo hoặc mất kết nối sau 52 giây, lần thử 1
+  280.4s  model chính: vào 19,797 ra 179 token, suy luận 214 ký tự
+                → bash(web.get×1, python; 258 ký tự) ⇒ 79 ký tự
+  290.1s  model chính: vào 20,025 ra 185 token, suy luận 533 ký tự
+                → bash(lệnh thường; 58 ký tự) ⇒ 548 ký tự
+  293.8s  model chính: vào 20,556 ra 280 token, suy luận 442 ký tự
+                → bash(web.get×1, web.download×1, python; 423 ký tự) ⇒ 1,267 ký tự  [lỗi Python khác]
+  296.7s  model chính: vào 21,319 ra 81 token, suy luận 152 ký tự
+                → bash(lệnh thường; 37 ký tự) ⇒ 739 ký tự
+  297.2s        ! model chính: treo hoặc mất kết nối sau 53 giây, lần thử 1
+  353.6s  model chính: vào 21,427 ra 217 token, suy luận 152 ký tự
+                → edit(1 chỗ) ⇒ 54 ký tự
+  356.6s  model chính: vào 21,685 ra 73 token, suy luận 114 ký tự
+                → bash(python; 45 ký tự) ⇒ 370 ký tự
+  357.4s        ! model chính: treo hoặc mất kết nối sau 53 giây, lần thử 1
+  413.7s  model chính: vào 21,981 ra 75 token, suy luận 104 ký tự
+                → bash(python; 52 ký tự) ⇒ 3,523 ký tự
+  436.7s  model chính: vào 23,841 ra 1,556 token, suy luận 3,714 ký tự
+                → bash(web.get×1, python; 1210 ký tự) ⇒ 3,690 ký tự  [lỗi Python FileNotFoundError]
+  440.8s  model chính: vào 27,058 ra 476 token, suy luận 946 ký tự
+                → bash(python; 380 ký tự) ⇒ 555 ký tự
+  459.0s  model chính: vào 27,830 ra 639 token, suy luận 329 ký tự
+                → bash(web.post_json×3, web.get×3, python; 1640 ký tự) ⇒ 627 ký tự
+  462.7s  model chính: vào 28,826 ra 186 token, suy luận 108 ký tự
+                → bash(web.get×2, python; 362 ký tự) ⇒ 1,557 ký tự
+  467.4s  model chính: vào 28,056 ra 208 token, suy luận 325 ký tự
+                → bash(python; 271 ký tự) ⇒ 829 ký tự
+  467.9s        ! model chính: bị 429 sau 0 giây, lần thử 1
+  502.4s  model chính: vào 26,625 ra 2,214 token, suy luận 3,115 ký tự
+                → finish ⇒ 1,551 ký tự
+  503.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+  515.8s  model chính: vào 29,443 ra 1,268 token, suy luận 1,490 ký tự
+                → finish ⇒ 70 ký tự
+  516.5s        = báo xong lần 2; kết quả soát tới lúc này: none
+  516.5s        = chấp nhận bài: unverified

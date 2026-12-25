@@ -1,0 +1,16 @@
+d2.bang-cong-luong.s0100
+kết thúc: finished | 184 giây | người soát: failed | trạng thái: chưa ghi
+lời gọi được 6 | 429 1 | treo, lỗi 0 | token 80,242
+
+    4.6s  model chính: vào 4,110 ra 287 token, suy luận 493 ký tự
+                → bash(python; 270 ký tự) ⇒ 6,455 ký tự
+   32.4s  model chính: vào 7,486 ra 3,794 token, suy luận 5,745 ký tự
+                → bash(python; 4476 ký tự) ⇒ 3,247 ký tự
+   56.7s  model chính: vào 13,444 ra 1,690 token, suy luận 2,380 ký tự
+                → bash(python; 191 ký tự) ⇒ 920 ký tự
+   63.9s  model chính: vào 15,906 ra 222 token, suy luận 91 ký tự
+                → finish ⇒ 1,363 ký tự
+   64.7s        ! người soát: bị 429 sau 0 giây, lần thử 1
+  154.6s  người soát: vào 6,547 ra 8,500 token, suy luận 18,183 ký tự | BỊ CẮT
+  183.2s  model chính: vào 16,951 ra 1,305 token, suy luận 1,979 ký tự
+                → finish ⇒ 29 ký tự

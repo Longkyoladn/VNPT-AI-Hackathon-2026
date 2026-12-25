@@ -1,0 +1,31 @@
+d3.ra-soat-du-lieu-ca-nhan.s0105
+kết thúc: finished | 185 giây | người soát: ok | trạng thái: checked
+lời gọi được 12 | 429 0 | treo, lỗi 2 | token 155,962
+
+    1.4s        ! đọc ảnh: treo hoặc mất kết nối sau 40 giây, lần thử 1
+   44.9s  đọc ảnh: vào 979 ra 189 token, suy luận 0 ký tự
+   45.0s  đọc ảnh: vào 1,018 ra 238 token, suy luận 0 ký tự
+   60.2s  model chính: vào 4,798 ra 1,961 token, suy luận 3,952 ký tự
+                → bash(lệnh thường; 277 ký tự) ⇒ 6,703 ký tự
+                → bash(lệnh thường; 42 ký tự) ⇒ 1,454 ký tự
+   71.9s  model chính: vào 11,535 ra 2,122 token, suy luận 3,755 ký tự
+                → bash(lệnh thường; 258 ký tự) ⇒ 89 ký tự
+                → bash(python; 518 ký tự) ⇒ 1,116 ký tự  [exit 1; lỗi Python KeyError]
+   78.3s  model chính: vào 14,147 ra 181 token, suy luận 215 ký tự
+                → view(4 mục) ⇒ 202 ký tự
+  104.2s  model chính: vào 15,882 ra 4,294 token, suy luận 5,585 ký tự
+                → bash(python; 6260 ký tự) ⇒ 2,232 ký tự
+  111.0s  model chính: vào 21,379 ra 651 token, suy luận 1,424 ký tự
+                → bash(python; 509 ký tự) ⇒ 732 ký tự  [exit 1]
+  114.2s  model chính: vào 17,045 ra 224 token, suy luận 238 ký tự
+                → edit(1 chỗ) ⇒ 53 ký tự
+  116.9s  model chính: vào 15,843 ra 207 token, suy luận 672 ký tự
+                → bash(python; 56 ký tự) ⇒ 2,170 ký tự
+  120.5s  model chính: vào 17,238 ra 454 token, suy luận 227 ký tự
+                → bash(python; 1147 ký tự) ⇒ 2,358 ký tự
+  120.9s        ! model chính: treo hoặc mất kết nối sau 45 giây, lần thử 1
+  168.7s  model chính: vào 14,604 ra 413 token, suy luận 234 ký tự
+                → finish ⇒ 29 ký tự
+  169.5s        = báo xong lần 1; kết quả soát tới lúc này: none
+  185.4s  người soát: vào 6,934 ra 3,626 token, suy luận 7,261 ký tự
+  185.4s        = chấp nhận bài: checked
