@@ -47,6 +47,43 @@ class ModelConfigError(Exception):
     """VNPTAI_MODELS không cho biết chắc tên của model cần gọi. Ném trước khi gửi request nào."""
 
 
+class TeamQuota:
+    """Process-local, per wall minute. Reserve the full reply before sending."""
+    limits = {"v-flash": 80000, "v-swift": 66700, "v-pro": 53300}
+    daily = {"v-flash": 60000000, "v-swift": 50000000, "v-pro": 40000000}
+
+    def __init__(self):
+        self.minute = self.day = None
+        self.used, self.total = {}, {}
+        self.requests = 0
+
+    def reserve(self, model, tokens, wall):
+        minute = int(wall // 60)
+        day = int((wall + 7 * 3600) // 86400)
+        if self.day != day:
+            self.day, self.total = day, {}
+        if self.minute != minute:
+            self.minute, self.used, self.requests = minute, {}, 0
+        if tokens > self.limits[model]:
+            raise ContextOverflow("request exceeds model TPM")
+        if self.total.get(model, 0) + tokens > self.daily[model]:
+            raise BudgetStop(f"{model} daily budget reached")
+        if (self.requests >= 20 or self.used.get(model, 0) + tokens > self.limits[model]
+                or sum(self.used.values()) + tokens > 200000):
+            return None
+        self.requests += 1
+        self.used[model] = self.used.get(model, 0) + tokens
+        self.total[model] = self.total.get(model, 0) + tokens
+        return day, minute, model, tokens
+
+    def settle(self, ticket, actual):
+        day, minute, model, tokens = ticket
+        if self.minute == minute:
+            self.used[model] += actual - tokens
+        if self.day == day:
+            self.total[model] += actual - tokens
+
+
 class Limiter:
     """Không quá `rpm` request trong mọi cửa sổ `window` giây, tính chung mọi nhiệm vụ của tiến trình.
 
@@ -70,6 +107,7 @@ class Limiter:
         self.queue: list[list] = []
         self.seq = itertools.count()
         self.pause_until = 0.0
+        self.team = TeamQuota()
         self.rejects = 0          # số 429 liên tiếp
         self.failures = 0         # số lỗi liên tiếp mọi loại
         self.streak = 0           # số lời gọi thành công liên tiếp
@@ -78,7 +116,7 @@ class Limiter:
         while self.sent and self.sent[0][0] <= now - self.window:
             self.sent.popleft()
 
-    async def acquire(self, task: str, deadline: float) -> None:
+    async def acquire(self, task: str, deadline: float, reservation=None):
         now = self.clock()
         self._trim(now)
         waiting = sum(1 for e in self.queue if e[3] == task)
@@ -97,10 +135,27 @@ class Limiter:
                     if not waited and now >= self.pause_until:
                         waited, self.bound = True, self.bound + 1
                 if now >= deadline or ready >= deadline:
-                    raise OutOfTime()
+                    if now >= deadline:
+                        raise OutOfTime("request_deadline")
+                    reason = "gateway_pause" if ready == self.pause_until else "local_rate_limit"
+                    raise OutOfTime(f"{reason}: next slot in {ready - now:.1f}s, only {deadline - now:.1f}s available")
                 if ready <= now and self.queue[0] is me:
+                    ticket = None
+                    if reservation:
+                        wall = self.wall()
+                        ticket = self.team.reserve(*reservation, wall)
+                        if ticket is None:
+                            # A saturated model must not block other models in the queue.
+                            if now + 60 - wall % 60 >= deadline:
+                                raise OutOfTime(f"model_quota:{reservation[0]}")
+                            heapq.heappop(self.queue)
+                            try:
+                                await self.sleep(min(0.5, 60 - wall % 60))
+                            finally:
+                                heapq.heappush(self.queue, me)
+                            continue
                     self.sent.append((now, task))
-                    return
+                    return ticket
                 await self.sleep(min(max(ready - now, 0.03), 0.4))
         finally:
             self.queue.remove(me)
@@ -278,7 +333,7 @@ class LLM:
     async def chat(self, model: str, messages: list, *, deadline: float, tools: list | None = None, think: str = "off",
                    max_tokens: int = 4096, temperature: float | None = None, tool_choice: str | None = None,
                    role: str = "main", attempts: int | None = None,
-                   hang_cuts: tuple = (70.0, 110.0), timeout_tries: int | None = None):
+                   hang_cuts: tuple = (70.0, 110.0), timeout_tries: int | None = None, refresh=None):
         """`hang_cuts`: số giây chờ ở lần gửi thứ nhất, thứ hai... tính theo số lần đã treo, không tính các lần 429; hết danh sách thì dùng số cuối.
         Đo V1: câu trả lời tốt chậm nhất mất 42 giây, request quá mốc là treo và gửi lại thường được ngay; nhiệt độ được nâng để tránh lặp suy luận
         lòng vòng. `attempts`, `timeout_tries` chỉ giới hạn lỗi và treo, không giới hạn số lần bị 429."""
@@ -299,8 +354,20 @@ class LLM:
         while True:
             attempt += 1
             asked = time.monotonic()
-            await lim.acquire(self.task, deadline - 5)
-            ticket, sure, unsure = bud.hold(guess + max_tokens, f"{self.task}:{role}"), 0, 0
+            quota = None
+            if getattr(self, "v31", False):
+                quota = await lim.acquire(self.task, deadline - 5, (model, guess + max_tokens + 128))
+            else:
+                await lim.acquire(self.task, deadline - 5)
+            if refresh is not None:
+                body["messages"] = refresh(messages)
+                guess = estimate_tokens(body["messages"], tools)
+            try:
+                ticket, sure, unsure = bud.hold(guess + max_tokens, f"{self.task}:{role}"), 0, 0
+            except BudgetStop:
+                if quota:
+                    lim.team.settle(quota, 0)
+                raise
             t0 = time.monotonic()
             row = {"ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"), "role": role, "model": name, "think": think,
                    "attempt": attempt, "rpm": lim.rpm, "est": guess, "wait": round(t0 - asked, 2)}
@@ -375,6 +442,8 @@ class LLM:
                 return r
             finally:
                 bud.settle(ticket, sure, unsure)
+                if quota and not unsure:
+                    lim.team.settle(quota, sure)
 
     @staticmethod
     async def _backoff(n: int, deadline: float) -> None:

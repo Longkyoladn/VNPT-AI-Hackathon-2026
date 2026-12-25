@@ -14,6 +14,10 @@ Chương trình điều khiển model VNPT AI làm một nhiệm vụ trong cont
 
 `trajectory.json` (ATIF) và `usage.jsonl` được ghi sau mỗi lời gọi.
 
+Khi vòng chính hết giờ, xem `stop_reason` trong metadata hoặc dòng `Stopped at` trong trajectory. `gateway_pause` là khoảng tạm dừng sau lỗi gateway, `local_rate_limit` là giới hạn nhịp gửi tại máy. Cả hai có thể khiến lượt dừng sớm nếu lần gửi kế tiếp vượt hạn. `request_deadline` là hết hạn trong lúc chờ gửi và `model_cutoff` là không đủ thời gian bắt đầu lượt model mới.
+
+Nếu một trang riêng bị cắt vì trần token, bộ đọc thử lại tối đa một lần trong ngân sách còn lại. Trang vẫn bị cắt sẽ được đánh dấu `NOT READ`. Khi lưu JSON thất bại, model vẫn nhận phần chữ đã đọc và được báo thiếu tệp.
+
 | Tệp | Việc |
 |---|---|
 | `bengbeng/agent.py` | Vòng lặp, chạy tool, rút gọn lịch sử, dừng đúng giờ |
@@ -50,7 +54,7 @@ Tham số của lớp agent (`--ak tên=giá_trị`): `think` (mặc định `me
 ## Kiểm thử, không gọi gateway thật
 
 ```bash
-cd harness && python -m unittest tests.test_llm tests.test_agent tests.test_verdict tests.test_v3
+cd harness && python -m unittest tests.test_llm tests.test_agent tests.test_verdict tests.test_v3 tests.test_review
 for t in WebTest ToolsTest SiteV3Test ProbeV3Test X11V3Test; do docker run --rm --network none -v "$PWD:/h:ro" <image env-base trong IMAGES.txt> bash /h/tests/box_test.sh $t; done
 ```
 
@@ -59,3 +63,15 @@ for t in WebTest ToolsTest SiteV3Test ProbeV3Test X11V3Test; do docker run --rm 
 ## Thư viện bên thứ ba
 
 `box/openpyxl.pyz` đóng gói nguyên bản openpyxl 3.1.5 (MIT) và et_xmlfile 2.0.0 (MIT, một phần theo giấy phép Python), kèm nguyên văn giấy phép trong tệp.
+
+## Thử nghiệm V3.1 trên sáu đề examples
+
+Từ gốc repo, chạy `python examples.py --check` để kiểm tra cấu hình cục bộ. Bật Docker Desktop với Linux containers rồi chạy `python examples.py`. Script dùng môi trường Python và .env.team trong runs/kit, chạy tuần tự, không submit. Dùng `python examples.py --baseline` để chạy riêng V3 local đã sửa lỗi với cùng bộ đề. Mỗi lượt thật dùng quota của đội.
+
+Kết quả nằm trong `runs/kit/jobs`. File CSV cạnh thư mục job ghi điểm từ verifier, thời gian agent, số request gửi đi và thành công, token từng model, 429, số trang dùng lại và model bị loại. Nếu cần tạo lại CSV, dùng `python examples.py --report runs/kit/jobs/TEN_JOB`. So sánh cùng đề, kiểm tra cả task thiếu điểm hoặc có exception. Một lượt sáu đề chỉ là kiểm tra ban đầu.
+
+- Entry point V3.1 là `bengbeng.agent:V31Agent`. V3 tiếp tục dùng `bengbeng.agent:HarnessAgent`.
+- Swift chọn link, Flash đọc ảnh, Pro xử lý vòng chính và soát độc lập. Pro có thể ghi checkpoint có điều kiện, mô tả và nguồn, hoặc nhờ viết nháp Python. Bản nháp không tự chạy. Một lần nhờ viết nháp phát sinh thêm request. Python chỉ kiểm tra cú pháp, Pro vẫn phải kiểm tra nghiệp vụ.
+- Cache bản đọc theo nhãn, câu hỏi và nội dung ảnh đã render. Không lưu cache lỗi hoặc dữ liệu web động. Không dùng chung bộ nhớ giữa task. Cơ chế chặn ghi lại chỉ nhận biết lệnh bash/edit giống hệt đã có kết quả không rõ.
+- Hai lỗi cùng loại trên cùng việc có thể loại model phụ trong task. Giới hạn Pro là năm lần sửa sau lỗi đầu với cùng lệnh và loại lỗi nhận diện được. Không tính lỗi hạ tầng vào số này.
+- Theo dõi token theo phút và ngày (UTC+7) trong tiến trình. Cấu hình nhịp gửi V3 vẫn giới hạn số request bên dưới trần chung 20/phút. Hạn mức thực tế có thể thấp hơn nếu cùng key còn được dùng ở nơi khác. Bộ đếm không được lưu qua lần khởi động lại.

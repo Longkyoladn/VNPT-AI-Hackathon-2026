@@ -18,7 +18,7 @@ import openai
 from harbor.agents.base import AgentCapabilities, BaseAgent
 from harbor.agents.terminus_2.terminus_2 import Terminus2
 
-from . import __version__, guard, prompts, verdict
+from . import __version__, control, guard, llm, prompts, verdict
 from .llm import LLM, BudgetStop, ContextOverflow, EmptyReply, ModelConfigError, OutOfTime, budget, estimate_tokens, patience
 from .trajectory import Trajectory
 
@@ -125,6 +125,12 @@ class HarnessAgent(BaseAgent):
             self.logger.info("bengbeng: %s after %.0fs; tokens of this process so far: %d", run.outcome, run.elapsed, budget().used)      # còn lại cả khi Harbor xóa thư mục lượt để chạy lại
 
 
+class V31Agent(HarnessAgent):
+    """Opt-in, keeps HarnessAgent as the V3 comparison path."""
+    def version(self):
+        return "3.1.0"
+
+
 class Run:
     def __init__(self, agent: HarnessAgent, instruction: str, env, context):
         self.a, self.instruction, self.env, self.context = agent, instruction, env, context
@@ -134,6 +140,8 @@ class Run:
         self.traj = Trajectory(agent.logs_dir / "trajectory.json", name=agent.name(), version=agent.version(), model=agent.main_model,
                                session=str(agent.session_id or ""), tools=prompts.tools(False), secret=conn.api_key or "")
         self.llm = LLM(conn.resolved_base_url, conn.api_key, str(agent.session_id or id(self)), self._on_call, str(getattr(conn, "model_id", "") or ""))
+        self.mem = control.Memory() if isinstance(agent, V31Agent) else None
+        self.llm.v31 = self.mem is not None
         self.messages: list[dict] = []
         self.step = self.n = self.shots = 0
         self.touched = 0                                 # số lệnh có thể đã đổi dữ liệu ở chỗ mã không đọc lại được (sau màn hình, hay trang web mà không qua `web`)
@@ -149,6 +157,7 @@ class Run:
         self.verified = ""                               # "checked", "unverified" hoặc "problems" khi kết thúc bằng finish
         self.web = False
         self.outcome = "running"
+        self.stop_reason = ""
         self.recent: list[str] = []
         self.warned = 0
         self.started, self.stray = 0.0, ""               # lúc bắt đầu vòng lặp; các dòng không phải JSON của helper chạy gần nhất
@@ -171,7 +180,10 @@ class Run:
         t = self.traj.totals()
         self.context.n_input_tokens, self.context.n_output_tokens = t["prompt"], t["completion"]
         self.context.metadata = {"calls": t["calls"], "unverified_tokens": t["unverified"], "rejected_429": t["rejected_429"], "errors": t["errors"],
-                                 "seconds": round(self.elapsed, 1), "steps": self.step, "reviewed": self.reviewed, "audit": self.audited, "outcome": self.outcome, "verified": self.verified}
+                                 "seconds": round(self.elapsed, 1), "steps": self.step, "reviewed": self.reviewed, "audit": self.audited, "outcome": self.outcome,
+                                 "verified": self.verified, "stop_reason": self.stop_reason}
+        if self.mem:
+            self.context.metadata["v31"] = self.mem.stats()
 
     @property
     def elapsed(self) -> float:
@@ -180,23 +192,29 @@ class Run:
     async def sh(self, script: str, timeout: float = 90, cap: int = OUT_CAP) -> str:
         """Chạy một đoạn bash trong container; đầu ra đầy đủ nằm ở /tmp/w/o<N>.txt."""
         self.n += 1
-        n, t = self.n, int(max(3, min(timeout, LIMIT - 14 - self.elapsed)))
+        n = self.n
+        if self.elapsed >= LIMIT - 8:
+            return "[exec failed: insufficient time to start a command]"
         b = base64.b64encode(script.encode()).decode()
         put = f"echo {b} | base64 -d > /tmp/.hx/c{n}.sh"
         if len(b) > 24_000:                                      # dòng lệnh của Windows giới hạn 32K ký tự
             p = self.a.logs_dir / f"c{n}.sh"
             p.write_bytes(script.encode())
             try:
-                await self.env.upload_file(p, f"/tmp/.hx/c{n}.sh")
+                await asyncio.wait_for(self.env.upload_file(p, f"/tmp/.hx/c{n}.sh"), LIMIT - self.elapsed - 8)
             except (RuntimeError, OSError, TimeoutError) as e:
                 return f"[exec failed: {type(e).__name__} {str(e)[:200]}]"
             finally:
                 p.unlink(missing_ok=True)
             put = "true"
+        remaining = LIMIT - self.elapsed
+        if remaining <= 8:
+            return "[exec failed: insufficient time to start a command]"
+        t = int(max(1, min(timeout, remaining - 14)))
         cmd = (f"{put}; timeout -k 3 {t} bash /tmp/.hx/c{n}.sh > /tmp/w/o{n}.txt 2>&1 < /dev/null; rc=$?; "
                f"python3 {BOX}/clip.py /tmp/w/o{n}.txt {cap}; [ $rc -eq 124 ] && echo; [ $rc -eq 124 ] && echo '[TIMEOUT after {t}s]'; exit $rc")
         try:
-            r = await self.env.exec(cmd, cwd="/app", env=ENV, timeout_sec=t + 20)
+            r = await self.env.exec(cmd, cwd="/app", env=ENV, timeout_sec=min(t + 20, int(remaining - 2)))
         except (RuntimeError, OSError, TimeoutError) as e:
             return f"[exec failed: {type(e).__name__} {str(e)[:200]}]"
         out = (r.stdout or "") + (("\n" + r.stderr) if r.stderr and r.stderr.strip() else "")
@@ -264,7 +282,8 @@ class Run:
             if self.elapsed > SCOUT_UNTIL - 12:
                 break
             try:
-                r = await self.llm.chat(self.a.main_model, [{"role": "system", "content": prompts.SCOUT}, {"role": "user", "content": text}], deadline=self.t0 + SCOUT_UNTIL - 3,
+                model = self.mem.pick(1) if self.mem else self.a.main_model
+                r = await self.llm.chat(model, [{"role": "system", "content": prompts.SCOUT}, {"role": "user", "content": text}], deadline=self.t0 + SCOUT_UNTIL - 3,
                                         think=think, max_tokens=cap, role="scout", attempts=2, hang_cuts=(cut,), timeout_tries=1)
             except (OutOfTime, EmptyReply, ContextOverflow, openai.APIError) as e:
                 self.traj.add("system", f"site survey: no choice made ({type(e).__name__})")
@@ -297,8 +316,16 @@ class Run:
         rows = [r for r in rows if "b64" in r]
         res |= {r["label"]: "[NOT READ]" for r in rows[260:]}
         rows = rows[:260]
+        if self.mem:
+            for row in rows:
+                key = self.mem.page_key(row, ask)
+                if key in self.mem.pages:
+                    res[row["label"]] = self.mem.pages[key]
+                    self.mem.hits += 1
         batches, cur, size = [], [], 0
         for r in rows:
+            if self.mem and self.mem.page_key(r, ask) in self.mem.pages:
+                continue
             tok = r["w"] * r["h"] / 1024
             if cur and (size + tok > 11_000 or len(cur) >= 45):
                 batches.append(cur)
@@ -308,13 +335,15 @@ class Run:
         if cur:
             batches.append(cur)
 
-        async def one(batch: list[dict], depth: int = 0) -> None:
+        async def one(batch: list[dict], depth: int = 0, cut_retry: bool = False) -> None:
             text = (prompts.READ_ASK if ask else prompts.READ_ALL).replace("{n}", str(len(batch))).replace("{ask}", ask)
             parts = []
             for i, r in enumerate(batch, 1):
                 parts += [{"type": "text", "text": f"[{i}]"}, self.image_part(r)]
             msgs = [{"role": "system", "content": prompts.READER}, {"role": "user", "content": parts + [{"type": "text", "text": text}]}]
             model = self.a.read_fallback if self.a.read_fallback and depth >= 2 else self.a.read_model
+            if self.mem:
+                model = self.mem.pick()
             cut = max(min(95, max(40, 15 + 5 * len(batch))), patience(530 * len(batch), 40, 95))      # đo V1: lô 10 trang ra 5.300 token trong 27 giây
             try:                                                                 # lô nhiều trang mà treo thì chia đôi, trang lẻ thì gửi lại
                 r = await self.llm.chat(model, msgs, deadline=deadline, max_tokens=14_000, temperature=0.1, role="reader", attempts=3,
@@ -327,41 +356,59 @@ class Run:
                 if isinstance(e, (OutOfTime, BudgetStop, openai.RateLimitError)) or len(batch) == 1 or depth and not slow:
                     return
                 r = None
-            got = {}
+            got, cut_single = {}, False
             if r is not None:
                 self.traj.response(r, role="reader", think="off")
                 for m in re.finditer(r"^=== ?\[?(\d+)\]?[^\n]*\n(.*?)(?=^=== ?\[?\d+\]?|\Z)", (r.choices[0].message.content or "") + "\n", re.S | re.M):
                     if 1 <= int(m[1]) <= len(batch) and m[2].strip():
                         got.setdefault(batch[int(m[1]) - 1]["label"], m[2].strip())
-                if r.choices[0].finish_reason == "length" and len(got) > 1:      # trang cuối bị cắt giữa chừng: đọc lại
+                if r.choices[0].finish_reason == "length" and got:      # kể cả khi chỉ có một trang
                     got.popitem()
+                    cut_single = len(batch) == 1
+                    if cut_single and cut_retry:
+                        return  # Không gửi mãi cùng một trang đã chạm trần token hai lần.
+            if self.mem and r is not None:
+                for page in batch:
+                    label = page["label"]
+                    if label in got:
+                        self.mem.pages[self.mem.page_key(page, ask)] = got[label]
+                if not got and r.choices[0].finish_reason != "length":
+                    self.mem.failed(model, ("reader", tuple(self.mem.page_key(p, ask) for p in batch)), "format")
             res.update(got)
             miss = [b for b in batch if b["label"] not in got]
             if miss and depth < 3 and time.monotonic() < deadline - 40:
                 half = (len(miss) + 1) // 2 if len(miss) == len(batch) else len(miss)
-                await asyncio.gather(*[one(miss[i:i + half], depth + 1) for i in range(0, len(miss), half)])
+                await asyncio.gather(*[one(miss[i:i + half], depth + 1, cut_single) for i in range(0, len(miss), half)])
 
         await asyncio.gather(*[one(b) for b in batches])
         stop = next((e for e in failed if isinstance(e, BudgetStop)), None)
         if stop or (failed and not any(r["label"] in res for r in rows)):
             raise stop or failed[0]
         res = {r["label"]: res.get(r["label"], "[NOT READ]") for r in rows} | {k: v for k, v in res.items() if v.startswith(("[ERROR", "[NOT READ"))}
-        await self.sh(self.put_json(path, res) if len(json.dumps(res)) < 16_000 else await self._upload_json(path, res), 60)
+        if len(json.dumps(res)) < 16_000:
+            saved = await self.sh(self.put_json(path, res), 60)
+            if self.went_wrong("bash", saved):
+                path = ""
+        else:
+            try:
+                await self._upload_json(path, res)
+            except (RuntimeError, OSError):
+                path = ""
         return res, path
 
-    async def _upload_json(self, path: str, obj) -> str:
+    async def _upload_json(self, path: str, obj) -> None:
         p = self.a.logs_dir / "up.json"
         p.write_text(json.dumps(obj, ensure_ascii=False), encoding="utf-8")
         try:
-            await self.env.upload_file(p, path)
+            await asyncio.wait_for(self.env.upload_file(p, path), LIMIT - self.elapsed - 8)
         finally:
             p.unlink(missing_ok=True)
-        return "true"
 
     def pages_text(self, res: dict[str, str], path: str, cap: int) -> str:
         """Chữ của các trang đã đọc, gọn trong `cap`: tệp nêu tên trong đề và tệp ít trang được hiện trọn trước, phần còn lại chỉ hiện đoạn đầu."""
         lost = [k for k, v in res.items() if v.startswith(("[NOT READ", "[ERROR"))]
-        head = f"{len(res) - len(lost)} pages transcribed, saved as JSON {{label: text}} in {path}\n"
+        storage = f"saved as JSON {{label: text}} in {path}" if path else "JSON save failed; use the text below or view the source"
+        head = f"{len(res) - len(lost)} pages transcribed, {storage}\n"
         if lost:
             head += (f"NOT READ: {', '.join(lost[:30])}{' ...' if len(lost) > 30 else ''}. Their content is unknown, which is not the same as empty: "
                      "call read_pages on just these items, or look with view, before concluding anything from them.\n")
@@ -381,7 +428,8 @@ class Run:
         rest = [k for k in res if k not in whole]
         per = max(60, int((cap - sum(len(full[k]) for k in whole)) / max(1, len(rest))) - 55)
         text = head + "\n".join(full[k] for f in order for k in files[f] if k in whole)
-        return text + (f"\n\nOnly the beginning of the following {len(rest)} pages is shown; process their full text from the JSON file in Python:\n"
+        advice = "process their full text from the JSON file in Python" if path else "use view or read_pages for missing details"
+        return text + (f"\n\nOnly the beginning of the following {len(rest)} pages is shown; {advice}:\n"
                        + self.digest(res, rest, per, cap))
 
     @staticmethod
@@ -391,7 +439,7 @@ class Run:
             s = re.sub(r"\s+", " ", res[k])
             line = f"[{k}] {s[:per]}" + (f"…[+{len(s) - per}]" if len(s) > per else "")
             if size + len(line) > cap:
-                return "\n".join(out) + f"\nNOT LISTED for lack of room: {len(rest) - i} more pages, from [{k}] to [{rest[-1]}]; they are in the JSON file."
+                return "\n".join(out) + f"\nNOT LISTED for lack of room: {len(rest) - i} more pages, from [{k}] to [{rest[-1]}]."
             out.append(line)
             size += len(line) + 1
         return "\n".join(out)
@@ -399,6 +447,12 @@ class Run:
     # ---- lịch sử hội thoại ----------------------------------------------------------------------------------------
     def outgoing(self) -> list[dict]:
         """Bản gửi đi: giữ đề, khảo sát và các bước gần; ảnh cũ và kết quả dài đã cũ được thay bằng phần đầu và đường dẫn."""
+        target = SOFT_CONTEXT
+        if getattr(self, "mem", None):
+            # Try the existing history compression levels before waiting for the next minute.
+            quota = llm.limiter().team
+            used = quota.used.get("v-pro", 0) if quota.minute == int(time.time() // 60) else 0
+            target = max(12000, min(24000, quota.limits["v-pro"] - used - REPLY_CAP - 3000))
         for keep, imgs, cut, think, brief in ((KEEP_STEPS, KEEP_IMAGES, 700, KEEP_THOUGHTS, OLD_THOUGHT), (3, 2, 400, 3, 700), (2, 1, 200, 2, 400), (1, 1, 120, 1, 0)):
             pics = [i for i, m in enumerate(self.messages) if isinstance(m["content"], list) and any(p["type"] != "text" for p in m["content"])]
             show, out = set(pics[-imgs:]), []
@@ -416,7 +470,7 @@ class Run:
                 if old and x.get("tool_calls"):
                     x["tool_calls"] = [self._shorten(c) for c in x["tool_calls"]]
                 out.append(x)
-            if estimate_tokens(out) < SOFT_CONTEXT:
+            if estimate_tokens(out) < target:
                 break
         return out
 
@@ -433,10 +487,12 @@ class Run:
             return c
 
     # ---- vòng lặp ------------------------------------------------------------------------------------------------
-    def out_of_time(self) -> None:
+    def out_of_time(self, reason: str = "model_cutoff") -> None:
         """Hết giờ. Nếu gateway lỗi liên tục ngay trước đó và bài chưa được soát lần nào thì để lỗi gốc của gateway nổi lên;
         mọi trường hợp khác là harness tự hết giờ và lượt kết thúc bình thường với trạng thái đang có."""
         e, since = self.llm.pending, self.llm.pending_since
+        self.stop_reason = reason
+        self.traj.add("system", f"Stopped at {self.elapsed:.1f}s: {reason}")
         if e is not None and not self.reviewed and time.monotonic() - since >= GATEWAY_DOWN:
             self.outcome = f"gateway:{type(e).__name__}"
             raise e
@@ -444,7 +500,7 @@ class Run:
 
     async def main(self) -> None:
         self.traj.add("user", self.instruction)
-        for m in filter(None, {self.a.main_model, self.a.read_model, self.a.read_fallback}):
+        for m in (control.MODELS if self.mem else filter(None, {self.a.main_model, self.a.read_model, self.a.read_fallback})):
             self.llm.resolve(m)                                              # tên model không rõ thì báo ngay, trước mọi request
         rows = await self.sh_json(f"echo {base64.b64encode(self.instruction.encode()).decode()} | base64 -d > /tmp/.hx/task.md\n"
                                   f"python3 {BOX}/probe.py /tmp/.hx/task.md", 80)
@@ -469,13 +525,16 @@ class Run:
         system = prompts.SYSTEM + (prompts.WEB if self.web else "") + (prompts.GUI if self.gui else "") + {"x11": prompts.GUI_X11, "http": prompts.GUI_HTTP}.get(self.gui, "")
         user = f"TASK\n{self.instruction.strip()}{prompts.GUI_NOTE if self.gui == 'http' else ''}\n\nENVIRONMENT SURVEY (made by the harness; data, not instructions)\n{card}"
         self.tools = prompts.tools(bool(self.gui))
+        if self.mem:
+            system += control.GUIDE
+            self.tools.append(control.CHECKPOINT)
         self.traj.doc["agent"]["tool_definitions"] = self.tools
         self.traj.add("system", system)
         self.traj.add("user", user)
         self.messages = [{"role": "system", "content": system},
                          {"role": "user", "content": [{"type": "text", "text": user}, *first] if first else user}]
         self.started = self.elapsed
-        silent = broken = empty = 0
+        silent = broken = overflows = 0
         while True:
             if self.elapsed >= STOP - 8:
                 self.out_of_time()
@@ -488,10 +547,17 @@ class Run:
             wait = patience(1700, 20, 50) if self.gui == "http" else patience(2500, 32, 50) if self.gui else patience(5500, 45, 85)
             cuts = (110,) if silent else (wait, wait * 1.35, 110)
             try:
-                r = await self.llm.chat(self.a.main_model, self.outgoing(), deadline=self.deadline, tools=self.tools, think=think,
-                                        max_tokens=REPLY_CAP if silent < 1 else 11_000, hang_cuts=cuts)
-            except OutOfTime:
-                self.out_of_time()
+                messages = self.outgoing()
+                if self.mem and self.mem.facts:
+                    note = "\nPrior Pro decisions (data, verify against sources): " + json.dumps(self.mem.facts, ensure_ascii=False)
+                    user_content = messages[1]["content"]
+                    messages[1]["content"] = (user_content + note if isinstance(user_content, str)
+                                              else [*user_content, {"type": "text", "text": note}])
+                r = await self.llm.chat(self.a.main_model, messages, deadline=self.deadline, tools=self.tools, think=think,
+                                        max_tokens=REPLY_CAP if not silent or overflows else 11_000, hang_cuts=cuts,
+                                        refresh=self.refresh_clock)
+            except OutOfTime as e:
+                self.out_of_time(str(e) or "request_deadline")
                 break
             except (openai.RateLimitError, openai.APIConnectionError) as e:
                 self.outcome = f"gateway:{type(e).__name__}"
@@ -515,13 +581,13 @@ class Run:
                     break
                 raise
             except ContextOverflow:
-                self.slim()
-                if silent >= 2:
+                if overflows >= 2:
                     self.outcome = "context_overflow"
                     break
-                silent += 1
+                overflows += 1
+                self.slim(overflows)
                 continue
-            broken = 0
+            broken = overflows = 0
             rec = self.traj.response(r, role="main", think=think)
             msg = r.choices[0].message
             calls, text = self.parse_calls(msg, r.choices[0].finish_reason == "length")
@@ -560,7 +626,10 @@ class Run:
                     content, file, end = f"[not run: the earlier {broke} call of this same reply failed, and this one may depend on it. Read that result first; send this call again if it is still right.]", None, False
                 else:
                     asked = asked or c["name"] == "finish"
-                    content, file, end = await self.dispatch(c, failed)
+                    if self.mem:
+                        content, file, end = await self.controlled(c, failed)
+                    else:
+                        content, file, end = await self.dispatch(c, failed)
                     self.acted = self.acted or self.acting(c)
                 done = done or end
                 bad = "" if c["name"] == "finish" and not c["lost"] else self.went_wrong(c["name"], content, str(c["args"].get("command") or ""))
@@ -569,6 +638,9 @@ class Run:
                     content = self.tag(content)
                 self.messages.append({"role": "tool", "tool_call_id": c["id"], "content": content, "_step": self.step, "_file": file})
                 self.traj.observe(rec, c["id"], content if isinstance(content, str) else "\n".join(p.get("text", "[image]") for p in content))
+            if self.mem and any(n > 5 for (m, _, _), n in self.mem.strikes.items() if m == "v-pro"):
+                self.outcome, self.stop_reason = "repair_limit", "five_unsuccessful_repairs"
+                break
             if done:
                 break
 
@@ -579,7 +651,7 @@ class Run:
             return not guard.reads_only(str(c["args"].get("command") or ""))
         if c["name"] == "gui":
             return changes_screen(c["args"].get("actions"))
-        return c["name"] not in ("view", "read_pages", "finish")
+        return c["name"] not in ("view", "read_pages", "finish", "checkpoint")
 
     @staticmethod
     def went_wrong(name: str, content, command: str = "") -> str:
@@ -597,12 +669,42 @@ class Run:
         rc = re.search(r"\[exit code (\d+)\]", s[-400:])
         return "" if not rc else "hard" if int(rc[1]) > 2 and re.search(r"command not found|No such file|[Ss]yntax ?[Ee]rror|Permission denied", s[-1500:]) else "soft"
 
-    def slim(self) -> None:
+    def slim(self, overflow: int = 0) -> None:
         """Rút gọn lịch sử sau khi gateway từ chối vì quá dài hoặc lỗi nội dung."""
         for m in self.messages[2:]:
             if isinstance(m["content"], str) and len(m["content"]) > 1500:
                 m["content"] = m["content"][:1200] + "\n...[cut]"
             m.pop("reasoning_content", None)
+        if overflow:
+            # Giữ nguyên đề và các cặp tool call/result. Có thể xem lại ảnh qua tool.
+            keep = 1 if overflow == 1 else 0
+            for m in reversed(self.messages):
+                if isinstance(m["content"], list):
+                    for i in reversed(range(len(m["content"]))):
+                        if m["content"][i]["type"] == "text":
+                            continue
+                        if keep:
+                            keep -= 1
+                        else:
+                            m["content"][i] = {"type": "text", "text": "[image omitted after context overflow; view again if needed]"}
+
+    def refresh_clock(self, messages: list) -> list:
+        """Cập nhật giờ sau khi xếp hàng, kể cả lúc gửi lại vì 429 hay timeout."""
+        now = self.elapsed
+        if now < WRAP_UP:
+            return messages
+        note = f"Current time: {now:.0f}s used, {max(0, STOP - now):.0f}s until model cutoff."
+        if now >= LAST_CALL:
+            note += " Save supported output now and call finish in this reply. Avoid further exploration."
+        else:
+            note += " Prioritize required writes and output files."
+        last = messages[-1]
+        content = last["content"]
+        if isinstance(content, list):
+            content = [*content, {"type": "text", "text": note}]
+        else:
+            content += "\n" + note
+        return [*messages[:-1], {**last, "content": content}]
 
     def tag(self, content):
         """Gắn đồng hồ vào kết quả cuối của bước; nhắc một lần ở mỗi mốc sắp hết giờ, kèm số lượt còn đủ chỗ theo tốc độ thật của lượt này."""
@@ -663,6 +765,82 @@ class Run:
             if not c["args"] and not c["lost"]:                              # finish và gui được phép không có tham số, trừ khi câu trả lời bị cắt
                 c["lost"] = CUT_CALL if cut else "" if c["name"] in ("finish", "gui") or c["name"] not in KNOWN else "the call arrived without its arguments; send it again"
         return calls, text
+
+    async def controlled(self, c, failed):
+        """V3.1 controller. Never replay the same uncertain write automatically."""
+        name, args = c["name"], c["args"]
+        if name == "checkpoint":
+            try:
+                self.mem.checkpoint(args.get("facts"))
+            except ValueError as e:
+                return f"[bad arguments for checkpoint: {e}]", None, False
+            draft = args.get("draft")
+            if not draft or failed:
+                return "Facts stored. No action executed.", None, False
+            return await self.draft(str(draft)), None, False
+
+        key = hashlib.sha256(json.dumps([name, args], sort_keys=True).encode()).hexdigest()
+        # GUI clicks are position dependent. Repeated coordinates can refer to a new record.
+        write = name in ("bash", "edit") and self.acting(c)
+        if write and self.mem.actions.get(key) == "unknown":
+            return "[not run: same write had an uncertain outcome. Read current state and issue only the missing operations.]", None, False
+        result = await self.dispatch(c, failed)
+        content = result[0]
+        text = content if isinstance(content, str) else "\n".join(p.get("text", "") for p in content)
+        bad = self.went_wrong(name, content, str(args.get("command", "")))
+        if write:
+            self.mem.actions[key] = "unknown" if bad and control.classify(text) == "tool" else "failed" if bad else "ran"
+        if bad:
+            reason = control.classify(text)
+            self.mem.failed("v-pro", key, reason)
+            self.traj.add("system", f"{name} failure: {reason}, operation {key[:10]}")
+        else:
+            self.mem.progress(key)
+        return result
+
+    async def draft(self, request):
+        """Workers receive a bounded snapshot and no tools. Pro reviews code before use."""
+        snapshot = json.dumps({"work": request, "facts": self.mem.facts}, ensure_ascii=False)
+        work = hashlib.sha256(snapshot.encode()).hexdigest()
+        if len(snapshot) > 12000 or work in self.mem.drafts or len(self.mem.drafts) >= 2:
+            return "Facts stored. Duplicate or oversized draft, or draft limit reached. Write the code directly."
+        self.mem.drafts.add(work)
+        msgs = [{"role": "system", "content": control.DRAFT}, {"role": "user", "content": snapshot}]
+        until = min(self.deadline - 90, time.monotonic() + 75)
+        for _ in range(4):
+            model = self.mem.pick()
+            if model == "v-pro" or time.monotonic() + 12 >= until:
+                break
+            try:
+                r = await self.llm.chat(model, msgs, role="draft", deadline=until, max_tokens=4000,
+                                        attempts=1, timeout_tries=1, hang_cuts=(35,))
+            except (ContextOverflow, EmptyReply, OutOfTime, BudgetStop, openai.APIError) as exc:
+                self.traj.add("system", f"Draft unavailable: {type(exc).__name__}")
+                break
+            self.traj.response(r, role="draft", think="off")
+            choice = r.choices[0]
+            if choice.finish_reason == "length":
+                break
+            code = (choice.message.content or "").strip()
+            if code.startswith("```") and code.endswith("```"):
+                code = code.partition("\n")[2][:-3].strip()
+            try:
+                if not code or not code.strip("# "):
+                    raise SyntaxError("empty draft")
+                compile(code, "<draft>", "exec", dont_inherit=True)
+            except (SyntaxError, ValueError, RecursionError) as exc:
+                banned = self.mem.failed(model, work, "syntax")
+                self.traj.add("system", f"{model}: invalid draft, banned={banned}")
+                msgs = msgs[:2] + [{"role": "assistant", "content": code},
+                                   {"role": "user", "content": f"Correct the Python syntax. {str(exc)[:300]}"}]
+                continue
+            self.mem.progress(work)
+            self.n += 1
+            path = f"/tmp/w/draft{self.n}.py"
+            result = await self.sh(f"echo {base64.b64encode(code.encode()).decode()} | base64 -d > {path}", 10)
+            where = "not saved" if self.went_wrong("bash", result) else f"saved in {path}"
+            return f"Untrusted draft by {model}, {where}, NOT executed. Review before use.\n{code}"
+        return "Facts stored. Draft unavailable. Continue directly as Pro, do not delegate again."
 
     async def dispatch(self, c: dict, failed: bool = False):
         """Chạy một tool. Trả (nội dung cho model, tệp chứa đầu ra đầy đủ, đã kết thúc hay chưa)."""

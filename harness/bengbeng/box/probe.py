@@ -175,7 +175,8 @@ def cells(p):
 
 
 def text_of(p):
-    b = open(p, "rb").read(3_000_000)
+    with open(p, "rb") as f:
+        b = f.read(3_000_000)
     for enc in ("utf-8-sig", "utf-16") if b[:2] in (b"\xff\xfe", b"\xfe\xff") else ("utf-8-sig", "cp1258", "latin-1"):
         try:
             return codecs.getincrementaldecoder(enc)().decode(b, len(b) < 3_000_000), enc
@@ -393,6 +394,10 @@ def sources(task, changed=()):
     return "\n".join(out)
 
 
+def reject_nonfinite(value):
+    raise ValueError(f"{value} is not a JSON number")
+
+
 def check(task=None):
     """Kiểm tra cuối: tệp nguồn còn nguyên, nội dung /app/output, các lệnh ghi web đã gửi."""
     try:
@@ -408,9 +413,10 @@ def check(task=None):
     cap = max(1200, 7000 // max(1, len(files)))
     for p in sorted(files):
         info = f"{p} ({os.path.getsize(p)}b)"
-        if p.endswith(".json"):
+        if p.lower().endswith(".json"):
             try:
-                json.load(open(p, encoding="utf-8"))
+                with open(p, encoding="utf-8") as f:
+                    json.load(f, parse_constant=reject_nonfinite)
             except Exception as ex:
                 bad.append(f"INVALID JSON {p}: {ex}")
         if p.lower().endswith(".docx"):

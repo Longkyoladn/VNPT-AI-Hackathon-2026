@@ -64,6 +64,8 @@ class X11:
                 r = sp.run(["timeout", "1", "xclip", "-selection", "clipboard", "-o"], capture_output=True)
                 if r.stdout == line.encode():
                     break
+            else:
+                raise RuntimeError("clipboard did not match the requested text; paste skipped. Check the field before continuing")
             self.key(["ctrl", "v"])
             time.sleep(0.4)
 
@@ -283,7 +285,9 @@ def main(acts):
             break
     end = settle(b, before if acted else None)
     if acts and digest(end) == before and acted and last is None:
-        print(json.dumps({"log": "the screen did not change after these actions"}))
+        print(json.dumps({"log": "the screen did not change after these actions. Focus or a write may still have changed. "
+                                  "Verify before repeating a write. For a missed click use gui shot with grid=true, "
+                                  f"or convert pixels to x=1000*px/{W}, y=1000*py/{H}."}))
         real = [str(x.get("type")) for x in acts if x.get("type") not in ("shot", "screenshot", "wait")]
         if spot and real and real[-1].endswith("click"):
             try:

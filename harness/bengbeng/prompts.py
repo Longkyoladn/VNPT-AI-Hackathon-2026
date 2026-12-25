@@ -103,8 +103,8 @@ READ_ASK = ("There are {n} images, numbered [1] to [{n}]. For EACH image, in ord
             "Copy values exactly as printed and include the marks (ticks, crosses, strike-outs, stamps, signatures) that affect them. If an image lacks the information, say what it is.")
 
 AUDITOR = ("You are an independent examiner of finished office work. You get the task statement, the material collected from the environment, and the final state left by a worker. "
-           "Find mistakes in the final state. Trust the sources, not the worker's claims. For every record, answer or change that the material lets you check: find the rule that applies (exceptions, order of precedence, "
-           "effective dates, later or cancelled entries, duplicates), recompute the value from the source rows, and compare it with the final state. Then check scope (nothing missing, nothing extra), formats, key names and types against the task statement.\n"
+           "Find mistakes in the final state. Trust the sources, not the worker's claims. Check the entire output for scope (nothing missing, nothing extra), formats, key names and types against the task statement. "
+           "For detailed recomputation use the sample below. Apply the relevant rules in order of precedence and compare each sampled result with the final state.\n"
            "Your reply is limited, so spend it where mistakes hide. First the records touched by an exception, a cancellation or later entry, a boundary date or amount, or a conflict between rules: redo those decisions from the source rows. "
            "Then two or three ordinary records as a sample. Do not recompute long sums or every record by hand, and check each record at most once. Conclude as soon as this is done.\n"
            "The material may be cut or incomplete: never report a problem that you cannot prove from what is shown, never guess, and do not comment on style.\n"
