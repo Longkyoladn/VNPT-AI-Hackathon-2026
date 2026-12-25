@@ -2,15 +2,18 @@
 
 Harness điều khiển ba model VNPT AI tự làm nhiệm vụ văn phòng và CNTT tiếng Việt, mỗi nhiệm vụ trong một container Docker riêng, tối đa 10 phút. Bộ chấm xét trạng thái thật của môi trường, không xét lời agent nói.
 
-> Repo riêng tư của đội. Không chia sẻ ra ngoài khi cuộc thi chưa kết thúc.
+> Repo đang ở chế độ công khai trên GitHub. Không đưa khóa, dữ liệu đề của BTC, log chạy, ZIP nộp hay Docker image lên đây.
 
 ## Kết quả
 
 | Phiên bản | Batch | Commit | Điểm portal | Hoàn thành | Token mỗi bài | Chi tiết |
 |---|---|---|---:|---:|---:|---|
-| V1 (1.1.0) | `v1-20261223` | `b2d8aac` | **86,6** | 100 / 100, 12 bài hết giờ | 191 nghìn | [results/v1-20261223.md](results/v1-20261223.md) |
+| V3 (3.0.0) | `v3-20261225` | `734d4b2` | chưa có | 100 / 100, 4 bài hết giờ | 229 nghìn | [results/v3-20261225.md](results/v3-20261225.md) |
+| V2.1 (2.1.0) | `v21-20261224` | `c1aabe4` | không nộp | dừng ở 64 / 100 | chưa có | [results/v21-20261224.md](results/v21-20261224.md) |
+| V2 (2.0.0) | `v2-20261224` | `47b0362` | **94,1** | 100 / 100, 3 bài hết giờ | 200 nghìn | [results/v2-20261224.md](results/v2-20261224.md) |
+| V1 (1.1.0) | `v1-20261223` | `b2d8aac` | 86,6 | 100 / 100, 12 bài hết giờ | 191 nghìn | [results/v1-20261223.md](results/v1-20261223.md) |
 
-V1 chỉ gọi V Pro. Lý do và điểm chưa tốt của lựa chọn này: [mục 5 của bản kết quả](results/v1-20261223.md#5-vì-sao-v1-chỉ-dùng-v-pro).
+Mọi bản chỉ gọi V Pro. Lý do và điểm chưa tốt của lựa chọn này: [mục 5 của bản kết quả](results/v1-20261223.md#5-vì-sao-v1-chỉ-dùng-v-pro).
 
 ## Harness chạy thế nào
 
@@ -43,17 +46,18 @@ track2 run -p tasks/examples --agent-import-path bengbeng.agent:HarnessAgent -n 
 Kiểm thử không tốn token:
 
 ```bash
-cd harness && python -m unittest tests.test_llm tests.test_agent
+cd harness && python -m unittest tests.test_llm tests.test_agent tests.test_verdict tests.test_v3
 ```
 
-**Trước khi chạy batch 100 đề, báo cả đội.** V1 tốn khoảng 21 triệu token mỗi batch, trong khi key có 150 triệu dùng chung cho ba model. Hai người chạy cùng lúc trên một key sẽ dễ gặp lỗi 429.
+**Trước khi chạy batch 100 đề, báo cả đội.** V1 tốn khoảng 21 triệu token mỗi batch, V2 khoảng 25 triệu, V3 khoảng 27 triệu, trong khi key có 150 triệu dùng chung cho ba model. Hai người chạy cùng lúc trên một key sẽ dễ gặp lỗi 429.
 
 ## Thư mục
 
 | Đường dẫn | Nội dung |
 |---|---|
 | `harness/` | Mã harness, kiểm thử, công cụ xem kết quả |
-| `results/` | Kết quả từng bản nộp, chỉ gồm số liệu tổng hợp |
+| `docker/` | Image cho vòng 2, xem [docker/README.md](docker/README.md) |
+| `results/` | Kết quả từng bản, chỉ gồm số liệu vận hành, không có nội dung đề hay bài làm |
 | `docs/` | Tài liệu, xem bảng dưới |
 | `experiments/phase2/` | Thí nghiệm gọi model ban đầu, đã dừng |
 | `PROJECT.md` | Quy tắc làm việc chung |
@@ -61,7 +65,7 @@ cd harness && python -m unittest tests.test_llm tests.test_agent
 
 ## Tài liệu
 
-Người mới nên đọc theo thứ tự: trang này, [bản kết quả V1](results/v1-20261223.md), [harness/README.md](harness/README.md), rồi `PROJECT.md`.
+Người mới nên đọc theo thứ tự: trang này, [kết quả V3 và hướng sửa](results/v3-20261225.md), [V2.1 đổi gì](results/v21-20261224.md), [bản kết quả V2](results/v2-20261224.md), [bản kết quả V1](results/v1-20261223.md), [harness/README.md](harness/README.md), rồi `PROJECT.md`.
 
 | Nhóm | Tệp |
 |---|---|
