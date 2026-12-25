@@ -70,6 +70,8 @@ Người mới nên đọc theo thứ tự: trang này, [kết quả V3 và hư�
 | Nhóm | Tệp |
 |---|---|
 | Đang dùng | [HANDOFF](docs/HANDOFF.md) (trạng thái), [COMPETITION](docs/COMPETITION.md) (thể lệ), [API_ANALYSIS](docs/API_ANALYSIS.md) (gateway, model), [OPEN_QUESTIONS](docs/OPEN_QUESTIONS.md) (câu hỏi cho BTC) |
+| Nghiên cứu V3 | [VNPT_V3_FINAL_RESEARCH](VNPT_V3_FINAL_RESEARCH.md): viết **trước** khi làm V3. Số đo thật sau khi chạy nằm ở [results/v3-20261225.md](results/v3-20261225.md); chỗ nào khác nhau thì tin trang kết quả |
+| Nghiên cứu V2 | [VNPT_V2_MASTER_PLAN](VNPT_V2_MASTER_PLAN.md): thiết kế V2, viết khi mã còn là V1. [VNPT_POST_V2_PRIVATE_RESEARCH](VNPT_POST_V2_PRIVATE_RESEARCH.md): điểm yếu của V2 và lý do có V2.1. Link tới `runs/`, `data/`, `contest/` chỉ mở được trên máy có kit |
 | Phân tích V1 | [VNPT_V1_86_6_RESEARCH](VNPT_V1_86_6_RESEARCH.md): vì sao mất điểm, thời gian và token đi đâu. Link tới `contest/`, `data/`, `runs/` trong đó chỉ mở được trên máy có kit |
 | Học nền tảng | [HOC_VA_HIEU_TRACK2](docs/HOC_VA_HIEU_TRACK2.md) |
 | Nghiên cứu trước V1, để tham khảo | [DATASET_ANALYSIS](docs/DATASET_ANALYSIS.md), [task_catalog](docs/task_catalog.csv), [GRADER_ANALYSIS](docs/GRADER_ANALYSIS.md), [ARCHITECTURE](docs/ARCHITECTURE.md), [ARCHITECTURE_CANDIDATES](docs/ARCHITECTURE_CANDIDATES.md), [COMPETITIVE_RESEARCH](docs/COMPETITIVE_RESEARCH.md), [EXPERIMENT_PLAN](docs/EXPERIMENT_PLAN.md), [EXPERIMENT_MATRIX](docs/EXPERIMENT_MATRIX.md), [TOKEN_STRATEGY](docs/TOKEN_STRATEGY.md) |
